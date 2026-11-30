@@ -1,0 +1,626 @@
+{
+  "currentProductId": "PRD-FOOT-001",
+  "products": [
+    {
+      "id": "PRD-FOOT-001",
+      "slug": "everyday-runner-sneakers",
+      "sku": "ERS-SR-001",
+      "category": {
+        "id": "footwear",
+        "name": "Footwear",
+        "slug": "footwear",
+        "subcategory": {
+          "id": "running-shoes",
+          "name": "Running Shoes",
+          "slug": "running-shoes"
+        }
+      },
+      "brand": "Mine Active",
+      "badge": "Trending",
+      "name": "Everyday Runner Sneakers",
+      "shortDescription": "Lightweight knit sneakers made for all-day movement.",
+      "description": "Designed around a flexible knit upper, balanced cushioning and a supportive everyday fit. The Everyday Runner keeps the silhouette clean while delivering comfort from morning commutes to evening plans.",
+      "rating": {
+        "average": 4.6,
+        "totalReviews": 6,
+        "distribution": [
+          { "stars": 5, "count": 4, "percentage": 67 },
+          { "stars": 4, "count": 1, "percentage": 17 },
+          { "stars": 3, "count": 1, "percentage": 16 },
+          { "stars": 2, "count": 0, "percentage": 0 },
+          { "stars": 1, "count": 0, "percentage": 0 }
+        ]
+      },
+      "pricing": {
+        "currency": "INR",
+        "sellingPrice": 3299,
+        "originalPrice": 4499,
+        "discountPercentage": 27,
+        "taxIncluded": true
+      },
+      "inventory": {
+        "inStock": true,
+        "quantityAvailable": 30,
+        "statusText": "In stock"
+      },
+      "variantGroups": [
+        {
+          "id": "colour",
+          "name": "Colour",
+          "displayType": "color",
+          "required": true,
+          "options": [
+            {
+              "id": "solar-red",
+              "name": "Solar Red",
+              "value": "#e60024",
+              "available": true,
+              "images": [
+                {
+                  "id": "red-main",
+                  "url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Solar Red sneaker main view"
+                },
+                {
+                  "id": "red-detail",
+                  "url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Solar Red sneaker detail view"
+                },
+                {
+                  "id": "red-sole",
+                  "url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Solar Red sneaker sole view"
+                },
+                {
+                  "id": "red-side",
+                  "url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Solar Red sneaker side view"
+                }
+              ]
+            },
+            {
+              "id": "midnight-black",
+              "name": "Midnight Black",
+              "value": "#191919",
+              "available": true,
+              "images": [
+                {
+                  "id": "black-main",
+                  "url": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Midnight Black sneaker main view"
+                },
+                {
+                  "id": "black-detail",
+                  "url": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Midnight Black sneaker detail view"
+                },
+                {
+                  "id": "black-sole",
+                  "url": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Midnight Black sneaker sole view"
+                },
+                {
+                  "id": "black-side",
+                  "url": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Midnight Black sneaker side view"
+                }
+              ]
+            },
+            {
+              "id": "stone-white",
+              "name": "Stone White",
+              "value": "#d8d1c7",
+              "available": true,
+              "images": [
+                {
+                  "id": "stone-main",
+                  "url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Stone White sneaker main view"
+                },
+                {
+                  "id": "stone-detail",
+                  "url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Stone White sneaker detail view"
+                },
+                {
+                  "id": "stone-sole",
+                  "url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Stone White sneaker sole view"
+                },
+                {
+                  "id": "stone-side",
+                  "url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=85",
+                  "alt": "Stone White sneaker side view"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shoe-size",
+          "name": "Select size",
+          "displayType": "button",
+          "required": true,
+          "sizeGuideAvailable": true,
+          "options": [
+            { "id": "uk-5", "name": "UK 5", "available": true },
+            { "id": "uk-6", "name": "UK 6", "available": true },
+            { "id": "uk-7", "name": "UK 7", "available": true },
+            { "id": "uk-8", "name": "UK 8", "available": true },
+            { "id": "uk-9", "name": "UK 9", "available": false },
+            { "id": "uk-10", "name": "UK 10", "available": true }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "solar-red-uk-5",
+          "sku": "ERS-SR-UK5",
+          "optionIds": { "colour": "solar-red", "shoeSize": "uk-5" },
+          "pricing": {
+            "sellingPrice": 3299,
+            "originalPrice": 4499,
+            "discountPercentage": 27
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 7,
+            "statusText": "Only 7 left"
+          }
+        },
+        {
+          "id": "solar-red-uk-6",
+          "sku": "ERS-SR-UK6",
+          "optionIds": { "colour": "solar-red", "shoeSize": "uk-6" },
+          "pricing": {
+            "sellingPrice": 3299,
+            "originalPrice": 4499,
+            "discountPercentage": 27
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 9,
+            "statusText": "In stock"
+          }
+        },
+        {
+          "id": "solar-red-uk-7",
+          "sku": "ERS-SR-UK7",
+          "optionIds": { "colour": "solar-red", "shoeSize": "uk-7" },
+          "pricing": {
+            "sellingPrice": 3399,
+            "originalPrice": 4599,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 5,
+            "statusText": "Only 5 left"
+          }
+        },
+        {
+          "id": "solar-red-uk-8",
+          "sku": "ERS-SR-UK8",
+          "optionIds": { "colour": "solar-red", "shoeSize": "uk-8" },
+          "pricing": {
+            "sellingPrice": 3399,
+            "originalPrice": 4599,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 2,
+            "statusText": "Only 2 left"
+          }
+        },
+        {
+          "id": "solar-red-uk-9",
+          "sku": "ERS-SR-UK9",
+          "optionIds": { "colour": "solar-red", "shoeSize": "uk-9" },
+          "pricing": {
+            "sellingPrice": 3499,
+            "originalPrice": 4699,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": false,
+            "quantityAvailable": 0,
+            "statusText": "Out of stock"
+          }
+        },
+        {
+          "id": "solar-red-uk-10",
+          "sku": "ERS-SR-UK10",
+          "optionIds": { "colour": "solar-red", "shoeSize": "uk-10" },
+          "pricing": {
+            "sellingPrice": 3499,
+            "originalPrice": 4699,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 1,
+            "statusText": "Only 1 left"
+          }
+        },
+        {
+          "id": "midnight-black-uk-5",
+          "sku": "ERS-MB-UK5",
+          "optionIds": { "colour": "midnight-black", "shoeSize": "uk-5" },
+          "pricing": {
+            "sellingPrice": 3399,
+            "originalPrice": 4599,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 4,
+            "statusText": "Only 4 left"
+          }
+        },
+        {
+          "id": "midnight-black-uk-6",
+          "sku": "ERS-MB-UK6",
+          "optionIds": { "colour": "midnight-black", "shoeSize": "uk-6" },
+          "pricing": {
+            "sellingPrice": 3399,
+            "originalPrice": 4599,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 6,
+            "statusText": "Only 6 left"
+          }
+        },
+        {
+          "id": "midnight-black-uk-7",
+          "sku": "ERS-MB-UK7",
+          "optionIds": { "colour": "midnight-black", "shoeSize": "uk-7" },
+          "pricing": {
+            "sellingPrice": 3499,
+            "originalPrice": 4699,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": false,
+            "quantityAvailable": 0,
+            "statusText": "Out of stock"
+          }
+        },
+        {
+          "id": "midnight-black-uk-8",
+          "sku": "ERS-MB-UK8",
+          "optionIds": { "colour": "midnight-black", "shoeSize": "uk-8" },
+          "pricing": {
+            "sellingPrice": 3499,
+            "originalPrice": 4699,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 3,
+            "statusText": "Only 3 left"
+          }
+        },
+        {
+          "id": "midnight-black-uk-9",
+          "sku": "ERS-MB-UK9",
+          "optionIds": { "colour": "midnight-black", "shoeSize": "uk-9" },
+          "pricing": {
+            "sellingPrice": 3599,
+            "originalPrice": 4799,
+            "discountPercentage": 25
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 2,
+            "statusText": "Only 2 left"
+          }
+        },
+        {
+          "id": "midnight-black-uk-10",
+          "sku": "ERS-MB-UK10",
+          "optionIds": { "colour": "midnight-black", "shoeSize": "uk-10" },
+          "pricing": {
+            "sellingPrice": 3599,
+            "originalPrice": 4799,
+            "discountPercentage": 25
+          },
+          "inventory": {
+            "inStock": false,
+            "quantityAvailable": 0,
+            "statusText": "Out of stock"
+          }
+        },
+        {
+          "id": "stone-white-uk-5",
+          "sku": "ERS-SW-UK5",
+          "optionIds": { "colour": "stone-white", "shoeSize": "uk-5" },
+          "pricing": {
+            "sellingPrice": 3199,
+            "originalPrice": 4399,
+            "discountPercentage": 27
+          },
+          "inventory": {
+            "inStock": false,
+            "quantityAvailable": 0,
+            "statusText": "Out of stock"
+          }
+        },
+        {
+          "id": "stone-white-uk-6",
+          "sku": "ERS-SW-UK6",
+          "optionIds": { "colour": "stone-white", "shoeSize": "uk-6" },
+          "pricing": {
+            "sellingPrice": 3199,
+            "originalPrice": 4399,
+            "discountPercentage": 27
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 5,
+            "statusText": "Only 5 left"
+          }
+        },
+        {
+          "id": "stone-white-uk-7",
+          "sku": "ERS-SW-UK7",
+          "optionIds": { "colour": "stone-white", "shoeSize": "uk-7" },
+          "pricing": {
+            "sellingPrice": 3299,
+            "originalPrice": 4499,
+            "discountPercentage": 27
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 7,
+            "statusText": "Only 7 left"
+          }
+        },
+        {
+          "id": "stone-white-uk-8",
+          "sku": "ERS-SW-UK8",
+          "optionIds": { "colour": "stone-white", "shoeSize": "uk-8" },
+          "pricing": {
+            "sellingPrice": 3299,
+            "originalPrice": 4499,
+            "discountPercentage": 27
+          },
+          "inventory": {
+            "inStock": false,
+            "quantityAvailable": 0,
+            "statusText": "Out of stock"
+          }
+        },
+        {
+          "id": "stone-white-uk-9",
+          "sku": "ERS-SW-UK9",
+          "optionIds": { "colour": "stone-white", "shoeSize": "uk-9" },
+          "pricing": {
+            "sellingPrice": 3399,
+            "originalPrice": 4599,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 4,
+            "statusText": "Only 4 left"
+          }
+        },
+        {
+          "id": "stone-white-uk-10",
+          "sku": "ERS-SW-UK10",
+          "optionIds": { "colour": "stone-white", "shoeSize": "uk-10" },
+          "pricing": {
+            "sellingPrice": 3399,
+            "originalPrice": 4599,
+            "discountPercentage": 26
+          },
+          "inventory": {
+            "inStock": true,
+            "quantityAvailable": 2,
+            "statusText": "Only 2 left"
+          }
+        }
+      ],
+      "highlights": [
+        "Breathable engineered knit upper",
+        "Responsive lightweight midsole",
+        "Grippy everyday rubber outsole",
+        "Padded collar and heel support"
+      ],
+      "detailSections": [
+        {
+          "id": "specifications",
+          "title": "Product specifications",
+          "content": "Upper: engineered knit · Sole: rubber · Closure: lace-up · Fit: true to size · Weight: approximately 265g per shoe."
+        },
+        {
+          "id": "care",
+          "title": "Material and care",
+          "content": "Wipe gently with a soft damp cloth. Air dry away from direct heat. Do not machine wash or use harsh cleaning agents."
+        },
+        {
+          "id": "shipping",
+          "title": "Shipping and returns",
+          "content": "Orders usually dispatch within 24 to 48 hours. Easy returns are available within 7 days when the product is unused and returned with its original packaging."
+        }
+      ],
+      "offers": [
+        {
+          "id": "welcome10",
+          "code": "WELCOME10",
+          "title": "New customer offer",
+          "description": "Get an extra 10% off on your first order."
+        },
+        {
+          "id": "card300",
+          "code": "CARD300",
+          "title": "Card offer",
+          "description": "Save ₹300 when paying with selected bank cards."
+        },
+        {
+          "id": "free-delivery",
+          "code": "AUTOMATIC",
+          "title": "Free delivery",
+          "description": "Available on orders above ₹999."
+        }
+      ],
+      "delivery": {
+        "pincodeCheckAvailable": true,
+        "minimumDays": 3,
+        "maximumDays": 5,
+        "freeDeliveryMinimum": 999,
+        "cashOnDeliveryAvailable": true
+      },
+      "policies": {
+        "returnDays": 7,
+        "securePayment": true,
+        "qualityChecked": true
+      },
+      "reviews": [
+        {
+          "id": "REV-001",
+          "customerName": "Arjun K.",
+          "rating": 5,
+          "title": "Very comfortable",
+          "comment": "Comfortable from the first wear, lightweight, and the colour looks even better in person.",
+          "verifiedPurchase": true,
+          "date": "15 Aug 2026",
+          "helpful": 24
+        },
+        {
+          "id": "REV-002",
+          "customerName": "Nisha R.",
+          "rating": 5,
+          "title": "Perfect everyday pair",
+          "comment": "The cushioning feels supportive and the fit was accurate for my regular size.",
+          "verifiedPurchase": true,
+          "date": "12 Aug 2026",
+          "helpful": 18
+        },
+        {
+          "id": "REV-003",
+          "customerName": "Karan S.",
+          "rating": 4,
+          "title": "Light and flexible",
+          "comment": "A lightweight pair that works well for travel and long days. The knit upper is comfortable.",
+          "verifiedPurchase": true,
+          "date": "09 Aug 2026",
+          "helpful": 11
+        },
+        {
+          "id": "REV-004",
+          "customerName": "Meera P.",
+          "rating": 5,
+          "title": "Great colour",
+          "comment": "The Solar Red shade is vibrant and the product matches the images shown on the page.",
+          "verifiedPurchase": true,
+          "date": "04 Aug 2026",
+          "helpful": 9
+        },
+        {
+          "id": "REV-005",
+          "customerName": "Dev A.",
+          "rating": 3,
+          "title": "Good for casual use",
+          "comment": "The shoe is comfortable for everyday use. I would recommend checking the size guide before ordering.",
+          "verifiedPurchase": true,
+          "date": "28 Jul 2026",
+          "helpful": 7
+        },
+        {
+          "id": "REV-006",
+          "customerName": "Riya M.",
+          "rating": 5,
+          "title": "Clean design",
+          "comment": "I like the simple design, soft interior and easy styling with casual outfits.",
+          "verifiedPurchase": true,
+          "date": "21 Jul 2026",
+          "helpful": 14
+        }
+      ]
+    }
+  ],
+  "catalog": [
+    {
+      "id": "PRD-FOOT-002",
+      "name": "Runner Core",
+      "slug": "runner-core",
+      "categoryId": "footwear",
+      "subcategoryId": "running-shoes",
+      "colour": "Crimson",
+      "price": 2899,
+      "originalPrice": 3599,
+      "rating": 4.5,
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+      "badge": "New"
+    },
+    {
+      "id": "PRD-FOOT-003",
+      "name": "Runner Air",
+      "slug": "runner-air",
+      "categoryId": "footwear",
+      "subcategoryId": "running-shoes",
+      "colour": "Midnight",
+      "price": 3699,
+      "originalPrice": 4299,
+      "rating": 4.7,
+      "image": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
+      "badge": "Popular"
+    },
+    {
+      "id": "PRD-FOOT-004",
+      "name": "Runner Ease",
+      "slug": "runner-ease",
+      "categoryId": "footwear",
+      "subcategoryId": "running-shoes",
+      "colour": "Stone",
+      "price": 2499,
+      "originalPrice": 3199,
+      "rating": 4.4,
+      "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80",
+      "badge": "Limited"
+    },
+    {
+      "id": "PRD-FOOT-005",
+      "name": "Motion Knit",
+      "slug": "motion-knit",
+      "categoryId": "footwear",
+      "subcategoryId": "running-shoes",
+      "colour": "Solar Red",
+      "price": 3199,
+      "originalPrice": 3999,
+      "rating": 4.6,
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+      "badge": "Trending"
+    },
+    {
+      "id": "PRD-FOOT-006",
+      "name": "Daily Sprint",
+      "slug": "daily-sprint",
+      "categoryId": "footwear",
+      "subcategoryId": "running-shoes",
+      "colour": "Midnight",
+      "price": 2799,
+      "originalPrice": 3499,
+      "rating": 4.3,
+      "image": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
+      "badge": "Bestseller"
+    },
+    {
+      "id": "PRD-FOOT-007",
+      "name": "Classic Court",
+      "slug": "classic-court",
+      "categoryId": "footwear",
+      "subcategoryId": "casual-shoes",
+      "colour": "White",
+      "price": 2599,
+      "originalPrice": 3299,
+      "rating": 4.5,
+      "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80",
+      "badge": "New"
+    }
+  ]
+}

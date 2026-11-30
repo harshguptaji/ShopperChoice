@@ -1,0 +1,114 @@
+{
+  "cartId": "cart-001",
+  "currency": "INR",
+  "items": [
+    {
+      "cartItemId": "cart-item-001",
+      "productId": 1,
+      "slug": "textured-knit-overshirt",
+      "category": "Clothing",
+      "badge": "New",
+      "name": "Textured Knit Overshirt",
+      "description": "A comfortable everyday overshirt with a soft texture.",
+      "image": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85",
+      "selectedVariant": {
+        "variantId": "overshirt-stone-m",
+        "colour": "Stone",
+        "size": "M",
+        "sku": "TKO-STONE-M"
+      },
+      "price": 2490,
+      "oldPrice": 3290,
+      "discountPercentage": 24,
+      "quantity": 1,
+      "stock": 12,
+      "maximumQuantity": 5
+    },
+    {
+      "cartItemId": "cart-item-002",
+      "productId": 4,
+      "slug": "everyday-runner-sneakers",
+      "category": "Footwear",
+      "badge": "Trending",
+      "name": "Everyday Runner Sneakers",
+      "description": "Lightweight sneakers designed for everyday comfort.",
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85",
+      "selectedVariant": {
+        "variantId": "runner-red-uk8",
+        "colour": "Red",
+        "size": "UK 8",
+        "sku": "ERS-RED-UK8"
+      },
+      "price": 3299,
+      "oldPrice": 4499,
+      "discountPercentage": 27,
+      "quantity": 1,
+      "stock": 8,
+      "maximumQuantity": 5
+    },
+    {
+      "cartItemId": "cart-item-003",
+      "productId": 5,
+      "slug": "wireless-headphones",
+      "category": "Electronics",
+      "badge": "Popular",
+      "name": "Wireless Headphones",
+      "description": "Clear sound and comfortable wireless listening.",
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
+      "selectedVariant": {
+        "variantId": "headphones-black",
+        "colour": "Black",
+        "size": null,
+        "sku": "WH-BLACK"
+      },
+      "price": 4999,
+      "oldPrice": 6499,
+      "discountPercentage": 23,
+      "quantity": 1,
+      "stock": 16,
+      "maximumQuantity": 3
+    }
+  ],
+  "delivery": {
+    "freeDeliveryMinimum": 999,
+    "standardDeliveryCharge": 99,
+    "estimatedDelivery": "3–5 business days"
+  },
+  "availableCoupons": [
+    {
+      "id": "coupon-001",
+      "code": "WELCOME10",
+      "type": "percentage",
+      "value": 10,
+      "maximumDiscount": 1500,
+      "minimumOrderValue": 1000,
+      "active": true
+    }
+  ],
+  "availableReferralCodes": [
+    {
+      "id": "referral-001",
+      "code": "FRIEND300",
+      "type": "fixed",
+      "value": 300,
+      "minimumOrderValue": 2000,
+      "active": true
+    }
+  ],
+  "paymentModes": [
+    {
+      "id": "online",
+      "name": "Pay Online",
+      "description": "UPI, cards, netbanking and wallets",
+      "provider": "Razorpay",
+      "active": true
+    },
+    {
+      "id": "cod",
+      "name": "Cash on Delivery",
+      "description": "Pay when your order arrives",
+      "provider": null,
+      "active": true
+    }
+  ]
+}

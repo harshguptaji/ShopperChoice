@@ -1,0 +1,152 @@
+{
+  "wishlistId": "wishlist-001",
+  "productIds": [1, 4, 5],
+  "products": [
+    {
+      "id": 1,
+      "category": "Clothing",
+      "badge": "New",
+      "name": "Textured Knit Overshirt",
+      "description": "A comfortable everyday overshirt with a soft texture.",
+      "rating": 4.8,
+      "reviews": 126,
+      "price": "₹2,490",
+      "priceValue": 2490,
+      "oldPrice": "₹3,290",
+      "oldPriceValue": 3290,
+      "discount": "24% off",
+      "details": [
+        "Organic cotton",
+        "3 colours"
+      ],
+      "availableSizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "attributes": {
+        "color": [
+          "Black",
+          "Blue",
+          "Beige"
+        ],
+        "material": [
+          "Organic Cotton"
+        ],
+        "fit": [
+          "Regular"
+        ]
+      },
+      "image": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85",
+      "variants": [
+        {
+          "color": "Black",
+          "image": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85"
+        }
+      ],
+      "inStock": true,
+      "stock": 18
+    },
+    {
+      "id": 4,
+      "category": "Footwear",
+      "badge": "Trending",
+      "name": "Everyday Runner Sneakers",
+      "description": "Lightweight sneakers designed for everyday comfort.",
+      "rating": 4.6,
+      "reviews": 178,
+      "price": "₹3,199",
+      "priceValue": 3199,
+      "oldPrice": "₹4,299",
+      "oldPriceValue": 4299,
+      "discount": "Up to 27% off",
+      "details": [
+        "Mesh",
+        "3 colours"
+      ],
+      "availableSizes": [
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "attributes": {
+        "color": [
+          "Red",
+          "Black",
+          "White"
+        ],
+        "footwearType": [
+          "Sneakers",
+          "Running Shoes"
+        ],
+        "material": [
+          "Mesh"
+        ]
+      },
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85",
+      "variants": [
+        {
+          "color": "Red",
+          "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+          "color": "Black",
+          "image": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+          "color": "White",
+          "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85"
+        }
+      ],
+      "inStock": true,
+      "stock": 32
+    },
+    {
+      "id": 5,
+      "category": "Electronics",
+      "badge": "Popular",
+      "name": "Wireless Headphones",
+      "description": "Clear sound and comfortable wireless listening.",
+      "rating": 4.8,
+      "reviews": 342,
+      "price": "₹4,999",
+      "priceValue": 4999,
+      "oldPrice": "₹6,499",
+      "oldPriceValue": 6499,
+      "discount": "23% off",
+      "details": [
+        "Bluetooth",
+        "30-hour battery"
+      ],
+      "availableSizes": [],
+      "attributes": {
+        "productType": [
+          "Headphones"
+        ],
+        "connectivity": [
+          "Bluetooth",
+          "Wireless"
+        ],
+        "color": [
+          "Black"
+        ],
+        "batteryLife": [
+          "Up to 30 Hours"
+        ]
+      },
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
+      "variants": [
+        {
+          "color": "Black",
+          "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85"
+        }
+      ],
+      "inStock": true,
+      "stock": 24
+    }
+  ]
+}

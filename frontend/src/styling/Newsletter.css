@@ -1,0 +1,123 @@
+.newsletter{
+    background-color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3vw 3vw;
+}
+
+.news-content{
+    color: white;
+    display: flex;
+    align-items: center;
+    column-gap: 3vw;
+}
+
+.news-text{
+    font-size: clamp(2rem, 2.2vw, 4.5rem);
+}
+
+.news-text1{
+    font-size: clamp(1rem, 1.3vw, 3.5rem);
+}
+
+.search-news{
+    border-radius: 0.5vw;
+    width: 30vw;
+    padding: 1vw;
+    border: none;
+    margin-right: 2vw;
+    font-size: 1vw;
+}
+.button-news{
+    border-radius: 0.5vw;
+    width: 10vw;
+    padding: 1vw;
+    border: none;
+   font-size: large;
+   color: white;
+   font-weight: 600;
+   background-color: var(--primary-color);
+}
+
+@media (max-width: 1200px){
+    .news-text{
+        font-size: clamp(1rem, 2.5vw, 4.5rem);
+    }
+    .news-text1{
+        font-size: clamp(1rem, 1.7vw, 3.5rem);
+    }
+    .search-news{
+        border-radius: 0.6vw;
+        width: 32vw;
+        padding: 1.4vw;
+        font-size: 1.2vw;
+    }
+    .button-news{
+        border-radius: 0.6vw;
+        width: 11vw;
+        padding: 1.2vw;
+        border: none;
+        font-size: large;
+        color: white;
+        font-weight: 600;
+        background-color: var(--primary-color);
+    }
+}
+
+@media (max-width: 850px){
+    .newsletter{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 4vw 0vw;
+        row-gap: 3vw;
+    }
+    .news-text{
+        font-size: clamp(1rem, 3.5vw, 4.5rem);
+    }
+    .news-text1{
+        font-size: clamp(1rem, 2.5vw, 3.5rem);
+    }
+    .search-news{
+        border-radius: 0.8vw;
+        width: 50vw;
+        padding: 2vw;
+        font-size: 2vw;
+    }
+    .button-news{
+        border-radius: 0.8vw;
+        width: 20vw;
+        padding: 1.8vw;
+        border: none;
+        font-size: large;
+        color: white;
+        font-weight: 600;
+        background-color: var(--primary-color);
+    }
+}
+
+@media (max-width: 620px){
+    .news-text{
+        font-size: clamp(1rem, 4.2vw, 4.5rem);
+    }
+    .news-text1{
+        font-size: clamp(1rem, 2.8vw, 3.5rem);
+    }
+    .search-news{
+        border-radius: 0.8vw;
+        width: 60vw;
+        padding: 2.1vw;
+        font-size: 2.2vw;
+    }
+    .button-news{
+        border-radius: 0.8vw;
+        width: 22vw;
+        padding: 1.7vw;
+        border: none;
+        font-size: 3vw;
+        color: white;
+        font-weight: 600;
+        background-color: var(--primary-color);
+    }
+}

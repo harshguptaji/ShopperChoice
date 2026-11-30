@@ -1,0 +1,70 @@
+.about-link{
+    color: white;
+    text-decoration: none;
+}
+.open-login-button {
+  padding: 0px;
+
+  border: none;
+
+  background: var(--primary-color, #ff6500);
+  color: white;
+
+  cursor: pointer;
+}
+
+.topnavbar{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--primary-color);
+}
+.topnavbar-left{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    padding: 10px 0px;
+    margin-left: 20px;
+}
+
+.topnavbar-right{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    padding: 10px 0px;
+    margin-right: 20px;
+}
+
+.cursor{
+    position: relative;
+    cursor: pointer;
+}
+.cursor:hover{
+    font-weight: bold;
+}
+
+.cursor::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  background-color: white;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 500ms ease;
+}
+
+.cursor:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (max-width: 800px){
+    .topnavbar-right{
+        display: none;
+    }
+}

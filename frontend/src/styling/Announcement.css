@@ -1,0 +1,83 @@
+        .announcement {
+          width: 100%;
+          overflow: hidden;
+          padding: 12px 0;
+          color: #ffffff;
+          background-color: #ff6500;
+        }
+
+        .announcement p {
+          display: flex;
+          width: max-content;
+          margin: 0;
+          font-size: 13px;
+          font-weight: 600;
+          line-height: 1.4;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          white-space: nowrap;
+          animation: announcement-train 50s linear infinite;
+          will-change: transform;
+        }
+
+        .announcement-group {
+          display: flex;
+          min-width: 100vw;
+          flex-shrink: 0;
+          align-items: center;
+          justify-content: space-around;
+          gap: 48px;
+          padding-right: 48px;
+        }
+
+        .announcement-message {
+          display: inline-flex;
+          flex-shrink: 0;
+          align-items: center;
+          gap: 48px;
+        }
+
+        .announcement-separator {
+          font-size: 9px;
+          opacity: 0.72;
+        }
+
+        .announcement:hover p {
+          animation-play-state: paused;
+        }
+
+        @keyframes announcement-train {
+          from {
+            transform: translateX(0);
+          }
+
+          to {
+            transform: translateX(-50%);
+          }
+        }
+
+        @media (max-width: 600px) {
+          .announcement {
+            padding: 9px 0;
+          }
+
+          .announcement p {
+            font-size: 10px;
+            animation-duration: 40s;
+          }
+
+          .announcement-group,
+          .announcement-message {
+            gap: 28px;
+          }
+
+          .announcement-group {
+            padding-right: 28px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .announcement p {
+            animation: none;
+          }
+        }

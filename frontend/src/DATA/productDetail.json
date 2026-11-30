@@ -1,0 +1,113 @@
+{
+  "products": [
+    {
+      "id": 4,
+      "name": "Everyday Runner Sneakers",
+      "description": "Designed with a flexible knit upper, balanced cushioning and supportive everyday fit.",
+      "colors": [
+        {
+          "name": "Red",
+          "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85",
+          "sizes": [
+            {
+              "size": "5",
+              "sku": "ERS-RED-5",
+              "price": 3299,
+              "oldPrice": 4499,
+              "stock": 7
+            },
+            {
+              "size": "6",
+              "sku": "ERS-RED-6",
+              "price": 3299,
+              "oldPrice": 4499,
+              "stock": 9
+            },
+            {
+              "size": "7",
+              "sku": "ERS-RED-7",
+              "price": 3399,
+              "oldPrice": 4599,
+              "stock": 5
+            },
+            {
+              "size": "8",
+              "sku": "ERS-RED-8",
+              "price": 3399,
+              "oldPrice": 4599,
+              "stock": 2
+            }
+          ]
+        },
+        {
+          "name": "Black",
+          "image": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=85",
+          "sizes": [
+            {
+              "size": "6",
+              "sku": "ERS-BLACK-6",
+              "price": 3399,
+              "oldPrice": 4599,
+              "stock": 6
+            },
+            {
+              "size": "7",
+              "sku": "ERS-BLACK-7",
+              "price": 3499,
+              "oldPrice": 4699,
+              "stock": 3
+            },
+            {
+              "size": "8",
+              "sku": "ERS-BLACK-8",
+              "price": 3499,
+              "oldPrice": 4699,
+              "stock": 3
+            },
+            {
+              "size": "9",
+              "sku": "ERS-BLACK-9",
+              "price": 3599,
+              "oldPrice": 4799,
+              "stock": 2
+            }
+          ]
+        },
+        {
+          "name": "White",
+          "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85",
+          "sizes": [
+            {
+              "size": "7",
+              "sku": "ERS-WHITE-7",
+              "price": 3299,
+              "oldPrice": 4399,
+              "stock": 5
+            },
+            {
+              "size": "8",
+              "sku": "ERS-WHITE-8",
+              "price": 3299,
+              "oldPrice": 4399,
+              "stock": 4
+            },
+            {
+              "size": "9",
+              "sku": "ERS-WHITE-9",
+              "price": 3399,
+              "oldPrice": 4499,
+              "stock": 3
+            },
+            {
+              "size": "10",
+              "sku": "ERS-WHITE-10",
+              "price": 3399,
+              "oldPrice": 4499,
+              "stock": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

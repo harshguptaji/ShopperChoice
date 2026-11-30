@@ -1,0 +1,112 @@
+.Product_title{
+    text-align: center;
+    font-size: clamp(1.5rem, 2.5vw, 3rem);
+    margin-bottom: 60px;
+    margin-top: 100px;
+    color: var(--secondary-color);
+}
+
+
+.product-grid {
+  width: min(1400px, calc(100% - 48px));
+  margin: 40px auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 50px 22px;
+  align-items: stretch;
+}
+
+/* Tablet */
+@media (max-width: 1000px) {
+  .product-grid {
+    width: min(900px, calc(100% - 36px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .product-grid {
+    width: min(460px, calc(100% - 28px));
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin: 24px auto;
+  }
+}
+
+
+.explore-products {
+  width: 100%;
+  padding: 35px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.explore-products-button {
+  min-height: 54px;
+  padding: 0 24px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  border: 2px solid var(--primary-color, #ff5b00);
+  border-radius: 999px;
+
+  background-color: var(--primary-color, #ff5b00);
+  color: #ffffff;
+
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+
+  box-shadow: 0 10px 25px rgba(255, 91, 0, 0.22);
+
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.explore-products-button svg {
+  transition: transform 0.25s ease;
+}
+
+.explore-products-button:hover {
+  background-color: #ffffff;
+  color: var(--primary-color, #ff5b00);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 32px rgba(255, 91, 0, 0.27);
+}
+
+.explore-products-button:hover svg {
+  transform: translateX(5px);
+}
+
+.explore-products-button:active {
+  transform: translateY(0);
+}
+
+.explore-products-button:focus-visible {
+  outline: 3px solid rgba(255, 91, 0, 0.3);
+  outline-offset: 4px;
+}
+
+@media (max-width: 480px) {
+  .explore-products {
+    padding: 25px 16px;
+  }
+
+  .explore-products-button {
+    width: 100%;
+    max-width: 320px;
+    min-height: 50px;
+    padding: 0 20px;
+    font-size: 14px;
+  }
+}

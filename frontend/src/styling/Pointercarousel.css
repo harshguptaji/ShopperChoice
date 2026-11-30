@@ -1,0 +1,128 @@
+.train-carousel {
+  width: 100%;
+  overflow: hidden;
+  padding: 16px 0;
+  background-color: var(--secondary-color);
+}
+
+.train-track {
+  display: flex;
+  width: max-content;
+  animation: trainMove 25s linear infinite;
+  will-change: transform;
+}
+
+.train-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.train-item {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 35px;
+  padding-left: 35px;
+
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Shopping bag icon */
+.train-bag-icon {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+
+  width: 30px;
+  height: 24px;
+
+  background-color: var(--primary-color);
+  border-radius: 5px;
+}
+
+/* Bag handle */
+.train-bag-icon::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+
+  width: 14px;
+  height: 10px;
+
+  border: 4px solid var(--primary-color);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+
+  transform: translateX(-50%);
+}
+
+/* White smile shape */
+.train-bag-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+
+  width: 12px;
+  height: 7px;
+
+  border: 3px solid #ffffff;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+
+  transform: translateX(-50%);
+}
+
+@keyframes trainMove {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 768px) {
+  .train-carousel {
+    padding: 14px 0;
+  }
+
+  .train-track {
+    animation-duration: 20s;
+  }
+
+  .train-item {
+    gap: 25px;
+    padding-left: 25px;
+    font-size: 14px;
+  }
+
+  .train-bag-icon {
+    width: 26px;
+    height: 21px;
+  }
+}
+
+@media (max-width: 480px) {
+  .train-track {
+    animation-duration: 17s;
+  }
+
+  .train-item {
+    gap: 20px;
+    padding-left: 20px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .train-track {
+    animation-play-state: paused;
+  }
+}

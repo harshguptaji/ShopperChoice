@@ -1,0 +1,13 @@
+:root {
+  --primary-color: #ff6500;
+  --secondary-color: #1557d5;
+  --background-color: #ffffff;
+  --text-color: #333333;
+  --border-color: #e5e5e5;
+  --hover-color: darkorange;
+    --orange: #ff6500;
+  --ink: #1d1d18;
+  --muted: #73736b;
+  --line: #e9e7e1;
+  --paper: #f5f3ee;
+}

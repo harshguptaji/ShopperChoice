@@ -1,0 +1,278 @@
+.navbar-wrapper {
+  width: 100%;
+  background-color: #f4faf2;
+}
+
+.navbar {
+  width: min(1400px, calc(100% - 40px));
+  min-height: 80px;
+  margin: 0 auto;
+  padding: 10px 0;
+
+  display: grid;
+  grid-template-columns: auto minmax(250px, 650px) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+/* Logo */
+
+.navbar-logo-link {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  display: block;
+  width: clamp(140px, 15vw, 180px);
+  min-width: 140px;
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+
+/* Search bar */
+
+.search-container {
+  position: relative;
+  width: 100%;
+}
+
+.search-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 55px 0 18px;
+
+  border: 1px solid #d5d5d5;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #222222;
+  font-size: 15px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-input::placeholder {
+  color: #888888;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--primary-color) 18%, transparent);
+}
+
+/* Removes the browser's default clear icon */
+
+.search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-button {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+
+  width: 40px;
+  height: 36px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 6px;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.search-button:hover {
+  background-color: var(--hover-color);
+}
+
+.search-button:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+/* Navbar icons */
+
+.navbar-icons {
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(18px, 3vw, 38px);
+
+  list-style: none;
+}
+
+.navbar-icons li {
+  margin: 0;
+  padding: 0;
+}
+
+.icon-with-text {
+  min-width: 48px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  color: #222222;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.icon-with-text:hover {
+  color: var(--hover-color);
+  transform: translateY(-2px);
+}
+
+.navbar-icon {
+  position: relative;
+  height: 27px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-with-count {
+  position: relative;
+}
+
+.icon-count {
+  position: absolute;
+  top: -9px;
+  right: -12px;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #f4faf2;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .navbar {
+    width: min(100% - 30px, 900px);
+    grid-template-columns: auto 1fr;
+    gap: 12px 20px;
+  }
+
+  .navbar-icons {
+    justify-self: end;
+  }
+
+  .search-container {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .navbar {
+    width: calc(100% - 24px);
+    min-height: auto;
+    padding: 10px 0 12px;
+    gap: 10px 12px;
+  }
+
+  .logo {
+    width: clamp(85px, 26vw, 120px);
+  }
+
+  .navbar-icons {
+    gap: clamp(10px, 4vw, 20px);
+  }
+
+  .icon-with-text {
+    min-width: 40px;
+    font-size: 12px;
+  }
+
+  .navbar-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .icon-count {
+    top: -8px;
+    right: -10px;
+    min-width: 17px;
+    height: 17px;
+    font-size: 9px;
+  }
+
+  .search-input {
+    height: 43px;
+    padding-left: 14px;
+    padding-right: 50px;
+    font-size: 14px;
+  }
+
+  .search-button {
+    width: 38px;
+    height: 33px;
+  }
+}
+
+/* Very small mobile screens */
+
+@media (max-width: 380px) {
+  .navbar {
+    width: calc(100% - 18px);
+  }
+
+  .logo {
+    width: 80px;
+  }
+
+  .navbar-icons {
+    gap: 9px;
+  }
+
+  .icon-label {
+    font-size: 10px;
+  }
+
+  .navbar-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+}

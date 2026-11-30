@@ -1,0 +1,123 @@
+.service-features {
+  width: min(1500px, calc(100% - 30px));
+  margin: 30px auto;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.service-feature-card {
+  min-height: 145px;
+  padding: 24px 48px;
+
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  background-color: #fff1e8;
+  border-radius: 20px;
+  box-sizing: border-box;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.service-feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(32, 32, 60, 0.09);
+}
+
+.service-feature-icon {
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #ff5b00;
+  color: #ffffff;
+  border-radius: 50%;
+}
+
+.service-feature-title {
+  margin: 0;
+
+  color: #121532;
+  font-size: clamp(20px, 1.5vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Smaller desktop */
+
+@media (max-width: 1250px) {
+  .service-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .service-feature-card {
+    min-height: 125px;
+    padding: 22px 35px;
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 700px) {
+  .service-features {
+    width: min(100% - 24px, 650px);
+    gap: 14px;
+  }
+
+  .service-feature-card {
+    min-height: 110px;
+    padding: 18px 20px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  .service-feature-icon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+  }
+
+  .service-feature-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .service-feature-title {
+    font-size: 17px;
+    white-space: normal;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 500px) {
+  .service-features {
+    grid-template-columns: 1fr;
+  }
+
+  .service-feature-card {
+    min-height: 90px;
+    padding: 16px 22px;
+  }
+
+  .service-feature-icon {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+  }
+
+  .service-feature-title {
+    font-size: 18px;
+  }
+}

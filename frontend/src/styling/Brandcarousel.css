@@ -1,0 +1,148 @@
+.brands_title{
+    text-align: center;
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    margin-bottom: 20px;
+    margin-top: 20px;
+    color: var(--secondary-color);
+}
+
+.brand-carousel {
+  position: relative;
+  width: 95%;
+  margin: 20px auto;
+  overflow: hidden;
+  padding: 30px 0;
+  border-radius: 22px;
+  background-color: #ffffff;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+}
+
+.brand-carousel::before,
+.brand-carousel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(30px, 8vw, 120px);
+  pointer-events: none;
+}
+
+.brand-carousel::before {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    #ffffff 0%,
+    transparent 100%
+  );
+}
+
+.brand-carousel::after {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    #ffffff 0%,
+    transparent 100%
+  );
+}
+
+.brand-carousel-track {
+  display: flex;
+  width: max-content;
+  animation: brand-carousel-scroll 40s linear infinite;
+  will-change: transform;
+}
+
+.brand-carousel-group {
+  display: flex;
+  min-width: 100vw;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: clamp(50px, 7vw, 110px);
+  padding-right: clamp(50px, 7vw, 110px);
+}
+
+.brand-carousel-item {
+  display: grid;
+  width: clamp(110px, 13vw, 190px);
+  height: clamp(65px, 8vw, 110px);
+  flex-shrink: 0;
+  place-items: center;
+  background-color: #ffffff;
+  text-decoration: none;
+}
+
+.brand-carousel-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-carousel-item:focus-visible {
+  outline: 2px solid #a11823;
+  outline-offset: 5px;
+}
+
+@keyframes brand-carousel-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .brand-carousel {
+    padding: 25px 0;
+  }
+
+  .brand-carousel-group {
+    gap: 55px;
+    padding-right: 55px;
+  }
+
+  .brand-carousel-item {
+    width: 120px;
+    height: 75px;
+  }
+
+  .brand-carousel::before,
+  .brand-carousel::after {
+    width: 45px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-carousel {
+    padding: 20px 0;
+  }
+
+  .brand-carousel-group {
+    gap: 40px;
+    padding-right: 40px;
+  }
+
+  .brand-carousel-item {
+    width: 100px;
+    height: 60px;
+  }
+
+  .brand-carousel::before,
+  .brand-carousel::after {
+    width: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-carousel {
+    overflow-x: auto;
+  }
+
+  .brand-carousel-track {
+    animation: none;
+  }
+}

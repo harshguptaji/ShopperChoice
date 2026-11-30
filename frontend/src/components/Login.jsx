@@ -1,0 +1,314 @@
+import { useEffect, useState } from "react";
+import {
+  useDispatch,
+  useSelector,
+} from "react-redux";
+import { useNavigate } from "react-router";
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  X,
+} from "lucide-react";
+
+import { loginUser } from "../features/auth/authSlice";
+import logo from "../assets/logo.png";
+import "../styling/Login.css";
+
+export default function Login({
+  isOpen,
+  onClose,
+  onRegister,
+}) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const {
+    isLoading,
+    isAuthenticated,
+    error,
+  } = useSelector((state) => state.auth);
+
+  const [showPassword, setShowPassword] =
+    useState(false);
+
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow =
+      document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.body.style.overflow =
+        previousOverflow;
+
+      window.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (isAuthenticated && isOpen) {
+      onClose();
+      navigate("/profile");
+    }
+  }, [
+    isAuthenticated,
+    isOpen,
+    navigate,
+    onClose,
+  ]);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setMessage("");
+
+    const formData = new FormData(
+      event.currentTarget
+    );
+
+    const loginData = {
+      userEmail: formData
+        .get("email")
+        .trim()
+        .toLowerCase(),
+
+      userPassword: formData.get("password"),
+    };
+
+    try {
+      await dispatch(loginUser(loginData)).unwrap();
+
+      setMessage("Login successful");
+    } catch {
+      // Redux stores the backend error in state.auth.error
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="login-backdrop"
+      onMouseDown={onClose}
+      role="presentation"
+    >
+      <section
+        className="login-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="login-title"
+        onMouseDown={(event) =>
+          event.stopPropagation()
+        }
+      >
+        <button
+          type="button"
+          className="login-close"
+          onClick={onClose}
+          aria-label="Close login popup"
+        >
+          <X size={22} />
+        </button>
+
+        <div className="login-visual">
+          <div className="login-overlay" />
+
+          <img
+            className="login-logo"
+            src={logo}
+            alt="The Shopers Choice"
+          />
+
+          <div className="login-visual-content">
+            <span>Member benefits</span>
+
+            <h2>Your favourites are waiting.</h2>
+
+            <p>
+              Sign in to save your wishlist and move
+              through checkout faster.
+            </p>
+          </div>
+
+          <div className="login-benefits">
+            <span>Free shipping</span>
+            <span>Secure checkout</span>
+            <span>Easy returns</span>
+          </div>
+        </div>
+
+        <div className="login-form-side">
+          <div className="login-heading">
+            <span>Welcome back</span>
+
+            <h2 id="login-title">
+              Sign in to your account
+            </h2>
+
+            <p>
+              Enter your details to continue shopping.
+            </p>
+          </div>
+
+          <form
+            className="login-form"
+            onSubmit={handleSubmit}
+          >
+            <label htmlFor="login-email">
+              Email address
+            </label>
+
+            <div className="login-input-wrap">
+              <Mail size={19} />
+
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                autoFocus
+                disabled={isLoading}
+                required
+              />
+            </div>
+
+            <div className="login-password-heading">
+              <label htmlFor="login-password">
+                Password
+              </label>
+
+              <button
+                type="button"
+                onClick={() =>
+                  navigate("/forgot-password")
+                }
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            <div className="login-input-wrap login-password-field">
+              <LockKeyhole size={19} />
+
+              <input
+                id="login-password"
+                name="password"
+                type={
+                  showPassword
+                    ? "text"
+                    : "password"
+                }
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                minLength={6}
+                disabled={isLoading}
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() =>
+                  setShowPassword(
+                    (current) => !current
+                  )
+                }
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
+              >
+                {showPassword ? (
+                  <EyeOff size={18} />
+                ) : (
+                  <Eye size={18} />
+                )}
+              </button>
+            </div>
+
+            <label className="login-remember">
+              <input
+                type="checkbox"
+                name="remember"
+                disabled={isLoading}
+              />
+
+              <span>
+                Keep me signed in on this device
+              </span>
+            </label>
+
+            {error && (
+              <div
+                className="login-message login-error"
+                role="alert"
+              >
+                {error}
+              </div>
+            )}
+
+            {message && !error && (
+              <div
+                className="login-message login-success"
+                role="status"
+              >
+                {message}
+              </div>
+            )}
+
+            <button
+              className="login-submit"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading
+                ? "Signing in..."
+                : "Sign in"}
+
+              {!isLoading && <span>→</span>}
+            </button>
+          </form>
+
+          <div className="login-divider">
+            <span>New to TheShopersChoice?</span>
+          </div>
+
+          <button
+            type="button"
+            className="create-account-button"
+            onClick={onRegister}
+            disabled={isLoading}
+          >
+            Create an account
+          </button>
+
+          <p className="login-terms">
+            By continuing, you agree to the Terms of
+            Use and Privacy Policy.
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+}

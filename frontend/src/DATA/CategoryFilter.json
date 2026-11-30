@@ -1,0 +1,306 @@
+{
+  "categories": [
+    {
+      "id": "clothing",
+      "name": "Clothing",
+      "attributes": [
+        { "key": "size", "label": "Size", "values": ["S", "M", "L", "XL"] },
+        {
+          "key": "color",
+          "label": "Colour",
+          "values": ["Black", "Blue", "Beige"]
+        },
+        {
+          "key": "material",
+          "label": "Material",
+          "values": ["Organic Cotton", "Linen", "Wool"]
+        },
+        {
+          "key": "fit",
+          "label": "Fit",
+          "values": ["Regular", "Relaxed", "Oversized"]
+        }
+      ]
+    },
+    {
+      "id": "wellness",
+      "name": "Wellness",
+      "attributes": [
+        {
+          "key": "productType",
+          "label": "Product type",
+          "values": ["Daily Wellness", "Vitamins", "Personal Care"]
+        },
+        {
+          "key": "form",
+          "label": "Form",
+          "values": ["Capsules", "Tablets", "Powder"]
+        },
+        {
+          "key": "quantity",
+          "label": "Quantity",
+          "values": ["30 Capsules", "60 Capsules", "90 Capsules"]
+        }
+      ]
+    },
+    {
+      "id": "furniture",
+      "name": "Furniture",
+      "attributes": [
+        {
+          "key": "furnitureType",
+          "label": "Furniture type",
+          "values": ["Chair", "Table", "Sofa"]
+        },
+        {
+          "key": "material",
+          "label": "Material",
+          "values": ["Boucle", "Wood", "Metal"]
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "values": ["Beige", "Brown", "Grey"]
+        },
+        {
+          "key": "delivery",
+          "label": "Delivery",
+          "values": ["Free Delivery", "Paid Delivery"]
+        }
+      ]
+    },
+    {
+      "id": "footwear",
+      "name": "Footwear",
+      "attributes": [
+        {
+          "key": "size",
+          "label": "Size",
+          "values": ["5", "6", "7", "8", "9", "10"]
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "values": ["Red", "Black", "White"]
+        },
+        {
+          "key": "footwearType",
+          "label": "Footwear type",
+          "values": ["Sneakers", "Running Shoes", "Sandals"]
+        },
+        {
+          "key": "material",
+          "label": "Material",
+          "values": ["Mesh", "Leather", "Canvas"]
+        }
+      ]
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics",
+      "attributes": [
+        {
+          "key": "productType",
+          "label": "Product type",
+          "values": ["Headphones", "Speakers", "Accessories"]
+        },
+        {
+          "key": "connectivity",
+          "label": "Connectivity",
+          "values": ["Bluetooth", "Wireless", "Wired"]
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "values": ["Black", "White", "Silver"]
+        },
+        {
+          "key": "batteryLife",
+          "label": "Battery life",
+          "values": ["Up to 10 Hours", "Up to 20 Hours", "Up to 30 Hours"]
+        }
+      ]
+    },
+    {
+      "id": "home-decor",
+      "name": "Home Decor",
+      "attributes": [
+        {
+          "key": "productType",
+          "label": "Product type",
+          "values": ["Vase", "Lamp", "Wall Art"]
+        },
+        {
+          "key": "material",
+          "label": "Material",
+          "values": ["Ceramic", "Glass", "Wood"]
+        },
+        {
+          "key": "finish",
+          "label": "Finish",
+          "values": ["Matte", "Glossy", "Textured"]
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "values": ["White", "Black", "Beige"]
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "category": "Clothing",
+      "slug": "textured-knit-overshirt",
+      "badge": "New",
+      "name": "Textured Knit Overshirt",
+      "description": "A comfortable everyday overshirt with a soft texture.",
+      "rating": 4.8,
+      "reviews": 126,
+      "price": "₹2,490",
+      "priceValue": 2490,
+      "oldPrice": "₹3,290",
+      "discount": "24% off",
+      "details": ["Organic cotton", "3 colours"],
+      "availableSizes": ["S", "M", "L", "XL"],
+      "attributes": {
+        "color": ["Black", "Blue", "Beige"],
+        "material": ["Organic Cotton"],
+        "fit": ["Regular"]
+      },
+      "image": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85",
+      "variants": []
+    },
+    {
+      "id": 2,
+      "category": "Wellness",
+      "badge": "Bestseller",
+      "name": "Daily Essentials Set",
+      "slug": "Daily-Essentials-Set",
+      "description": "A simple wellness set for your everyday routine.",
+      "rating": 4.9,
+      "reviews": 214,
+      "price": "₹1,190",
+      "priceValue": 1190,
+      "oldPrice": "₹1,490",
+      "discount": "20% off",
+      "details": ["Daily wellness", "60 capsules"],
+      "availableSizes": [],
+      "attributes": {
+        "productType": ["Daily Wellness"],
+        "form": ["Capsules"],
+        "quantity": ["60 Capsules"]
+      },
+      "image": "https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=900&q=85",
+      "variants": []
+    },
+    {
+      "id": 3,
+      "category": "Furniture",
+      "badge": "Editor's pick",
+      "name": "Cloud Boucle Lounge Chair",
+      "slug": "Cloud-Boucle-Lounge-Chair",
+      "description": "A soft and comfortable chair for modern interiors.",
+      "rating": 4.7,
+      "reviews": 84,
+      "price": "₹18,990",
+      "priceValue": 18990,
+      "oldPrice": "₹23,500",
+      "discount": "19% off",
+      "details": ["Soft boucle", "Free delivery"],
+      "availableSizes": [],
+      "attributes": {
+        "furnitureType": ["Chair"],
+        "material": ["Boucle"],
+        "color": ["Beige"],
+        "delivery": ["Free Delivery"]
+      },
+      "image": "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=900&q=85",
+      "variants": []
+    },
+    {
+      "id": 4,
+      "category": "Footwear",
+      "badge": "Trending",
+      "name": "Everyday Runner Sneakers",
+      "slug": "Everyday-Runner-Sneakers",
+      "description": "Lightweight sneakers designed for everyday comfort.",
+      "rating": 4.6,
+      "reviews": 178,
+      "price": "From ₹3,199",
+      "priceValue": 3199,
+      "oldPrice": "₹4,299",
+      "discount": "Up to 27% off",
+      "details": ["Mesh", "3 colours"],
+      "availableSizes": ["5", "6", "7", "8", "9", "10"],
+      "attributes": {
+        "footwearType": ["Sneakers", "Running Shoes"],
+        "material": ["Mesh"]
+      },
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85",
+      "variants": [
+        {
+          "color": "Red",
+          "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+          "color": "Black",
+          "image": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=85"
+        },
+        {
+          "color": "White",
+          "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "category": "Electronics",
+      "badge": "Popular",
+      "name": "Wireless Headphones",
+      "slug": "Wireless-Headphones",
+      "description": "Clear sound and comfortable wireless listening.",
+      "rating": 4.8,
+      "reviews": 342,
+      "price": "₹4,999",
+      "priceValue": 4999,
+      "oldPrice": "₹6,499",
+      "discount": "23% off",
+      "details": ["Bluetooth", "30-hour battery"],
+      "availableSizes": [],
+      "attributes": {
+        "productType": ["Headphones"],
+        "connectivity": ["Bluetooth", "Wireless"],
+        "color": ["Black"],
+        "batteryLife": ["Up to 30 Hours"]
+      },
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
+      "variants": []
+    },
+    {
+      "id": 6,
+      "category": "Home Decor",
+      "badge": "Limited",
+      "name": "Minimal Ceramic Vase",
+      "slug": "Minimal-Ceramic-Vase",
+      "description": "A handmade ceramic vase for calm, modern spaces.",
+      "rating": 4.5,
+      "reviews": 68,
+      "price": "₹899",
+      "priceValue": 899,
+      "oldPrice": "₹1,299",
+      "discount": "31% off",
+      "details": ["Handmade", "Matte finish"],
+      "availableSizes": [],
+      "attributes": {
+        "productType": ["Vase"],
+        "material": ["Ceramic"],
+        "finish": ["Matte"],
+        "color": ["White"]
+      },
+      "image": "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=900&q=85",
+      "variants": []
+    }
+  ]
+}

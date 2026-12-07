@@ -122,3 +122,279 @@ export const loginUser = async (req, res) => {
         });
     }
 };
+
+
+//Logout User
+export const logoutUser = (req, res) => {
+    try {
+        res.clearCookie("token", cookieOptions);
+        res.clearCookie("refreshToken", cookieOptions);
+
+        return res.status(200).json({
+            success: true,
+            message: "Logout successful"
+        });
+
+    } catch (error) {
+        console.error("Logout error:", error.name);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+// Me
+export const getMe = async(req,res) => {
+  try{
+    const user = await User.findById(req.user.id).select("-userPassword -tokenVersion");
+    if(!user){
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      user
+    });
+  }catch(error){
+    console.error("GetMe error:", error.name);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};
+
+
+export const editUserDetails = async (req, res) => {
+    try {
+        const { userName, userEmail, userMobile } = req.body;
+
+        // Validate update request
+        if (
+            userName === undefined &&
+            userEmail === undefined &&
+            userMobile === undefined
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide details to update"
+            });
+        }
+
+        // Find logged-in user
+        const user = await User.findById(req.user._id).select("userName userEmail userMobile userEmailVerified userMobileVerified");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User does not exist anymore"
+            });
+        }
+
+
+        // ========================================
+        // UPDATE USER NAME
+        // ========================================
+
+        if (userName !== undefined) {
+
+            if (
+                typeof userName !== "string" ||
+                !userName.trim()
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid username"
+                });
+            }
+
+            user.userName = userName.trim();
+        }
+
+
+        // ========================================
+        // UPDATE USER EMAIL
+        // ========================================
+
+        if (userEmail !== undefined) {
+
+            if (typeof userEmail !== "string" || !userEmail.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid email"
+                });
+            }
+
+            const email = userEmail.trim().toLowerCase();
+
+            if (email !== user.userEmail) {
+
+                const emailExists = await User.exists({userEmail: email});
+
+                if (emailExists) {
+                    return res.status(409).json({
+                        success: false,
+                        message: "Email already in use"
+                    });
+                }
+
+                user.userEmail = email;
+                user.userEmailVerified = false;
+            }
+        }
+
+
+        // ========================================
+        // UPDATE USER MOBILE
+        // ========================================
+
+        if (userMobile !== undefined) {
+
+            if (
+                typeof userMobile !== "string" ||
+                !userMobile.trim()
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide a valid mobile number"
+                });
+            }
+
+            const mobile = userMobile.trim();
+
+            if (mobile !== user.userMobile) {
+
+                const mobileExists = await User.exists({userMobile: mobile});
+
+                if (mobileExists) {
+                    return res.status(409).json({
+                        success: false,
+                        message: "Mobile number already in use"
+                    });
+                }
+
+                user.userMobile = mobile;
+                user.userMobileVerified = false;
+            }
+        }
+
+
+        // ========================================
+        // CHECK IF ANY DETAILS CHANGED
+        // ========================================
+
+        if (!user.isModified()) {
+            return res.status(200).json({
+                success: true,
+                message: "No changes detected",
+                user
+            });
+        }
+
+
+        // Save updated user
+        await user.save();
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            success: true,
+            message: "User details updated successfully",
+            user
+        });
+
+    } catch (error) {
+
+        // Handle Mongoose validation errors
+        if (error.name === "ValidationError") {
+            return res.status(400).json({
+                success: false,
+                message: Object.values(error.errors)
+                    .map((err) => err.message)
+                    .join(", ")
+            });
+        }
+
+        // Handle duplicate key errors
+        if (error.code === 11000) {
+
+            const message = error.keyPattern?.userEmail
+                ? "Email already in use"
+                : error.keyPattern?.userMobile
+                ? "Mobile number already in use"
+                : "Duplicate value detected";
+
+            return res.status(409).json({
+                success: false,
+                message
+            });
+        }
+
+        console.error(
+            "EditUserDetails error:",
+            error.name
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+// Loged-in User Change Password
+export const changePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (
+            typeof currentPassword !== "string" ||
+            typeof newPassword !== "string" ||
+            !currentPassword ||
+            !newPassword
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide both current and new passwords"
+            });
+        }
+
+        const user = await User.findById(req.user._id).select("+userPassword");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User does not exist anymore"
+            });
+        }
+
+        const isMatch = await user.comparePassword(currentPassword);
+
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Current password is incorrect"
+            });
+        }
+
+        user.userPassword = newPassword;
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully"
+        });
+
+    } catch (error) {
+        console.error("ChangePassword error:", error.name);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};

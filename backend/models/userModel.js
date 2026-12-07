@@ -2,7 +2,7 @@
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 // User Roles
 export const userRole = Object.freeze([
@@ -151,7 +151,18 @@ const userSchema = new mongoose.Schema(
             trim: true,
             immutable: true,
             default: referalCodeGenerator
+        },
+
+        userEmailVerified: {
+            type: Boolean,
+            default: false
+        },
+
+        userMobileVerified: {
+            type: Boolean,
+            default: false
         }
+
     },
 
     {
@@ -209,6 +220,16 @@ userSchema.index({
 // MIDDLEWARE
 userSchema.pre("save", async function () {
 
+    if(this.isModified("userEmail")){
+        this.userEmail = this.userEmail.trim().toLowerCase();
+        this.userEmailVerified = false;
+    }
+
+    if(this.isModified("userMobile")){
+        this.userMobile = this.userMobile.trim();
+        this.userMobileVerified = false;
+    }
+
     if (!this.isModified("userPassword")) {
         return;
     }
@@ -233,7 +254,6 @@ userSchema.pre("save", async function () {
 // METHODS
 
 // Compare Password
-
 userSchema.methods.comparePassword = async function (enteredPassword) {
 
     if (
@@ -295,7 +315,8 @@ userSchema.methods.generateRefreshToken = function () {
 
         {
             expiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
-            algorithm: "HS256"
+            algorithm: "HS256",
+            jwtid: randomUUID()
         }
     );
 };

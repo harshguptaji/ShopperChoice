@@ -1,138 +1,124 @@
 import User from "../models/userModel.js";
-import jwt from "jsonwebtoken";
-import bcrypt from "bcryptjs";
 
 // Register User
 export const registerUser = async (req, res) => {
-    try {
-        const { userName, userEmail, userMobile, userPassword } = req.body;
-
-        // Check if the user already exists
-        const existingUser = await User.findOne({ $or: [{ userEmail }, { userMobile }] });
-        if (existingUser) {
-            return res.status(400).json({ message: "User already exists" });
-        }
-
-        // Create a new user
-        const newUser = new User({
-            userName,
-            userEmail,
-            userMobile,
-            userPassword
-        });
-
-        // Save the user to the database
-        await newUser.save();
-
-        res.status(201).json({ message: "User registered successfully" });
-    } catch (error) {
-        console.error("Error registering user:", error);
-        res.status(500).json({ message: "Server error" });
-    }
-};
-
-// Login User
-export const loginUser = async (req, res, next) => {
   try {
-    let { userEmail, userPassword } = req.body;
+    const {userName, userEmail, userMobile, userPassword} = req.body;
 
-    if (!userEmail || !userPassword) {
+    if(!userName || !userEmail || !userMobile || !userPassword) {
       return res.status(400).json({
         success: false,
-        message: "Email and password are required",
+        message: "Please provide all required fields"
       });
     }
 
-    // userEmail = userEmail.trim().toLowerCase();
-
-    const user = await User.findOne({userEmail}).select("+userPassword");
-
-    if(!user){
-        return res.status(401).json({
-            success: false,
-            message: "User Not Found"
-        })
-    }
-
-    const storedPassword = user.userPassword;
-
-    const passwordMatches = await bcrypt.compare(userPassword,storedPassword);
-
-    if (!passwordMatches) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid password",
-      });
-    }
-
-    if (user.status == "Blocked") {
-      return res.status(403).json({
-        success: false,
-        message: "Unable to access this account, Contact support for assistance"
-      });
-    }
-
-    const token = jwt.sign(
-      {
-        role: user.userRole,
-        id: user._id,
-      },
-      process.env.JWT_ACCESS_SECRET,
-      {
-        expiresIn: process.env.JWT_EXPIRE
-      }
-    );
-    const isProduction = process.env.NODE_ENV === "production";
-
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? "none" : "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: "/",
+    const existingUser = await User.exists({
+      $or: [
+          { userEmail },
+          { userMobile }
+      ]
     });
 
-    user.lastLoginAt = new Date();
-    await user.save({ validateBeforeSave: false });
+    if(existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "User with this email or mobile number already exists"
+      });
+    }
 
-    return res.status(200).json({
+    const newUser = new User({
+      userName,
+      userEmail,
+      userMobile,
+      userPassword
+    });
+
+    await newUser.save();
+
+    res.status(201).json({
       success: true,
-      message: "Login successful",
-      user: {
-        id: user._id,
-        name: user.userName,
-        email: user.userEmail,
-        mobile: user.userMobile,
-        role: user.userRole,
-        coinBalance: user.coinBalance,
-        status: user.userStatus,
-      },
-      // token: token,
+      message: "User registered successfully",
     });
+
   } catch (error) {
-    next(error);
+    res.status(500).json({ message: error.message });
   }
 };
 
-export const getCurrentUser = async (req,res,next) => {
-  try {
-    return res.status(200).json({
-      success: true,
 
-      user: {
-        id: req.user._id,
-        userName: req.user.userName,
-        userMobile: req.user.userMobile,
-        coinBalance: req.user.coinBalance,
-        userStatus: req.user.userStatus,
-        isEmailVerified: req.user.isEmailVerified,
-        isMobileVerified: req.user.isMobileVerified,
-        referalCode: req.user.referalCode,
-        userEmail: req.user.userEmail,
-        userRole: req.user.userRole
-      },
-    });
-  } catch (error) {
-    next(error);
-  }
+// Common Cookie Options
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/"
+};
+
+
+// Login User
+export const loginUser = async (req, res) => {
+    try {
+        const { userEmail, userPassword } = req.body;
+
+        if (
+            typeof userEmail !== "string" ||
+            typeof userPassword !== "string" ||
+            !userEmail.trim() ||
+            !userPassword
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide both email and password"
+            });
+        }
+
+        const user = await User.findOne({
+            userEmail: userEmail.trim().toLowerCase()
+        }).select("userStatus +userPassword +tokenVersion");
+
+        if (!user || !(await user.comparePassword(userPassword))) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
+
+        if (user.userStatus !== "Active") {
+            return res.status(403).json({
+                success: false,
+                message: "Your account is not active"
+            });
+        }
+
+        // Generate Tokens
+        const token = user.generateAccessToken();
+        const refreshToken = user.generateRefreshToken();
+
+        // Access Token Cookie
+        res.cookie("token", token, {
+            ...cookieOptions,
+            maxAge: 15 * 60 * 1000
+        });
+
+        // Refresh Token Cookie
+        res.cookie("refreshToken", refreshToken, {
+            ...cookieOptions,
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful"
+        });
+
+    } catch (error) {
+        console.error("Login error:", error.name);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
 };

@@ -41,8 +41,7 @@ export const isAuthenticated = async (req, res, next) => {
         }
 
         // Retrieve Required Fields Only
-        const user = await User.findById(decoded.id)
-            .select("userStatus userRole +tokenVersion");
+        const user = await User.findById(decoded.id).select("userStatus userRole +tokenVersion");
 
         if (!user) {
             return res.status(401).json({

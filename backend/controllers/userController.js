@@ -1,4 +1,7 @@
 import User from "../models/userModel.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 
 // Register User
 export const registerUser = async (req, res) => {
@@ -124,6 +127,163 @@ export const loginUser = async (req, res) => {
 };
 
 
+
+// Refresh Access Token
+export const refreshAccessToken = async (req, res) => {
+
+    const clearAuthCookies = () => {
+        res.clearCookie("token", cookieOptions);
+        res.clearCookie("refreshToken", cookieOptions);
+    };
+
+    try {
+        res.set("Cache-Control", "no-store");
+
+        // Get refresh token from cookies
+        const refreshToken = req.cookies?.refreshToken;
+
+        if (!refreshToken) {
+
+            clearAuthCookies();
+
+            return res.status(401).json({
+                success: false,
+                code: "REFRESH_TOKEN_MISSING",
+                message: "Please login again"
+            });
+        }
+
+
+        // Verify refresh token
+        const decoded = jwt.verify(
+            refreshToken,
+            process.env.JWT_REFRESH_SECRET,
+            {
+                algorithms: ["HS256"]
+            }
+        );
+
+
+        // Validate token payload
+        if (
+            typeof decoded !== "object" ||
+            decoded.type !== "refresh" ||
+            !mongoose.isObjectIdOrHexString(decoded.id) ||
+            !Number.isSafeInteger(decoded.version) ||
+            decoded.version < 0
+        ) {
+
+            clearAuthCookies();
+
+            return res.status(401).json({
+                success: false,
+                code: "INVALID_REFRESH_TOKEN",
+                message: "Invalid refresh token"
+            });
+        }
+
+
+        // Find user
+        const user = await User.findById(decoded.id)
+            .select("userStatus +tokenVersion");
+
+
+        if (!user) {
+
+            clearAuthCookies();
+
+            return res.status(401).json({
+                success: false,
+                message: "User does not exist anymore"
+            });
+        }
+
+
+        // Check account status
+        if (user.userStatus !== "Active") {
+
+            clearAuthCookies();
+
+            return res.status(403).json({
+                success: false,
+                message: "User account is not active"
+            });
+        }
+
+
+        // Validate token version
+        if (decoded.version !== user.tokenVersion) {
+
+            clearAuthCookies();
+
+            return res.status(401).json({
+                success: false,
+                code: "SESSION_INVALIDATED",
+                message: "Session expired. Please login again"
+            });
+        }
+
+
+        // Generate new access token
+        const newAccessToken = user.generateAccessToken();
+
+
+        // Set new access token cookie
+        res.cookie("token", newAccessToken, {
+            ...cookieOptions,
+            maxAge: 15 * 60 * 1000
+        });
+
+
+        return res.status(200).json({
+            success: true,
+            message: "Access token refreshed successfully"
+        });
+
+
+    } catch (error) {
+
+        if (error.name === "TokenExpiredError") {
+
+            clearAuthCookies();
+
+            return res.status(401).json({
+                success: false,
+                code: "REFRESH_TOKEN_EXPIRED",
+                message: "Session expired. Please login again"
+            });
+        }
+
+
+        if (
+            error.name === "JsonWebTokenError" ||
+            error.name === "NotBeforeError"
+        ) {
+
+            clearAuthCookies();
+
+            return res.status(401).json({
+                success: false,
+                code: "INVALID_REFRESH_TOKEN",
+                message: "Invalid refresh token"
+            });
+        }
+
+
+        console.error(
+            "RefreshAccessToken error:",
+            error.name
+        );
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+
+
 //Logout User
 export const logoutUser = (req, res) => {
     try {
@@ -168,7 +328,7 @@ export const getMe = async(req,res) => {
   }
 };
 
-
+// LogedIn Edit User Details
 export const editUserDetails = async (req, res) => {
     try {
         const { userName, userEmail, userMobile } = req.body;
@@ -195,11 +355,7 @@ export const editUserDetails = async (req, res) => {
             });
         }
 
-
-        // ========================================
         // UPDATE USER NAME
-        // ========================================
-
         if (userName !== undefined) {
 
             if (
@@ -215,11 +371,7 @@ export const editUserDetails = async (req, res) => {
             user.userName = userName.trim();
         }
 
-
-        // ========================================
         // UPDATE USER EMAIL
-        // ========================================
-
         if (userEmail !== undefined) {
 
             if (typeof userEmail !== "string" || !userEmail.trim()) {
@@ -246,12 +398,7 @@ export const editUserDetails = async (req, res) => {
                 user.userEmailVerified = false;
             }
         }
-
-
-        // ========================================
-        // UPDATE USER MOBILE
-        // ========================================
-
+        // Update User Mobile
         if (userMobile !== undefined) {
 
             if (
@@ -282,11 +429,7 @@ export const editUserDetails = async (req, res) => {
             }
         }
 
-
-        // ========================================
         // CHECK IF ANY DETAILS CHANGED
-        // ========================================
-
         if (!user.isModified()) {
             return res.status(200).json({
                 success: true,
@@ -346,11 +489,18 @@ export const editUserDetails = async (req, res) => {
     }
 };
 
-// Loged-in User Change Password
+
+
+
+
+// Logged-in User Change Password
 export const changePassword = async (req, res) => {
     try {
+        res.set("Cache-Control", "no-store");
+
         const { currentPassword, newPassword } = req.body;
 
+        // Validate required fields
         if (
             typeof currentPassword !== "string" ||
             typeof newPassword !== "string" ||
@@ -363,7 +513,24 @@ export const changePassword = async (req, res) => {
             });
         }
 
-        const user = await User.findById(req.user._id).select("+userPassword");
+        // Validate new password length
+        if (newPassword.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters long"
+            });
+        }
+
+        // Validate bcrypt password limit
+        if (Buffer.byteLength(newPassword, "utf8") > 72) {
+            return res.status(400).json({
+                success: false,
+                message: "Password cannot exceed 72 bytes"
+            });
+        }
+
+        // Find authenticated user
+        const user = await User.findById(req.user._id).select("userStatus +userPassword +tokenVersion");
 
         if (!user) {
             return res.status(404).json({
@@ -372,6 +539,23 @@ export const changePassword = async (req, res) => {
             });
         }
 
+        // Check account status
+        if (user.userStatus !== "Active") {
+            return res.status(403).json({
+                success: false,
+                message: "Your account is not active"
+            });
+        }
+
+        // Check session validity
+        if (user.tokenVersion !== req.user.tokenVersion) {
+            return res.status(401).json({
+                success: false,
+                message: "Session expired. Please login again"
+            });
+        }
+
+        // Verify current password
         const isMatch = await user.comparePassword(currentPassword);
 
         if (!isMatch) {
@@ -381,16 +565,66 @@ export const changePassword = async (req, res) => {
             });
         }
 
-        user.userPassword = newPassword;
-        await user.save();
+        // Prevent reuse of current password
+        const isSamePassword = await user.comparePassword(newPassword);
+
+        if (isSamePassword) {
+            return res.status(400).json({
+                success: false,
+                message: "New password must be different from current password"
+            });
+        }
+
+        // Hash new password
+        const hashedPassword = await bcrypt.hash(newPassword,12);
+
+        // Update password and invalidate existing tokens
+        const result = await User.updateOne(
+            {
+                _id: user._id,
+                userStatus: "Active",
+                tokenVersion: user.tokenVersion,
+                userPassword: user.userPassword
+            },
+            {
+                $set: {
+                    userPassword: hashedPassword
+                },
+                $inc: {
+                    tokenVersion: 1
+                }
+            }
+        );
+
+        // Handle concurrent password or account changes
+        if (result.modifiedCount !== 1) {
+            return res.status(409).json({
+                success: false,
+                message: "Account details have changed. Please login again"
+            });
+        }
+
+        // Clear authentication cookies
+        const cookieOptions = {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        };
+
+        res.clearCookie("token", cookieOptions);
+        res.clearCookie("refreshToken", cookieOptions);
 
         return res.status(200).json({
             success: true,
-            message: "Password changed successfully"
+            message: "Password changed successfully. Please login again"
         });
 
     } catch (error) {
-        console.error("ChangePassword error:", error.name);
+        console.error(
+            "ChangePassword error:",
+            error.name
+        );
 
         return res.status(500).json({
             success: false,

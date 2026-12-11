@@ -4,8 +4,12 @@ import {registerUser,loginUser, logoutUser, getMe, editUserDetails, changePasswo
 
 import {sendEmailOTP,verifyEmailOTP} from "../controllers/otpController.js";
 
+import {forgotPassword,verifyForgotPasswordOTP,resetPassword} from "../controllers/passwordController.js";
+
 import { csrfProtection } from "../middleware/csrf.js";
 import { isAuthenticated } from "../middleware/auth.js";
+
+import {forgotPasswordLimiter,verifyPasswordLimiter} from "../middleware/passwordRateLimit.js";
 
 const router = express.Router();
 
@@ -13,11 +17,16 @@ const router = express.Router();
 router.post("/register", csrfProtection, registerUser);
 router.post("/login", csrfProtection, loginUser);
 
-router.post(
-    "/refresh",
-    csrfProtection,
-    refreshAccessToken
-);
+router.post("/refresh",csrfProtection,refreshAccessToken);
+
+
+// Forgot Password Routes
+router.post("/forgot/password",csrfProtection,forgotPasswordLimiter,forgotPassword);
+
+router.post("/forgot/password/verify",csrfProtection,verifyPasswordLimiter,verifyForgotPasswordOTP);
+
+router.post("/reset/password",csrfProtection,verifyPasswordLimiter,resetPassword);
+
 
 // Protected Routes
 router.post("/logout", csrfProtection, isAuthenticated, logoutUser);

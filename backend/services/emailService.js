@@ -121,3 +121,105 @@ export const sendOTPEmail = async ({email,otp}) => {
         `
     });
 };
+
+
+
+// Password Reset Email
+export const sendPasswordResetOTPEmail = async ({email,otp}) => {
+
+    const expiry = Number(process.env.OTP_EXPIRY_MINUTES || 5);
+
+    return sendEmail({
+        to: email,
+
+        subject: "Reset Your Password | The Shoppers Choice",
+
+        text: `Your password reset code is ${otp}. It is valid for ${expiry} minutes. Do not share this code.`,
+
+        html: `
+            <div style="
+                max-width:520px;
+                margin:30px auto;
+                font-family:Arial,sans-serif;
+                border:1px solid #e5e5e5;
+                border-radius:12px;
+                overflow:hidden;
+            ">
+
+                <div style="
+                    background:#ff6500;
+                    color:#ffffff;
+                    padding:25px;
+                    text-align:center;
+                ">
+                    <h2>The Shoppers Choice</h2>
+                </div>
+
+                <div style="padding:30px;">
+
+                    <h2 style="color:#333333;">
+                        Reset Your Password
+                    </h2>
+
+                    <p style="color:#666666;">
+                        We received a request to reset
+                        your account password.
+                    </p>
+
+                    <p style="color:#666666;">
+                        Use the following verification
+                        code to continue.
+                    </p>
+
+                    <div style="
+                        background:#f5f3ee;
+                        padding:25px;
+                        text-align:center;
+                        border-radius:8px;
+                        margin:25px 0;
+                    ">
+                        <strong style="
+                            font-size:36px;
+                            letter-spacing:10px;
+                            color:#1557d5;
+                        ">
+                            ${otp}
+                        </strong>
+                    </div>
+
+                    <p>
+                        This OTP is valid for
+                        <strong>${expiry} minutes.</strong>
+                    </p>
+
+                    <p style="color:#666666;">
+                        Do not share this code with anyone.
+                    </p>
+
+                    <p style="color:#666666;">
+                        If you did not request a password
+                        reset, you can safely ignore this email.
+                    </p>
+
+                    <p>
+                        Regards,<br/>
+                        <strong>The Shoppers Choice Team</strong>
+                    </p>
+
+                </div>
+
+                <div style="
+                    background:#f5f3ee;
+                    padding:18px;
+                    text-align:center;
+                    font-size:12px;
+                    color:#73736b;
+                ">
+                    This is an automated email.
+                    Please do not reply.
+                </div>
+
+            </div>
+        `
+    });
+};

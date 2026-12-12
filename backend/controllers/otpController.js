@@ -7,6 +7,12 @@ import { generateOTP } from "../utils/generateOTP.js";
 import { hashOTP, compareOTP } from "../utils/hashOTP.js";
 import { sendOTPEmail } from "../services/emailService.js";
 
+
+
+import {sendMobileOTPService,verifyMobileOTPService} from "../services/smsService.js";
+
+import {normalizeMobile} from "../utils/normalizeMobile.js";
+
 const EMAIL_PURPOSE = "EmailVerification";
 
 const OTP_EXPIRY_MINUTES = Number(process.env.OTP_EXPIRY_MINUTES || 5);
@@ -343,3 +349,287 @@ export const verifyEmailOTP = async (req, res) => {
     });
   }
 };
+
+
+
+
+// SEND MOBILE OTP
+
+export const sendMobileOTP = async (req, res) => {
+
+    try {
+
+        res.set("Cache-Control", "no-store");
+
+        const user = await User.findById(req.user._id).select("userMobile userMobileVerified userStatus");
+
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+
+        if (user.userStatus !== "Active") {
+            return res.status(403).json({
+                success: false,
+                message: "User account is not active"
+            });
+        }
+
+
+        if (user.userMobileVerified) {
+            return res.status(400).json({
+                success: false,
+                message: "Mobile number is already verified"
+            });
+        }
+
+
+        // Normalize registered mobile number
+
+        let mobile;
+
+        try {
+
+            mobile = normalizeMobile(user.userMobile);
+
+        } catch {
+
+            return res.status(400).json({
+                success: false,
+                message: "Registered mobile number is invalid"
+            });
+        }
+
+
+        // Send OTP using Twilio
+
+        const verification = await sendMobileOTPService({mobile});
+
+
+        if (verification.status !== "pending") {
+
+            return res.status(503).json({
+                success: false,
+                message: "Unable to initiate mobile verification"
+            });
+        }
+
+
+        return res.status(200).json({
+            success: true,
+            message: "OTP sent successfully to your mobile number",
+            mobile: `******${mobile.slice(-4)}`
+        });
+
+
+    } catch (error) {
+
+        console.error("SendMobileOTP error:", {
+            name: error.name,
+            code: error.code,
+            status: error.status
+        });
+
+
+        if (error.status === 429) {
+
+            return res.status(429).json({
+                success: false,
+                message: "Too many OTP requests. Please try again later"
+            });
+        }
+
+
+        return res.status(503).json({
+            success: false,
+            message: "Unable to send mobile OTP. Please try again"
+        });
+    }
+};
+
+
+
+// VERIFY MOBILE OTP
+
+export const verifyMobileOTP = async (req, res) => {
+
+    try {
+
+        res.set("Cache-Control", "no-store");
+
+        const { otp } = req.body || {};
+
+
+        // Validate OTP
+
+        if (
+            typeof otp !== "string" ||
+            !/^\d{6}$/.test(otp)
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid 6-digit OTP"
+            });
+        }
+
+
+        // Find authenticated user
+
+        const user = await User.findById(
+            req.user._id
+        ).select(
+            "userMobile userMobileVerified userStatus +tokenVersion"
+        );
+
+
+        if (!user) {
+
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+
+        if (user.userStatus !== "Active") {
+
+            return res.status(403).json({
+                success: false,
+                message: "User account is not active"
+            });
+        }
+
+
+        if (user.tokenVersion !== req.user.tokenVersion) {
+
+            return res.status(401).json({
+                success: false,
+                code: "SESSION_INVALIDATED",
+                message: "Please login again"
+            });
+        }
+
+
+        if (user.userMobileVerified) {
+
+            return res.status(200).json({
+                success: true,
+                message: "Mobile number is already verified",
+                userMobileVerified: true
+            });
+        }
+
+
+        let mobile;
+
+        try {
+
+            mobile = normalizeMobile(user.userMobile);
+
+        } catch {
+
+            return res.status(400).json({
+                success: false,
+                message: "Registered mobile number is invalid"
+            });
+        }
+
+
+        // Verify OTP through Twilio
+
+        const verification = await verifyMobileOTPService({
+            mobile,
+            otp
+        });
+
+
+        if (!verification.verified) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or expired OTP"
+            });
+        }
+
+
+        // Update user atomically
+
+        const updatedUser = await User.updateOne(
+            {
+                _id: user._id,
+                userMobile: user.userMobile,
+                userMobileVerified: false,
+                userStatus: "Active",
+                tokenVersion: user.tokenVersion
+            },
+            {
+                $set: {
+                    userMobileVerified: true
+                }
+            }
+        );
+
+
+        if (updatedUser.modifiedCount !== 1) {
+
+            return res.status(409).json({
+                success: false,
+                message: "Account details have changed. Please verify again"
+            });
+        }
+
+
+        return res.status(200).json({
+            success: true,
+            message: "Mobile number verified successfully",
+            userMobileVerified: true
+        });
+
+
+    } catch (error) {
+
+        console.error("VerifyMobileOTP error:", {
+            name: error.name,
+            code: error.code,
+            status: error.status
+        });
+
+
+        // Verification not found or expired
+
+        if (
+            error.status === 404 ||
+            error.code === 20404
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "OTP is invalid or expired. Please request a new OTP"
+            });
+        }
+
+
+        if (
+            error.status === 429 ||
+            error.code === 60202
+        ) {
+
+            return res.status(429).json({
+                success: false,
+                message: "Maximum attempts reached. Please try again later"
+            });
+        }
+
+
+        return res.status(503).json({
+            success: false,
+            message: "Unable to verify OTP. Please try again"
+        });
+    }
+};
+

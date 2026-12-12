@@ -39,13 +39,13 @@ const transporter = nodemailer.createTransport({
 
 
 // Debug SMTP configuration
-console.log("SMTP Configuration:", {
-    host: process.env.SMTP_HOST,
-    port: process.env.SMTP_PORT,
-    secure: process.env.SMTP_SECURE,
-    emailConfigured: Boolean(process.env.SMTP_EMAIL),
-    passwordConfigured: Boolean(process.env.SMTP_PASSWORD)
-});
+// console.log("SMTP Configuration:", {
+//     host: process.env.SMTP_HOST,
+//     port: process.env.SMTP_PORT,
+//     secure: process.env.SMTP_SECURE,
+//     emailConfigured: Boolean(process.env.SMTP_EMAIL),
+//     passwordConfigured: Boolean(process.env.SMTP_PASSWORD)
+// });
 
 
 // Verify SMTP connection

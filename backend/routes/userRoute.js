@@ -2,7 +2,7 @@ import express from "express";
 
 import {registerUser,loginUser, logoutUser, getMe, editUserDetails, changePassword, refreshAccessToken} from "../controllers/userController.js";
 
-import {sendEmailOTP,verifyEmailOTP} from "../controllers/otpController.js";
+import {sendEmailOTP,verifyEmailOTP, sendMobileOTP, verifyMobileOTP} from "../controllers/otpController.js";
 
 import {forgotPassword,verifyForgotPasswordOTP,resetPassword} from "../controllers/passwordController.js";
 
@@ -10,6 +10,8 @@ import { csrfProtection } from "../middleware/csrf.js";
 import { isAuthenticated } from "../middleware/auth.js";
 
 import {forgotPasswordLimiter,verifyPasswordLimiter} from "../middleware/passwordRateLimit.js";
+
+import {mobileOTPSendLimiter,mobileOTPHourlyLimiter,mobileOTPVerifyLimiter} from "../middleware/mobileRateLimit.js";
 
 const router = express.Router();
 
@@ -38,5 +40,13 @@ router.put("/password-change", csrfProtection, isAuthenticated, changePassword);
 //Email Verification Route
 router.post("/email/otp/send",csrfProtection,isAuthenticated,sendEmailOTP);
 router.post("/email/otp/verify",csrfProtection,isAuthenticated,verifyEmailOTP);
+
+
+
+// MOBILE VERIFICATION
+router.post("/mobile/otp/send",csrfProtection,isAuthenticated,mobileOTPSendLimiter,mobileOTPHourlyLimiter,sendMobileOTP);
+
+router.post("/mobile/otp/verify",csrfProtection,isAuthenticated,mobileOTPVerifyLimiter,verifyMobileOTP);
+
 
 export default router;

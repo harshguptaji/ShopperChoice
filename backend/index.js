@@ -3,6 +3,8 @@ import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import userRoutes from "./routes/userRoute.js";
 import adminRoutes from "./routes/adminRoute.js";
+import attributeRoute from "./routes/attributeRoute.js";
+import categoryRoute from "./routes/categoryRoute.js";
 import cors from "cors";
 import { connect_db } from "./db.js";
 
@@ -23,12 +25,15 @@ connect_db();
 
 // Routes
 app.use("/api/user", userRoutes);
-
 app.use("/api/admin", adminRoutes);
+app.use("/api/admin/attributes", attributeRoute);
+app.use("/api/admin/categories",categoryRoute);
 
 
 
 const PORT = process.env.PORT || 5000;
+
+
 app.listen(PORT, () => {
     console.log(`Server is running on port - ${PORT}`);
 });

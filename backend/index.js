@@ -2,6 +2,7 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import userRoutes from "./routes/userRoute.js";
+import adminRoutes from "./routes/adminRoute.js";
 import cors from "cors";
 import { connect_db } from "./db.js";
 
@@ -22,6 +23,8 @@ connect_db();
 
 // Routes
 app.use("/api/user", userRoutes);
+
+app.use("/api/admin", adminRoutes);
 
 
 

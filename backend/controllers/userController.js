@@ -2,6 +2,7 @@ import User from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import { normalizeMobile } from "../utils/normalizeMobile.js";
 
 // Register User
 export const registerUser = async (req, res) => {

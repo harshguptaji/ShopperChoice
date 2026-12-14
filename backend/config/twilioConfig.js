@@ -26,3 +26,8 @@ const twilioClient = twilio(
 export const verifyService = twilioClient.verify.v2.services(process.env.TWILIO_VERIFY_SERVICE_SID);
 
 export default twilioClient;
+
+export const adminVerifyService =
+    twilioClient.verify.v2.services(
+        process.env.TWILIO_VERIFY_SERVICE_SID
+    );

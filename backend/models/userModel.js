@@ -344,6 +344,56 @@ userSchema.methods.hasAllRoles = function (...roles) {
 };
 
 
+
+// GENERATE ADMIN ACCESS TOKEN
+
+userSchema.methods.generateAdminAccessToken = function () {
+
+    if (!Number.isSafeInteger(this.tokenVersion)) {
+        throw new Error("Token version is not available");
+    }
+
+    return jwt.sign(
+        {
+            id: this._id.toString(),
+            version: this.tokenVersion,
+            type: "access",
+            workspace: "admin"
+        },
+        process.env.JWT_ADMIN_ACCESS_SECRET,
+        {
+            expiresIn: process.env.JWT_ADMIN_ACCESS_EXPIRES_IN,
+            algorithm: "HS256"
+        }
+    );
+};
+
+
+// GENERATE ADMIN REFRESH TOKEN
+
+userSchema.methods.generateAdminRefreshToken = function () {
+
+    if (!Number.isSafeInteger(this.tokenVersion)) {
+        throw new Error("Token version is not available");
+    }
+
+    return jwt.sign(
+        {
+            id: this._id.toString(),
+            version: this.tokenVersion,
+            type: "refresh",
+            workspace: "admin"
+        },
+        process.env.JWT_ADMIN_REFRESH_SECRET,
+        {
+            expiresIn: process.env.JWT_ADMIN_REFRESH_EXPIRES_IN,
+            algorithm: "HS256"
+        }
+    );
+};
+
+
+
 // EXPORT MODEL
 
 const User = mongoose.model("User", userSchema);

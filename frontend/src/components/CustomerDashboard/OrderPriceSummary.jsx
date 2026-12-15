@@ -1,0 +1,3 @@
+// Display stored totals; included GST is not added again.
+import { money } from './helpers';
+export default function OrderPriceSummary({ order: o }) { const mrp = o.items.reduce((s, i) => s + i.mrp * i.quantity, 0); return <><h2>Price breakdown</h2>{[['Total MRP', mrp], ['Product discount', -(mrp - o.subtotal)], ['Subtotal', o.subtotal], ['Coupon discount', -o.discount], ['Shipping', o.shipping], ['Included GST', o.gstIncluded], ['Order total', o.totalAmount]].map(([l, v], i) => <div key={l} className={'cd-row cd-line ' + (i === 6 ? 'cd-total' : '')}><span>{l}</span><strong>{money(v)}</strong></div>)}</>; }

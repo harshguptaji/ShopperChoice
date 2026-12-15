@@ -1,0 +1,165 @@
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "1058",
+      "orderNumber": "SC-2026-1058",
+      "createdAt": "2026-12-08T10:00:00Z",
+      "orderStatus": "Processing",
+      "paymentStatus": "Paid",
+      "paymentMethod": "UPI",
+      "trackingId": null,
+      "shippingAddress": {
+        "name": "Sample Customer",
+        "address": "Sample address, Jaipur, Rajasthan"
+      },
+      "items": [
+        {
+          "productName": "Ceramic Mug",
+          "variantSKU": "SKU-1058",
+          "selectedAttributes": [
+            {
+              "attributeName": "Color",
+              "value": "Blue"
+            },
+            {
+              "attributeName": "Size",
+              "value": "M"
+            }
+          ],
+          "quantity": 2,
+          "mrp": 89900,
+          "sellingPrice": 39900,
+          "gstRate": 5,
+          "totalAmount": 79800,
+          "productImage": null
+        }
+      ],
+      "subtotal": 79800,
+      "discount": 0,
+      "shipping": 0,
+      "gstIncluded": 3800,
+      "totalAmount": 79800
+    },
+    {
+      "_id": "1052",
+      "orderNumber": "SC-2026-1052",
+      "createdAt": "2026-12-08T10:00:00Z",
+      "orderStatus": "Shipped",
+      "paymentStatus": "Paid",
+      "paymentMethod": "UPI",
+      "trackingId": "DEMO-1052",
+      "shippingAddress": {
+        "name": "Sample Customer",
+        "address": "Sample address, Jaipur, Rajasthan"
+      },
+      "items": [
+        {
+          "productName": "Classic Black Polo",
+          "variantSKU": "SKU-1052",
+          "selectedAttributes": [
+            {
+              "attributeName": "Color",
+              "value": "Blue"
+            },
+            {
+              "attributeName": "Size",
+              "value": "M"
+            }
+          ],
+          "quantity": 1,
+          "mrp": 169900,
+          "sellingPrice": 119900,
+          "gstRate": 5,
+          "totalAmount": 119900,
+          "productImage": null
+        }
+      ],
+      "subtotal": 119900,
+      "discount": 0,
+      "shipping": 0,
+      "gstIncluded": 5710,
+      "totalAmount": 119900
+    },
+    {
+      "_id": "1048",
+      "orderNumber": "SC-2026-1048",
+      "createdAt": "2026-12-08T10:00:00Z",
+      "orderStatus": "Delivered",
+      "paymentStatus": "Paid",
+      "paymentMethod": "UPI",
+      "trackingId": "DEMO-1048",
+      "shippingAddress": {
+        "name": "Sample Customer",
+        "address": "Sample address, Jaipur, Rajasthan"
+      },
+      "items": [
+        {
+          "productName": "Premium Cotton T-Shirt",
+          "variantSKU": "SKU-1048",
+          "selectedAttributes": [
+            {
+              "attributeName": "Color",
+              "value": "Blue"
+            },
+            {
+              "attributeName": "Size",
+              "value": "M"
+            }
+          ],
+          "quantity": 2,
+          "mrp": 149900,
+          "sellingPrice": 99900,
+          "gstRate": 5,
+          "totalAmount": 199800,
+          "productImage": null
+        }
+      ],
+      "subtotal": 199800,
+      "discount": 0,
+      "shipping": 0,
+      "gstIncluded": 9514,
+      "totalAmount": 199800
+    },
+    {
+      "_id": "981",
+      "orderNumber": "SC-2026-981",
+      "createdAt": "2026-12-08T10:00:00Z",
+      "orderStatus": "Cancelled",
+      "paymentStatus": "Refunded",
+      "paymentMethod": "UPI",
+      "trackingId": null,
+      "shippingAddress": {
+        "name": "Sample Customer",
+        "address": "Sample address, Jaipur, Rajasthan"
+      },
+      "items": [
+        {
+          "productName": "Casual Cotton T-Shirt",
+          "variantSKU": "SKU-981",
+          "selectedAttributes": [
+            {
+              "attributeName": "Color",
+              "value": "Blue"
+            },
+            {
+              "attributeName": "Size",
+              "value": "M"
+            }
+          ],
+          "quantity": 1,
+          "mrp": 129900,
+          "sellingPrice": 79900,
+          "gstRate": 5,
+          "totalAmount": 79900,
+          "productImage": null
+        }
+      ],
+      "subtotal": 79900,
+      "discount": 0,
+      "shipping": 0,
+      "gstIncluded": 3805,
+      "totalAmount": 79900
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+// Historical order snapshot, delivery, payment and price details.
+import { OrderItem } from './OrderCard';
+import OrderTracking from './OrderTracking';
+import OrderPriceSummary from './OrderPriceSummary';
+import { date, money } from './helpers';
+export default function OrderDetails({ order: o, onBack, onInvoice }) { return <><button className="cd-link" onClick={onBack}>← Back to purchase history</button><h1>Order Details</h1><p>#{o.orderNumber} · {date(o.createdAt)} · {o.orderStatus}</p><section className="cd-card"><OrderTracking order={o}/></section><section className="cd-card"><h2>Purchased products</h2>{o.items.map((i, n) => <div key={n}><OrderItem item={i}/><p className="cd-muted">MRP {money(i.mrp)} · GST {i.gstRate}% inclusive</p></div>)}</section><div className="cd-two"><section className="cd-card"><h2>Shipping address</h2><strong>{o.shippingAddress.name}</strong><p>{o.shippingAddress.address}</p></section><section className="cd-card"><h2>Payment details</h2><p>{o.paymentMethod}</p><strong>{o.paymentStatus}</strong></section></div><section className="cd-card"><OrderPriceSummary order={o}/></section>{o.orderStatus === 'Delivered' && <button className="cd-primary" onClick={() => onInvoice(o)}>View sample invoice</button>}<p className="cd-muted">Returns, replacement and order support will be enabled with the order backend.</p></>; }

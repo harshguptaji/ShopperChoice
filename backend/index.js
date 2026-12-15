@@ -5,6 +5,8 @@ import userRoutes from "./routes/userRoute.js";
 import adminRoutes from "./routes/adminRoute.js";
 import attributeRoute from "./routes/attributeRoute.js";
 import categoryRoute from "./routes/categoryRoute.js";
+import brandRoute from "./routes/brandRoute.js";
+import productRoute from "./routes/productRoute.js";
 import cors from "cors";
 import { connect_db } from "./db.js";
 
@@ -28,7 +30,8 @@ app.use("/api/user", userRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/attributes", attributeRoute);
 app.use("/api/admin/categories",categoryRoute);
-
+app.use("/api/admin/brands", brandRoute);
+app.use("/api/admin/products", productRoute);
 
 
 const PORT = process.env.PORT || 5000;

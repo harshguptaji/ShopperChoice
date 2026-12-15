@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Category from "../models/categoryModel.js";
 import Attribute from "../models/attributeModel.js";
 import Product from "../models/productModel.js";
+import ProductVariant from "../models/productVariantModel.js";
 
 import { uploadImage, cleanupImage } from "../services/imageService.js";
 
@@ -1276,12 +1277,190 @@ export const updateCategoryStatus = async (req, res) => {
 };
 
 // ==========================================
+// CHECK VARIANT DEPENDENCIES
+// ==========================================
+
+const hasVariantDependency = async (categoryId, filter) => {
+  const result = await ProductVariant.aggregate([
+    {
+      $match: filter,
+    },
+    {
+      $lookup: {
+        from: Product.collection.name,
+        localField: "productId",
+        foreignField: "_id",
+        as: "product",
+      },
+    },
+    {
+      $match: {
+        "product.productCategory": categoryId,
+      },
+    },
+    {
+      $limit: 1,
+    },
+    {
+      $project: {
+        _id: 1,
+      },
+    },
+  ]);
+
+  return result.length > 0;
+};
+
+// ==========================================
+// CHECK ATTRIBUTE USAGE
+// ==========================================
+
+const isAttributeUsed = async (categoryId, attributeId) => {
+  const id = new mongoose.Types.ObjectId(attributeId);
+
+  const productExists = await Product.exists({
+    productCategory: categoryId,
+
+    $or: [
+      {
+        "productAttributes.attributeId": id,
+      },
+      {
+        productVariantAttributes: id,
+      },
+      {
+        "productAttributeImages.attributeId": id,
+      },
+      {
+        productImageAttributePriority: id,
+      },
+    ],
+  });
+
+  if (productExists) return true;
+
+  return hasVariantDependency(categoryId, {
+    "variantAttributes.attributeId": id,
+  });
+};
+
+// ==========================================
+// CHECK RESTRICTED OPTION USAGE
+// ==========================================
+
+const hasRestrictedOptionDependency = async (
+  categoryId,
+  attributeId,
+  allowedOptions,
+) => {
+  const id = new mongoose.Types.ObjectId(attributeId);
+
+  const invalidValues = [
+    {
+      value: {
+        $nin: allowedOptions,
+      },
+    },
+    {
+      value: {
+        $elemMatch: {
+          $nin: allowedOptions,
+        },
+      },
+    },
+  ];
+
+  const productExists = await Product.exists({
+    productCategory: categoryId,
+
+    $or: [
+      {
+        productAttributes: {
+          $elemMatch: {
+            attributeId: id,
+            $or: invalidValues,
+          },
+        },
+      },
+      {
+        productAttributeImages: {
+          $elemMatch: {
+            attributeId: id,
+
+            attributeValue: {
+              $nin: allowedOptions,
+            },
+          },
+        },
+      },
+    ],
+  });
+
+  if (productExists) return true;
+
+  return hasVariantDependency(categoryId, {
+    variantAttributes: {
+      $elemMatch: {
+        attributeId: id,
+        $or: invalidValues,
+      },
+    },
+  });
+};
+
+// ==========================================
+// CHECK MISSING REQUIRED ATTRIBUTES
+// ==========================================
+
+const hasMissingRequiredAttribute = async (categoryId, mapping) => {
+  const attributeId = new mongoose.Types.ObjectId(mapping.attributeId);
+
+  if (!mapping.isVariantAttribute) {
+    const missingProduct = await Product.exists({
+      productCategory: categoryId,
+
+      productAttributes: {
+        $not: {
+          $elemMatch: {
+            attributeId,
+          },
+        },
+      },
+    });
+
+    return Boolean(missingProduct);
+  }
+
+  const missingConfiguration = await Product.exists({
+    productCategory: categoryId,
+
+    productVariantAttributes: {
+      $ne: attributeId,
+    },
+  });
+
+  if (missingConfiguration) return true;
+
+  return hasVariantDependency(categoryId, {
+    variantAttributes: {
+      $not: {
+        $elemMatch: {
+          attributeId,
+        },
+      },
+    },
+  });
+};
+
+// ==========================================
 // PROTECT EXISTING PRODUCT CONFIGURATION
 // ==========================================
 
 const protectExistingProducts = async (category, newAttributes) => {
+  const categoryId = category._id;
+
   const existingProduct = await Product.exists({
-    productCategory: category._id,
+    productCategory: categoryId,
   });
 
   if (!existingProduct) return;
@@ -1294,84 +1473,333 @@ const protectExistingProducts = async (category, newAttributes) => {
     newAttributes.map((item) => [String(item.attributeId), item]),
   );
 
+  // ========================================
+  // CHECK EXISTING ATTRIBUTES
+  // ========================================
+
   for (const oldItem of category.categoryAttributes) {
-    const newItem = newAttributeMap.get(String(oldItem.attributeId));
+    const attributeId = String(oldItem.attributeId);
+
+    const newItem = newAttributeMap.get(attributeId);
+
+    // --------------------------------------
+    // REMOVE ATTRIBUTE
+    // --------------------------------------
 
     if (!newItem) {
-      throwError("Cannot remove attributes while products exist", 409);
+      const isUsed = await isAttributeUsed(categoryId, attributeId);
+
+      if (isUsed) {
+        throwError(
+          `Cannot remove attribute ${attributeId} because it is used by existing products or variants`,
+          409,
+        );
+      }
+
+      continue;
     }
+
+    // --------------------------------------
+    // CHANGE VARIANT CONFIGURATION
+    // --------------------------------------
 
     if (oldItem.isVariantAttribute !== newItem.isVariantAttribute) {
-      throwError(
-        "Cannot change variant configuration while products exist",
-        409,
-      );
+      const isUsed = await isAttributeUsed(categoryId, attributeId);
+
+      if (newItem.isVariantAttribute || isUsed) {
+        throwError(
+          "Cannot change variant configuration while the attribute is in use",
+          409,
+        );
+      }
     }
 
-    if (!oldItem.isRequired && newItem.isRequired) {
-      throwError("Cannot make attributes required while products exist", 409);
+    // --------------------------------------
+    // MAKE ATTRIBUTE REQUIRED
+    // --------------------------------------
+
+    if (
+      newItem.isRequired &&
+      (!oldItem.isRequired ||
+        oldItem.isVariantAttribute !== newItem.isVariantAttribute)
+    ) {
+      const isMissing = await hasMissingRequiredAttribute(categoryId, newItem);
+
+      if (isMissing) {
+        throwError(
+          "Existing products are missing this required attribute",
+          409,
+        );
+      }
     }
+
+    // --------------------------------------
+    // CHANGE ALLOWED OPTIONS
+    // --------------------------------------
 
     const oldOptions = new Set(oldItem.allowedOptions);
 
     const newOptions = new Set(newItem.allowedOptions);
 
     const optionsRestricted =
-      (oldOptions.size === 0 && newOptions.size > 0) ||
-      (oldOptions.size > 0 &&
-        newOptions.size > 0 &&
+      newOptions.size > 0 &&
+      (oldOptions.size === 0 ||
         [...oldOptions].some((option) => !newOptions.has(option)));
 
     if (optionsRestricted) {
-      throwError("Cannot restrict attribute options while products exist", 409);
+      const restrictedOptionsUsed = await hasRestrictedOptionDependency(
+        categoryId,
+        attributeId,
+        [...newOptions],
+      );
+
+      if (restrictedOptionsUsed) {
+        throwError(
+          "Cannot remove options that are used by existing products or variants",
+          409,
+        );
+      }
     }
   }
 
+  // ========================================
+  // CHECK NEW ATTRIBUTES
+  // ========================================
+
   for (const newItem of newAttributes) {
-    if (
-      !oldAttributeMap.has(String(newItem.attributeId)) &&
-      (newItem.isRequired || newItem.isVariantAttribute)
-    ) {
+    const attributeId = String(newItem.attributeId);
+
+    if (oldAttributeMap.has(attributeId)) {
+      continue;
+    }
+
+    // New variant dimensions require a
+    // coordinated product migration.
+
+    if (newItem.isVariantAttribute) {
       throwError(
-        "Cannot add required or variant attributes while products exist",
+        "Cannot add a new variant attribute while products exist. Product migration is required",
         409,
       );
+    }
+
+    // Check newly required attributes.
+
+    if (newItem.isRequired) {
+      const isMissing = await hasMissingRequiredAttribute(categoryId, newItem);
+
+      if (isMissing) {
+        throwError(
+          "Cannot add a required attribute because existing products do not contain it",
+          409,
+        );
+      }
     }
   }
 };
 
 // ==========================================
-// 7. UPDATE CATEGORY ATTRIBUTES
+// CATEGORY ATTRIBUTE MANAGEMENT
 // ==========================================
+
+const getCategoryAttributeMappings = (category) =>
+  category.categoryAttributes.map((item) => ({
+    attributeId: item.attributeId,
+    isRequired: item.isRequired,
+    isFilterable: item.isFilterable,
+    isVariantAttribute: item.isVariantAttribute,
+    allowedOptions: [...item.allowedOptions],
+    sortOrder: item.sortOrder,
+  }));
+
+const ATTRIBUTE_EDIT_FIELDS = [
+  "isRequired",
+  "isFilterable",
+  "isVariantAttribute",
+  "allowedOptions",
+  "sortOrder",
+];
+
+const validateAttributeBody = (body, fields) => {
+  if (
+    !isObject(body) ||
+    !Object.keys(body).length ||
+    Object.keys(body).some((key) => !fields.includes(key))
+  ) {
+    throwError("Invalid or restricted attribute fields");
+  }
+};
+
+const validateMappingList = (items, allowEmpty = true) => {
+  if (
+    !Array.isArray(items) ||
+    items.length > 50 ||
+    (!allowEmpty && !items.length)
+  ) {
+    throwError("Invalid category attributes array (maximum 50)");
+  }
+  for (const item of items) {
+    validateAttributeBody(item, ["attributeId", ...ATTRIBUTE_EDIT_FIELDS]);
+    if (!isValidId(item.attributeId)) throwError("Invalid attribute ID");
+  }
+};
+
+const findMappingIndex = (mappings, attributeId) => {
+  if (!isValidId(attributeId)) throwError("Invalid attribute ID");
+  const id = String(new mongoose.Types.ObjectId(attributeId));
+  const index = mappings.findIndex((item) => String(item.attributeId) === id);
+  if (index === -1)
+    throwError("Attribute is not assigned to this category", 404);
+  return index;
+};
+
+const saveCategoryAttributes = async (category, mappings, adminId) => {
+  const normalized = await normalizeCategoryAttributes(mappings);
+  await protectExistingProducts(category, normalized);
+  category.categoryAttributes = normalized;
+  category.updatedBy = adminId;
+  await category.save();
+  await category.populate("categoryAttributes.attributeId", ATTRIBUTE_FIELDS);
+  return category;
+};
+
+const getSavedMapping = (category, id) =>
+  category.categoryAttributes.find(
+    (item) => String(item.attributeId?._id || item.attributeId) === String(id),
+  );
+
+export const addCategoryAttributes = async (req, res) => {
+  try {
+    validateAttributeBody(req.body, ["categoryAttributes"]);
+    const { categoryAttributes } = req.body;
+    validateMappingList(categoryAttributes, false);
+    const category = await findCategory(req.params.categoryId);
+    const mappings = getCategoryAttributeMappings(category);
+    const ids = new Set(mappings.map((item) => String(item.attributeId)));
+    for (const item of categoryAttributes) {
+      const id = String(new mongoose.Types.ObjectId(item.attributeId));
+      if (ids.has(id))
+        throwError("Attribute already assigned or duplicated", 409);
+      ids.add(id);
+    }
+    const data = await saveCategoryAttributes(
+      category,
+      [...mappings, ...categoryAttributes],
+      req.user._id,
+    );
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message: "Category attributes added successfully",
+        addedCount: categoryAttributes.length,
+        totalAttributes: data.categoryAttributes.length,
+        data,
+      });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
 
 export const updateCategoryAttributes = async (req, res) => {
   try {
-    const { categoryId } = req.params;
+    validateAttributeBody(req.body, ["categoryAttributes"]);
+    validateMappingList(req.body.categoryAttributes);
+    const category = await findCategory(req.params.categoryId);
+    const data = await saveCategoryAttributes(
+      category,
+      req.body.categoryAttributes,
+      req.user._id,
+    );
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message: "Category attributes updated successfully",
+        totalAttributes: data.categoryAttributes.length,
+        data,
+      });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
 
-    const { categoryAttributes } = req.body || {};
+export const editCategoryAttribute = async (req, res) => {
+  try {
+    validateAttributeBody(req.body, ATTRIBUTE_EDIT_FIELDS);
+    const category = await findCategory(req.params.categoryId);
+    const mappings = getCategoryAttributeMappings(category);
+    const index = findMappingIndex(mappings, req.params.attributeId);
+    const id = mappings[index].attributeId;
+    mappings[index] = { ...mappings[index], ...req.body };
+    await saveCategoryAttributes(category, mappings, req.user._id);
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message: "Category attribute updated successfully",
+        data: getSavedMapping(category, id),
+      });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
 
-    const category = await findCategory(categoryId);
+export const removeCategoryAttribute = async (req, res) => {
+  try {
+    const category = await findCategory(req.params.categoryId);
+    const mappings = getCategoryAttributeMappings(category);
+    const index = findMappingIndex(mappings, req.params.attributeId);
+    const [removed] = mappings.splice(index, 1);
+    const data = await saveCategoryAttributes(category, mappings, req.user._id);
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message: "Category attribute removed successfully",
+        removedAttributeId: String(removed.attributeId),
+        totalAttributes: data.categoryAttributes.length,
+        data,
+      });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
 
-    const normalizedAttributes =
-      await normalizeCategoryAttributes(categoryAttributes);
-
-    await protectExistingProducts(category, normalizedAttributes);
-
-    category.categoryAttributes = normalizedAttributes;
-
-    category.updatedBy = req.user._id;
-
-    await category.save();
-
-    await category.populate("categoryAttributes.attributeId", ATTRIBUTE_FIELDS);
-
-    return res.status(200).json({
-      success: true,
-
-      message: "Category attributes updated successfully",
-
-      data: category,
-    });
+export const updateCategoryAttributeOptions = async (req, res) => {
+  try {
+    validateAttributeBody(req.body, ["allowedOptions"]);
+    if (!Array.isArray(req.body.allowedOptions)) {
+      throwError("Allowed options must be an array");
+    }
+    const category = await findCategory(req.params.categoryId);
+    const mappings = getCategoryAttributeMappings(category);
+    const index = findMappingIndex(mappings, req.params.attributeId);
+    const id = mappings[index].attributeId;
+    const attribute = await Attribute.findById(id).select(
+      "attributeType attributeStatus",
+    );
+    if (!attribute) throwError("Attribute not found", 404);
+    if (attribute.attributeStatus !== "Active")
+      throwError("Attribute is inactive", 409);
+    if (!OPTION_TYPES.includes(attribute.attributeType)) {
+      throwError("This attribute does not support predefined options");
+    }
+    const previousAllowedOptions = [...mappings[index].allowedOptions];
+    mappings[index].allowedOptions = req.body.allowedOptions;
+    await saveCategoryAttributes(category, mappings, req.user._id);
+    const data = getSavedMapping(category, id);
+    return res
+      .status(200)
+      .json({
+        success: true,
+        message: "Category attribute options updated successfully",
+        changes: {
+          previousAllowedOptions,
+          currentAllowedOptions: data.allowedOptions,
+        },
+        data,
+      });
   } catch (error) {
     return handleError(res, error);
   }

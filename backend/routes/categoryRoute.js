@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -7,102 +8,155 @@ import {
   getCategoryById,
   editCategory,
   updateCategoryStatus,
-  updateCategoryAttributes,
+
   getCategoryAttributes,
+  addCategoryAttributes,
+  updateCategoryAttributes,
+  editCategoryAttribute,
+  removeCategoryAttribute,
+  updateCategoryAttributeOptions,
+
   uploadCategoryImage,
   updateCategoryImageAltText,
   deleteCategoryImage,
 } from "../controllers/categoryController.js";
 
-import { authorizeRoles } from "../middleware/auth.js";
+import {getProductFormAttributes,appendCategoryAttributeOptions} from "../controllers/categoryOptionController.js";
 
-import { isAdminAuthenticated } from "../middleware/adminAuth.js";
+import {authorizeRoles} from "../middleware/auth.js";
 
-import { csrfProtection } from "../middleware/csrf.js";
+import {isAdminAuthenticated} from "../middleware/adminAuth.js";
 
-import { uploadSingleImage } from "../middleware/uploadMiddleware.js";
+import {csrfProtection} from "../middleware/csrf.js";
+
+import {uploadSingleImage} from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
 // ==========================================
-// AUTHORIZED ROLES
+// AUTHORIZATION
 // ==========================================
-const categoryRoles = ["Admin", "SubAdmin", "ProductManager"];
 
-// ==========================================
-// COMMON AUTHENTICATION
-// ==========================================
-router.use(isAdminAuthenticated, authorizeRoles(...categoryRoles));
+router.use(
+  isAdminAuthenticated,
+  authorizeRoles(
+    "Admin",
+    "SubAdmin",
+    "ProductManager"
+  )
+);
 
 // ==========================================
 // CATEGORY MANAGEMENT
 // ==========================================
 
-// Create category with optional image.
-
 router.post(
   "/",
   csrfProtection,
   uploadSingleImage("category", "image"),
-  createCategory,
+  createCategory
 );
-
-// Get all categories.
 
 router.get("/", getAllCategories);
 
-// Get category tree.
-// Must be before /:categoryId.
-
 router.get("/tree", getCategoryTree);
 
-// Get category by ID.
+
+// Get dynamic attributes for product creation
+
+router.get(
+  "/:categoryId/product-form",
+  getProductFormAttributes
+);
+
+
 
 router.get("/:categoryId", getCategoryById);
 
-// Edit category with optional image.
 router.patch(
   "/:categoryId",
   csrfProtection,
   uploadSingleImage("category", "image"),
-  editCategory,
+  editCategory
 );
 
-// Update category status.
-router.patch("/:categoryId/status", csrfProtection, updateCategoryStatus);
+router.patch(
+  "/:categoryId/status",
+  csrfProtection,
+  updateCategoryStatus
+);
 
 // ==========================================
 // CATEGORY ATTRIBUTE MANAGEMENT
 // ==========================================
 
+router.get(
+  "/:categoryId/attributes",
+  getCategoryAttributes
+);
+
+router.post(
+  "/:categoryId/attributes",
+  csrfProtection,
+  addCategoryAttributes
+);
+
 router.patch(
   "/:categoryId/attributes",
   csrfProtection,
-  updateCategoryAttributes,
+  updateCategoryAttributes
 );
 
-router.get("/:categoryId/attributes", getCategoryAttributes);
+// Append global options without replacing existing options
+
+router.post(
+  "/:categoryId/attributes/:attributeId/options",
+  csrfProtection,
+  appendCategoryAttributeOptions
+);
+
+
+router.patch(
+  "/:categoryId/attributes/:attributeId/options",
+  csrfProtection,
+  updateCategoryAttributeOptions
+);
+
+router.patch(
+  "/:categoryId/attributes/:attributeId",
+  csrfProtection,
+  editCategoryAttribute
+);
+
+router.delete(
+  "/:categoryId/attributes/:attributeId",
+  csrfProtection,
+  removeCategoryAttribute
+);
+
+
 
 // ==========================================
 // CATEGORY IMAGE MANAGEMENT
 // ==========================================
 
-// Upload or replace image.
 router.put(
   "/:categoryId/image",
   csrfProtection,
   uploadSingleImage("category", "image"),
-  uploadCategoryImage,
+  uploadCategoryImage
 );
 
-// Update image alt text.
 router.patch(
   "/:categoryId/image/alt-text",
   csrfProtection,
-  updateCategoryImageAltText,
+  updateCategoryImageAltText
 );
 
-// Delete category image.
-router.delete("/:categoryId/image", csrfProtection, deleteCategoryImage);
+router.delete(
+  "/:categoryId/image",
+  csrfProtection,
+  deleteCategoryImage
+);
 
 export default router;

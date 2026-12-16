@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "data": {
+    "_id": "507f1f77bcf86cd799439011",
+    "userName": "Harsh Gupta",
+    "userEmail": "admin@example.com",
+    "userRole": [
+      "User",
+      "Admin"
+    ],
+    "userStatus": "Active",
+    "userEmailVerified": true,
+    "userMobileVerified": true,
+    "userMobile": "+919800000009"
+  }
+}

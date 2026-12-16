@@ -1,0 +1,60 @@
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "507f1f77bcf86cd799439011",
+      "userName": "Harsh Gupta",
+      "userEmail": "admin@example.com",
+      "userRole": [
+        "User",
+        "Admin"
+      ],
+      "userStatus": "Active",
+      "userEmailVerified": true,
+      "userMobileVerified": true,
+      "userMobile": "+919800000009"
+    },
+    {
+      "_id": "507f1f77bcf86cd799439020",
+      "userName": "Aarav Sharma",
+      "userEmail": "aarav@example.com",
+      "userMobile": "+919800000000",
+      "userRole": [
+        "User"
+      ],
+      "userStatus": "Active",
+      "userEmailVerified": true,
+      "userMobileVerified": false,
+      "userCoin": 0,
+      "userReferralCode": "SC8K2P40"
+    },
+    {
+      "_id": "507f1f77bcf86cd799439021",
+      "userName": "Priya Verma",
+      "userEmail": "priya@example.com",
+      "userMobile": "+919800000001",
+      "userRole": [
+        "User"
+      ],
+      "userStatus": "Active",
+      "userEmailVerified": true,
+      "userMobileVerified": false,
+      "userCoin": 0,
+      "userReferralCode": "SC8K2P41"
+    },
+    {
+      "_id": "507f1f77bcf86cd799439022",
+      "userName": "Rohan Mehta",
+      "userEmail": "rohan@example.com",
+      "userMobile": "+919800000002",
+      "userRole": [
+        "User"
+      ],
+      "userStatus": "Active",
+      "userEmailVerified": true,
+      "userMobileVerified": false,
+      "userCoin": 0,
+      "userReferralCode": "SC8K2P42"
+    }
+  ]
+}

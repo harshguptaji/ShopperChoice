@@ -1,0 +1,54 @@
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "a1",
+      "attributeName": "Color",
+      "attributeCode": "color",
+      "attributeType": "Color",
+      "attributeStatus": "Active",
+      "isVariantAttribute": true,
+      "isFilterable": true,
+      "attributeOptions": [
+        {
+          "label": "Blue",
+          "value": "blue",
+          "colorCode": "#1557d5",
+          "isActive": true
+        },
+        {
+          "label": "Black",
+          "value": "black",
+          "colorCode": "#222222",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "_id": "a2",
+      "attributeName": "Size",
+      "attributeCode": "size",
+      "attributeType": "Select",
+      "attributeStatus": "Active",
+      "isVariantAttribute": true,
+      "isFilterable": true,
+      "attributeOptions": [
+        {
+          "label": "S",
+          "value": "s",
+          "isActive": true
+        },
+        {
+          "label": "M",
+          "value": "m",
+          "isActive": true
+        },
+        {
+          "label": "L",
+          "value": "l",
+          "isActive": true
+        }
+      ]
+    }
+  ]
+}

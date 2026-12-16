@@ -4,7 +4,7 @@ import { useDispatch } from "react-redux";
 
 import "./App.css";
 
-// Pages
+// Customer website pages
 import Home from "./pages/Home";
 import SingleProduct from "./pages/SingleProduct";
 import AllProducts from "./pages/AllProducts";
@@ -13,62 +13,91 @@ import AboutPage from "./pages/AboutPage";
 import CartPage from "./pages/CartPage";
 import CustomerDashboard from "./pages/CustomerDashboard";
 
-// Components
+// Customer components
 import Layout from "./components/Layout";
 import Checkout from "./components/Checkout";
 
-// Authentication
+// Customer authentication
 import { getCurrentUser } from "./features/auth/authSlice";
+
+// Admin workspace
+import AdminRoutes from "./admin/AdminRoutes";
 
 function App() {
   const dispatch = useDispatch();
 
-  // Fetch authenticated user on application initialization
+  // Fetch existing customer authentication
   useEffect(() => {
     dispatch(getCurrentUser());
   }, [dispatch]);
 
   return (
     <Routes>
+      {/* =========================================
+          CUSTOMER WEBSITE ROUTES
+          Includes Navbar and Footer
+      ========================================== */}
 
-      {/* Main website layout */}
       <Route element={<Layout />}>
-
-        {/* Home */}
         <Route index element={<Home />} />
 
-        {/* Product routes */}
-        <Route path="/products" element={<AllProducts />} />
+        <Route
+          path="/products"
+          element={<AllProducts />}
+        />
 
         <Route
           path="/products/:slug"
           element={<SingleProduct />}
         />
 
-        {/* General pages */}
-        <Route path="/about" element={<AboutPage />} />
+        <Route
+          path="/wishlist"
+          element={<WishlistPage />}
+        />
 
-        {/* Shopping routes */}
-        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route
+          path="/about"
+          element={<AboutPage />}
+        />
 
-        <Route path="/cart" element={<CartPage />} />
+        <Route
+          path="/cart"
+          element={<CartPage />}
+        />
 
-        <Route path="/checkout" element={<Checkout />} />
+        <Route
+          path="/checkout"
+          element={<Checkout />}
+        />
 
-        {/* Customer Dashboard with nested routes */}
+        {/* Customer dashboard nested routes */}
         <Route
           path="/profile/*"
           element={<CustomerDashboard />}
         />
-
       </Route>
+      
 
-      {/* Fallback for invalid URLs */}
+      {/* =========================================
+          ADMIN WORKSPACE ROUTES
+          Separate login, sidebar and header
+          No customer Navbar or Footer
+      ========================================== */}
+
+      <Route
+        path="/admin/*"
+        element={<AdminRoutes />}
+      />
+
+      {/* =========================================
+          INVALID URL REDIRECTION
+      ========================================== */}
+
       <Route
         path="*"
         element={<Navigate to="/" replace />}
       />
-
     </Routes>
   );
 }

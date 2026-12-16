@@ -1,0 +1,36 @@
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "c1",
+      "categoryName": "Fashion",
+      "categorySlug": "fashion",
+      "parentCategory": null,
+      "categoryStatus": "Active",
+      "categoryAttributes": []
+    },
+    {
+      "_id": "c2",
+      "categoryName": "T-Shirts",
+      "categorySlug": "t-shirts",
+      "parentCategory": "c1",
+      "categoryStatus": "Active",
+      "categoryAttributes": [
+        {
+          "attributeId": "a1",
+          "isRequired": true,
+          "isFilterable": true,
+          "isVariantAttribute": true,
+          "allowedOptions": []
+        },
+        {
+          "attributeId": "a2",
+          "isRequired": true,
+          "isFilterable": true,
+          "isVariantAttribute": true,
+          "allowedOptions": []
+        }
+      ]
+    }
+  ]
+}

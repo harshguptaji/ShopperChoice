@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "p1",
+      "productName": "Premium Cotton T-Shirt",
+      "productCode": "PRD-001",
+      "productCategory": "c2",
+      "productBrand": "b1",
+      "productType": "Variable",
+      "productStatus": "Active",
+      "productGST": 5,
+      "productImages": [],
+      "productVariantAttributes": [
+        "a1",
+        "a2"
+      ],
+      "productAttributes": [],
+      "variants": [
+        {
+          "_id": "v1",
+          "variantSKU": "TSH-BLU-M",
+          "variantAttributes": [
+            {
+              "attributeId": "a1",
+              "value": "blue"
+            },
+            {
+              "attributeId": "a2",
+              "value": "m"
+            }
+          ],
+          "variantMRP": 149900,
+          "variantSellingPrice": 99900,
+          "variantStock": 50,
+          "variantReservedStock": 4,
+          "variantStatus": "Active",
+          "isDefaultVariant": true,
+          "variantLowStockThreshold": 5
+        }
+      ]
+    }
+  ]
+}

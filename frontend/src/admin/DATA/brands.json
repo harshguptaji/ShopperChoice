@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "data": [
+    {
+      "_id": "b1",
+      "brandName": "Shopper Choice",
+      "brandSlug": "shopper-choice",
+      "brandStatus": "Active",
+      "brandFeatured": true
+    }
+  ]
+}

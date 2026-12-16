@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+
 import {
   useDispatch,
   useSelector,
 } from "react-redux";
+
 import { useNavigate } from "react-router";
+
 import {
   Eye,
   EyeOff,
@@ -12,7 +15,12 @@ import {
   X,
 } from "lucide-react";
 
-import { loginUser } from "../features/auth/authSlice";
+import {
+  loginUser,
+  clearAuthError,
+  clearAuthMessage,
+} from "../features/auth/authSlice";
+
 import logo from "../assets/logo.png";
 import "../styling/Login.css";
 
@@ -26,7 +34,7 @@ export default function Login({
 
   const {
     isLoading,
-    isAuthenticated,
+    isSessionLoading,
     error,
   } = useSelector((state) => state.auth);
 
@@ -34,6 +42,27 @@ export default function Login({
     useState(false);
 
   const [message, setMessage] = useState("");
+
+  const isBusy = isLoading || isSessionLoading;
+
+  // ===========================================
+  // RESET POPUP STATE
+  // ===========================================
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    dispatch(clearAuthError());
+    dispatch(clearAuthMessage());
+
+    setMessage("");
+    setShowPassword(false);
+
+  }, [isOpen, dispatch]);
+
+  // ===========================================
+  // LOCK BODY SCROLL AND HANDLE ESCAPE
+  // ===========================================
 
   useEffect(() => {
     if (!isOpen) return;
@@ -44,7 +73,7 @@ export default function Login({
     document.body.style.overflow = "hidden";
 
     const handleEscape = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !isBusy) {
         onClose();
       }
     };
@@ -63,43 +92,130 @@ export default function Login({
         handleEscape
       );
     };
-  }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (isAuthenticated && isOpen) {
-      onClose();
-      navigate("/profile");
-    }
-  }, [
-    isAuthenticated,
-    isOpen,
-    navigate,
-    onClose,
-  ]);
+  }, [isOpen, isBusy, onClose]);
+
+  // ===========================================
+  // CLOSE POPUP
+  // ===========================================
+
+  const handleClose = () => {
+    if (isBusy) return;
+
+    setMessage("");
+    setShowPassword(false);
+
+    dispatch(clearAuthError());
+    dispatch(clearAuthMessage());
+
+    onClose();
+  };
+
+  // ===========================================
+  // SWITCH TO REGISTRATION
+  // ===========================================
+
+  const handleRegisterSwitch = () => {
+    if (isBusy) return;
+
+    setMessage("");
+    setShowPassword(false);
+
+    dispatch(clearAuthError());
+    dispatch(clearAuthMessage());
+
+    onRegister?.();
+  };
+
+  // ===========================================
+  // FORGOT PASSWORD
+  // ===========================================
+
+  const handleForgotPassword = () => {
+    if (isBusy) return;
+
+    handleClose();
+
+    navigate("/forgot-password");
+  };
+
+  // ===========================================
+  // LOGIN FORM SUBMISSION
+  // ===========================================
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (isBusy) return;
+
     setMessage("");
+
+    dispatch(clearAuthError());
+    dispatch(clearAuthMessage());
 
     const formData = new FormData(
       event.currentTarget
     );
 
-    const loginData = {
-      userEmail: formData
-        .get("email")
-        .trim()
-        .toLowerCase(),
+    const email = String(
+      formData.get("email") || ""
+    )
+      .trim()
+      .toLowerCase();
 
-      userPassword: formData.get("password"),
+    const password = String(
+      formData.get("password") || ""
+    );
+
+    // Required fields.
+
+    if (!email || !password) {
+      setMessage(
+        "Please provide both email and password."
+      );
+
+      return;
+    }
+
+    // Email validation.
+
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (
+      !emailRegex.test(email) ||
+      email.length > 254
+    ) {
+      setMessage(
+        "Please enter a valid email address."
+      );
+
+      return;
+    }
+
+    // Backend request body.
+
+    const loginData = {
+      userEmail: email,
+      userPassword: password,
     };
 
     try {
-      await dispatch(loginUser(loginData)).unwrap();
+      await dispatch(
+        loginUser(loginData)
+      ).unwrap();
 
-      setMessage("Login successful");
+      // Login and GET /me completed successfully.
+
+      setMessage("");
+      setShowPassword(false);
+
+      onClose();
+
+      navigate("/");
+
     } catch {
-      // Redux stores the backend error in state.auth.error
+      // Backend error is available in Redux.
     }
   };
 
@@ -108,7 +224,7 @@ export default function Login({
   return (
     <div
       className="login-backdrop"
-      onMouseDown={onClose}
+      onMouseDown={handleClose}
       role="presentation"
     >
       <section
@@ -120,14 +236,19 @@ export default function Login({
           event.stopPropagation()
         }
       >
+        {/* Close button */}
+
         <button
           type="button"
           className="login-close"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="Close login popup"
+          disabled={isBusy}
         >
           <X size={22} />
         </button>
+
+        {/* Left visual section */}
 
         <div className="login-visual">
           <div className="login-overlay" />
@@ -141,11 +262,13 @@ export default function Login({
           <div className="login-visual-content">
             <span>Member benefits</span>
 
-            <h2>Your favourites are waiting.</h2>
+            <h2>
+              Your favourites are waiting.
+            </h2>
 
             <p>
-              Sign in to save your wishlist and move
-              through checkout faster.
+              Sign in to save your wishlist and
+              move through checkout faster.
             </p>
           </div>
 
@@ -156,6 +279,8 @@ export default function Login({
           </div>
         </div>
 
+        {/* Right form section */}
+
         <div className="login-form-side">
           <div className="login-heading">
             <span>Welcome back</span>
@@ -165,14 +290,18 @@ export default function Login({
             </h2>
 
             <p>
-              Enter your details to continue shopping.
+              Enter your details to continue
+              shopping.
             </p>
           </div>
 
           <form
             className="login-form"
             onSubmit={handleSubmit}
+            noValidate
           >
+            {/* Email */}
+
             <label htmlFor="login-email">
               Email address
             </label>
@@ -186,11 +315,14 @@ export default function Login({
                 type="email"
                 placeholder="you@example.com"
                 autoComplete="email"
+                maxLength={254}
                 autoFocus
-                disabled={isLoading}
+                disabled={isBusy}
                 required
               />
             </div>
+
+            {/* Password heading */}
 
             <div className="login-password-heading">
               <label htmlFor="login-password">
@@ -199,13 +331,14 @@ export default function Login({
 
               <button
                 type="button"
-                onClick={() =>
-                  navigate("/forgot-password")
-                }
+                onClick={handleForgotPassword}
+                disabled={isBusy}
               >
                 Forgot password?
               </button>
             </div>
+
+            {/* Password input */}
 
             <div className="login-input-wrap login-password-field">
               <LockKeyhole size={19} />
@@ -220,8 +353,7 @@ export default function Login({
                 }
                 placeholder="Enter your password"
                 autoComplete="current-password"
-                minLength={6}
-                disabled={isLoading}
+                disabled={isBusy}
                 required
               />
 
@@ -238,6 +370,7 @@ export default function Login({
                     ? "Hide password"
                     : "Show password"
                 }
+                disabled={isBusy}
               >
                 {showPassword ? (
                   <EyeOff size={18} />
@@ -247,65 +380,54 @@ export default function Login({
               </button>
             </div>
 
-            <label className="login-remember">
-              <input
-                type="checkbox"
-                name="remember"
-                disabled={isLoading}
-              />
+            {/* Validation and backend errors */}
 
-              <span>
-                Keep me signed in on this device
-              </span>
-            </label>
-
-            {error && (
+            {(message || error) && (
               <div
                 className="login-message login-error"
                 role="alert"
               >
-                {error}
+                {message || error}
               </div>
             )}
 
-            {message && !error && (
-              <div
-                className="login-message login-success"
-                role="status"
-              >
-                {message}
-              </div>
-            )}
+            {/* Submit button */}
 
             <button
               className="login-submit"
               type="submit"
-              disabled={isLoading}
+              disabled={isBusy}
             >
               {isLoading
                 ? "Signing in..."
-                : "Sign in"}
+                : isSessionLoading
+                  ? "Checking session..."
+                  : "Sign in"}
 
-              {!isLoading && <span>→</span>}
+              {!isBusy && <span>→</span>}
             </button>
           </form>
 
+          {/* Registration switch */}
+
           <div className="login-divider">
-            <span>New to TheShopersChoice?</span>
+            <span>
+              New to TheShopersChoice?
+            </span>
           </div>
 
           <button
             type="button"
             className="create-account-button"
-            onClick={onRegister}
-            disabled={isLoading}
+            onClick={handleRegisterSwitch}
+            disabled={isBusy}
           >
             Create an account
           </button>
 
           <p className="login-terms">
-            By continuing, you agree to the Terms of
-            Use and Privacy Policy.
+            By continuing, you agree to the
+            Terms of Use and Privacy Policy.
           </p>
         </div>
       </section>

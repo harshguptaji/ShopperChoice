@@ -1,8 +1,26 @@
 import { useState, useEffect } from "react";
-import { NavLink, useLocation } from "react-router";
-import { LayoutDashboard, ShoppingBag, UserRound, ShieldCheck, LockKeyhole, Coins, LogOut, Menu, ChevronDown, ChevronUp } from "lucide-react";
 
-// Shared desktop and mobile account navigation.
+import { NavLink, useLocation } from "react-router";
+
+import { useSelector } from "react-redux";
+
+import {
+  LayoutDashboard,
+  ShoppingBag,
+  UserRound,
+  ShieldCheck,
+  LockKeyhole,
+  Coins,
+  LogOut,
+  Menu,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
+
+// =============================================
+// NAVIGATION LINKS
+// =============================================
+
 const links = [
   ["/profile", "Overview", LayoutDashboard],
   ["/profile/purchase-history", "Purchase History", ShoppingBag],
@@ -12,42 +30,91 @@ const links = [
   ["/profile/coins-referral", "Coins & Referral", Coins],
 ];
 
+// =============================================
+// DASHBOARD SIDEBAR
+// =============================================
+
 export default function DashboardSidebar({ user, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
+
   const { pathname } = useLocation();
 
-  // Close mobile navigation after route changes, including browser back/forward.
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  const { isLoggingOut } = useSelector((state) => state.auth);
 
-  const initials = (user.userName || "User").trim().split(/\s+/)
-    .slice(0, 2).map(name => name[0]).join("").toUpperCase();
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  const userName = user?.userName?.trim() || "User";
+
+  const initials = userName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((name) => name[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <aside className="cd-sidebar">
       {/* Account identity */}
+
       <div className="cd-person">
         <span className="cd-avatar">{initials}</span>
-        <div><strong>{user.userName}</strong><div className="cd-muted">Choice Member</div></div>
+
+        <div>
+          <strong>{userName}</strong>
+
+          <div className="cd-muted">Choice Member</div>
+        </div>
       </div>
 
-      {/* Mobile-only menu toggle; desktop navigation remains visible. */}
-      <button type="button" className="cd-menu-toggle" aria-expanded={menuOpen}
-        aria-controls="cd-account-navigation" onClick={() => setMenuOpen(open => !open)}>
-        <span><Menu size={20} /> Account Menu</span>
+      {/* Mobile navigation toggle */}
+
+      <button
+        type="button"
+        className="cd-menu-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="cd-account-navigation"
+        onClick={() => setMenuOpen((open) => !open)}>
+        <span>
+          <Menu size={20} /> Account Menu
+        </span>
+
         {menuOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
       </button>
 
-      {/* React Router handles navigation and active route highlighting. */}
-      <nav id="cd-account-navigation" aria-label="My account" className={menuOpen ? "cd-menu-open" : ""}>
+      {/* Navigation links */}
+
+      <nav
+        id="cd-account-navigation"
+        aria-label="My account"
+        className={menuOpen ? "cd-menu-open" : ""}>
         {links.map(([path, label, Icon]) => (
-          <NavLink key={path} to={path} end={path === "/profile"}
-            className={({ isActive }) => isActive ? "active" : ""}
+          <NavLink
+            key={path}
+            to={path}
+            end={path === "/profile"}
+            className={({ isActive }) => (isActive ? "active" : "")}
             onClick={() => setMenuOpen(false)}>
-            <Icon size={19} /> {label}
+            <Icon size={19} />
+
+            {label}
           </NavLink>
         ))}
-        <button type="button" className="cd-danger" onClick={() => { setMenuOpen(false); onLogout(); }}>
-          <LogOut size={19} /> Log out
+
+        {/* Logout confirmation trigger */}
+
+        <button
+          type="button"
+          className="cd-danger"
+          disabled={isLoggingOut}
+          onClick={() => {
+            setMenuOpen(false);
+            onLogout();
+          }}>
+          <LogOut size={19} />
+
+          {isLoggingOut ? "Signing out..." : "Log out"}
         </button>
       </nav>
     </aside>

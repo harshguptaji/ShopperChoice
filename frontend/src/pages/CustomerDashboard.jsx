@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import {
   Link,
   Routes,
@@ -6,14 +7,20 @@ import {
   Outlet,
   Navigate,
   useNavigate,
-  useLocation,
 } from "react-router";
+
+import { useDispatch, useSelector } from "react-redux";
+
+import { logoutUser, getCurrentUser } from "../features/auth/authSlice";
+
 import { customerDashboardService as api } from "../services/customerDashboardService";
+
 import DashboardSidebar from "../components/CustomerDashboard/DashboardSidebar";
 import OrderTracking from "../components/CustomerDashboard/OrderTracking";
 import OrderPriceSummary from "../components/CustomerDashboard/OrderPriceSummary";
 import { OrderItem } from "../components/CustomerDashboard/OrderCard";
 import DashboardModal from "../components/CustomerDashboard/DashboardModal";
+
 import OverviewPage from "./CustomerDashboard/OverviewPage";
 import PurchaseHistoryPage from "./CustomerDashboard/PurchaseHistoryPage";
 import PersonalInformationPage from "./CustomerDashboard/PersonalInformationPage";
@@ -21,8 +28,13 @@ import AccountVerificationPage from "./CustomerDashboard/AccountVerificationPage
 import SecurityPage from "./CustomerDashboard/SecurityPage";
 import CoinsReferralPage from "./CustomerDashboard/CoinsReferralPage";
 import OrderDetailsPage from "./CustomerDashboard/OrderDetailsPage";
+
 import "../styling/CustomerDashboard.css";
-// Central route mapping shared by sidebar and overview shortcuts.
+
+// =============================================
+// DASHBOARD ROUTES
+// =============================================
+
 const paths = {
   overview: "/profile",
   orders: "/profile/purchase-history",
@@ -31,113 +43,276 @@ const paths = {
   security: "/profile/security",
   coins: "/profile/coins-referral",
 };
-// Shared dashboard shell: fetch mock data once and coordinate mutations and dialogs.
+
+// =============================================
+// CUSTOMER DASHBOARD
+// =============================================
+
 export default function CustomerDashboard() {
-  const [user, setUser] = useState(null),
-    [orders, setOrders] = useState([]),
-    [modal, setModal] = useState(null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [message, setMessage] = useState(""),
-    [loading, setLoading] = useState(true),
-    [signedOut, setSignedOut] = useState(false);
+  const dispatch = useDispatch();
   const routerNavigate = useNavigate();
-  const { pathname } = useLocation();
-  const page =
-    Object.keys(paths)
-      .filter((key) => key !== "overview")
-      .find(
-        (key) =>
-          pathname === paths[key] || pathname.startsWith(paths[key] + "/"),
-      ) || "overview";
-  // Initial load: ignore stale responses after unmount.
+
+  // ===========================================
+  // AUTHENTICATED USER FROM REDUX
+  // ===========================================
+
+  const {
+    user,
+    isAuthenticated,
+    isAuthChecked,
+    isSessionLoading,
+    isLoggingOut,
+    sessionError,
+  } = useSelector((state) => state.auth);
+
+  // ===========================================
+  // LOCAL DASHBOARD STATE
+  // ===========================================
+
+  const [orders, setOrders] = useState([]);
+  const [modal, setModal] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [logoutError, setLogoutError] = useState("");
+
+  // ===========================================
+  // LOAD SAMPLE ORDERS TEMPORARILY
+  // ===========================================
+
   useEffect(() => {
+    if (!isAuthenticated || !user?._id) {
+      setOrders([]);
+      setLoading(false);
+      return;
+    }
+
     let live = true;
-    Promise.all([api.getProfile(), api.getOrders()])
-      .then(([u, o]) => {
+
+    setLoading(true);
+    setOrders([]);
+    setError("");
+
+    api
+      .getOrders()
+      .then((response) => {
+        if (!live) return;
+
+        if (!response.success) {
+          throw new Error(response.message || "Unable to load orders");
+        }
+
+        setOrders(response.data || []);
+      })
+      .catch((error) => {
         if (live) {
-          setUser(u.data);
-          setOrders(o.data);
+          setError(error.message);
         }
       })
-      .catch((e) => {
-        if (live) setError(e.message);
-      })
       .finally(() => {
-        if (live) setLoading(false);
+        if (live) {
+          setLoading(false);
+        }
       });
+
     return () => {
       live = false;
     };
-  }, []);
-  // Shared mutation handler: normalize success, loading and error state.
-  async function run(fn, update = false) {
-    setBusy(true);
+  }, [isAuthenticated, user?._id]);
+
+  // ===========================================
+  // TEMPORARILY DISABLED ACCOUNT MUTATIONS
+  // ===========================================
+
+  async function pendingIntegration() {
     setError("");
     setMessage("");
-    try {
-      const r = await fn();
-      if (!r.success) throw new Error(r.message || "Request failed");
-      if (update) setUser(r.data);
-      setMessage(r.data?.message || "Updated in preview");
-      return true;
-    } catch (e) {
-      setError(e.message);
-      return false;
-    } finally {
-      setBusy(false);
-    }
+
+    setError("This functionality will be available after API integration.");
+
+    return false;
   }
-  // Navigate using real URLs so browser history and deep links work.
-  function navigate(p) {
-    routerNavigate(paths[p]);
+
+  // ===========================================
+  // DASHBOARD NAVIGATION
+  // ===========================================
+
+  function navigate(page) {
+    if (!paths[page]) return;
+
+    routerNavigate(paths[page]);
+
     setError("");
     setMessage("");
   }
+
+  // ===========================================
+  // ORDER ACTIONS
+  // ===========================================
+
   const actions = {
-    onDetails: (o) =>
-      routerNavigate(paths.orders + "/" + encodeURIComponent(o._id)),
-    onInvoice: (o) => setModal({ type: "invoice", order: o }),
-    onTrack: (o) => setModal({ type: "track", order: o }),
+    onDetails: (order) =>
+      routerNavigate(paths.orders + "/" + encodeURIComponent(order._id)),
+
+    onInvoice: (order) =>
+      setModal({
+        type: "invoice",
+        order,
+      }),
+
+    onTrack: (order) =>
+      setModal({
+        type: "track",
+        order,
+      }),
   };
+
+  // ===========================================
+  // OPEN LOGOUT CONFIRMATION
+  // ===========================================
+
+  const openLogoutModal = () => {
+    setLogoutError("");
+
+    setModal({
+      type: "logout",
+    });
+  };
+
+  // ===========================================
+  // ACTUAL LOGOUT
+  // ===========================================
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    setLogoutError("");
+
+    try {
+      await dispatch(logoutUser()).unwrap();
+
+      setModal(null);
+      setOrders([]);
+      setError("");
+      setMessage("");
+
+      routerNavigate("/", {
+        replace: true,
+      });
+    } catch (error) {
+      setLogoutError(
+        typeof error === "string"
+          ? error
+          : error?.message || "Logout failed. Please try again.",
+      );
+    }
+  };
+
+  // ===========================================
+  // CLOSE MODAL
+  // ===========================================
+
+  const closeModal = () => {
+    if (isLoggingOut) return;
+
+    setModal(null);
+    setLogoutError("");
+  };
+
+  // ===========================================
+  // WAIT FOR INITIAL AUTHENTICATION CHECK
+  // ===========================================
+
+  if (!isAuthChecked || isSessionLoading) {
+    return (
+      <div className="customer-dashboard">
+        <div className="cd-container">
+          <section className="cd-card">
+            <p>Loading your account...</p>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
+  // ===========================================
+  // SESSION CHECK FAILED
+  // ===========================================
+
+  if (sessionError && !isAuthenticated) {
+    return (
+      <div className="customer-dashboard">
+        <div className="cd-container">
+          <section className="cd-card">
+            <p className="cd-error" role="alert">
+              {sessionError}
+            </p>
+
+            <button
+              type="button"
+              className="cd-primary"
+              onClick={() => dispatch(getCurrentUser())}>
+              Try again
+            </button>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
+  // ===========================================
+  // PROTECT CUSTOMER DASHBOARD
+  // ===========================================
+
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/" replace />;
+  }
+
+  // ===========================================
+  // DASHBOARD UI
+  // ===========================================
+
   return (
     <div className="customer-dashboard">
+      {/* Temporary sample order notice */}
+
       <div className="cd-preview">
-        DEMO MODE · Sample account and purchase data
+        PREVIEW MODE · Purchase history contains sample data
       </div>
+
       <div className="cd-container">
+        {/* Breadcrumb */}
+
         <div className="cd-row cd-breadcrumb">
           <span>Home / My Account</span>
+
           <Link to="/">Continue shopping →</Link>
         </div>
-        {loading ? (
-          <p>Loading account…</p>
-        ) : signedOut ? (
-          <section className="cd-card">
-            <h1>Signed out of preview</h1>
-            <Link to="/">Return home</Link>
-          </section>
-        ) : !user ? (
-          <p role="alert">{error || "Account unavailable"}</p>
-        ) : (
-          <div className="cd-layout">
-            <DashboardSidebar
-              user={user}
-              page={page}
-              onNavigate={navigate}
-              onLogout={() => setModal({ type: "logout" })}
-            />
-            <main className="cd-main">
-              {error && (
-                <p role="alert" className="cd-error">
-                  {error}
-                </p>
-              )}
-              {message && (
-                <p role="status" className="cd-notice">
-                  {message}
-                </p>
-              )}
+
+        <div className="cd-layout">
+          {/* Dashboard sidebar */}
+
+          <DashboardSidebar user={user} onLogout={openLogoutModal} />
+
+          {/* Main dashboard content */}
+
+          <main className="cd-main">
+            {error && (
+              <p role="alert" className="cd-error">
+                {error}
+              </p>
+            )}
+
+            {message && (
+              <p role="status" className="cd-notice">
+                {message}
+              </p>
+            )}
+
+            {loading ? (
+              <p>Loading dashboard...</p>
+            ) : (
               <Routes>
                 <Route
                   element={
@@ -146,49 +321,63 @@ export default function CustomerDashboard() {
                         user,
                         orders,
                         busy,
+
                         onNavigate: navigate,
+
                         ...actions,
-                        onSaveProfile: (v) =>
-                          run(() => api.updateProfile(v), true),
-                        onSend: (c) => run(() => api.sendOTP(c)),
-                        onVerify: (c, o) =>
-                          run(() => api.verifyOTP(c, o), true),
-                        onSavePassword: (v) => run(() => api.changePassword(v)),
+
+                        onSaveProfile: pendingIntegration,
+
+                        onSend: pendingIntegration,
+
+                        onVerify: pendingIntegration,
+
+                        onSavePassword: pendingIntegration,
                       }}
                     />
                   }>
                   <Route index element={<OverviewPage />} />
+
                   <Route
                     path="purchase-history"
                     element={<PurchaseHistoryPage />}
                   />
+
                   <Route
                     path="purchase-history/:orderId"
                     element={<OrderDetailsPage />}
                   />
+
                   <Route
                     path="personal-information"
                     element={<PersonalInformationPage />}
                   />
+
                   <Route
                     path="verification"
                     element={<AccountVerificationPage />}
                   />
+
                   <Route path="security" element={<SecurityPage />} />
+
                   <Route
                     path="coins-referral"
                     element={<CoinsReferralPage />}
                   />
+
                   <Route
                     path="*"
                     element={<Navigate to="/profile" replace />}
                   />
                 </Route>
               </Routes>
-            </main>
-          </div>
-        )}
+            )}
+          </main>
+        </div>
       </div>
+
+      {/* Dashboard modals */}
+
       {modal && (
         <DashboardModal
           title={
@@ -198,31 +387,61 @@ export default function CustomerDashboard() {
                 ? "Track shipment"
                 : "Log out?"
           }
-          onClose={() => setModal(null)}>
+          onClose={closeModal}>
           {modal.type === "invoice" ? (
             <>
               <p>Demo invoice — not a tax document.</p>
-              {modal.order.items.map((i, n) => (
-                <OrderItem key={n} item={i} />
+
+              {modal.order.items.map((item, index) => (
+                <OrderItem key={index} item={item} />
               ))}
+
               <OrderPriceSummary order={modal.order} />
             </>
           ) : modal.type === "track" ? (
             <OrderTracking order={modal.order} />
           ) : (
             <>
-              <p>End your preview session?</p>
-              <button
-                className="cd-primary"
-                disabled={busy}
-                onClick={async () => {
-                  if (await run(() => api.logout())) {
-                    setSignedOut(true);
-                    setModal(null);
-                  }
+              <p>Are you sure you want to log out of your account?</p>
+
+              {logoutError && (
+                <p className="cd-error" role="alert">
+                  {logoutError}
+                </p>
+              )}
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                  marginTop: "20px",
                 }}>
-                Confirm logout
-              </button>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  disabled={isLoggingOut}
+                  style={{
+                    padding: "12px 20px",
+                    border: "1px solid #e5e5e5",
+                    borderRadius: "6px",
+                    background: "#ffffff",
+                    color: "#333333",
+                    cursor: isLoggingOut ? "not-allowed" : "pointer",
+                  }}>
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  className="cd-primary"
+                  disabled={isLoggingOut}
+                  onClick={handleLogout}
+                  aria-busy={isLoggingOut}>
+                  {isLoggingOut ? "Signing out..." : "Confirm logout"}
+                </button>
+              </div>
             </>
           )}
         </DashboardModal>

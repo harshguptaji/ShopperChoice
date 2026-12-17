@@ -1,14 +1,2138 @@
-/* 01 — Scoped theme and controls; does not modify customer pages. */
-.ad-root{--orange:#ff6500;--blue:#1557d5;--border:#e5e5e5;background:#f5f6f8;color:#333;font:14px/1.55 Arial,Helvetica,sans-serif;min-height:100dvh;width:100%;min-width:0}.ad-root *{box-sizing:border-box}.ad-root h1{font-size:27px;line-height:1.25;margin:0 0 6px}.ad-root h2{font-size:19px;margin:0 0 14px}.ad-root p{margin:6px 0 14px}.ad-muted{color:#596270;font-size:13px}.ad-root button,.ad-button{font:600 14px Arial;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 14px;border:1px solid #cbd0d6;border-radius:7px;background:#fff;color:#333;text-decoration:none;cursor:pointer;max-width:100%}.ad-root .ad-primary{background:var(--orange);border-color:var(--orange);color:#222}.ad-root button:disabled{opacity:.6;cursor:wait}.ad-root :focus-visible{outline:2px solid var(--blue);outline-offset:2px}.ad-root input,.ad-root select{font:inherit;width:100%;min-width:0;min-height:44px;border:1px solid #c5cad0;border-radius:7px;padding:11px;background:white;color:#333}.ad-root label{display:block;font-weight:600;margin:14px 0}.ad-root label input,.ad-root label select{margin-top:6px}.ad-root .ad-check{display:flex;align-items:center;gap:10px}.ad-root input[type=checkbox]{width:18px;min-height:18px;margin:0}.ad-full{width:100%;margin-top:12px}.ad-error{color:#a52c2c}.ad-center-text{text-align:center}.ad-center{display:grid;place-items:center;min-height:50vh}
-/* 02 — Centered standalone login, including small screens. */
-.ad-login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:24px;width:100%}.ad-login-wrap{width:100%;max-width:440px;min-width:0}.ad-brand{font-size:23px;font-weight:800;letter-spacing:-1px;color:#222}.ad-brand span{color:var(--orange)}.ad-login-wrap .ad-brand{text-align:center;font-size:29px}.ad-login-card{text-align:left;padding:32px!important}.ad-login-card h1{text-align:center}.ad-lock{display:grid;place-items:center;width:54px;height:54px;background:#fff0e5;color:#ad4500;border-radius:12px;margin:0 auto 16px}.ad-password{position:relative}.ad-password input{padding-right:50px}.ad-password button{position:absolute;right:2px;bottom:0;border:0;background:transparent;padding:8px}
-/* 03 — Dashboard shell and navigation. */
-.ad-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;background:white;border-bottom:1px solid var(--border);padding:12px 20px}.ad-header-account{display:flex;align-items:center;gap:12px}.ad-layout{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100dvh - 68px)}.ad-sidebar{background:white;border-right:1px solid var(--border);padding:16px 10px;min-width:0}.ad-sidebar a{display:flex;align-items:center;gap:10px;padding:12px;border-radius:7px;text-decoration:none;color:#424a55;margin:3px 0;min-height:44px}.ad-sidebar a.active{background:#fff0e5;color:#ad4500;font-weight:700;border-left:3px solid var(--orange)}.ad-main{padding:24px;min-width:0;max-width:100%}.ad-root .ad-menu{display:none}.ad-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.ad-card{background:white;border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px;min-width:0;max-width:100%}.ad-hero{background:#fff2e7;border-color:#ffd4b5}.ad-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ad-number{font-size:28px;display:block}.ad-actions,.ad-toolbar{display:flex;gap:10px;flex-wrap:wrap}.ad-toolbar input{flex:1 1 180px}.ad-toolbar select{width:auto}.ad-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}.ad-line strong{text-align:right}.ad-badge{display:inline-block;padding:4px 9px;background:#edf0f4;border-radius:5px;font-size:12px;font-weight:700}.ad-badge.active{background:#e5f4ea;color:#17643b}.ad-badge.inactive,.ad-badge.suspended{background:#fce8e8;color:#a52c2c}.ad-badge.draft{background:#fff0d5;color:#825100}
-/* 04 — Tables and dialogs. */
-.ad-table-card{padding:0;overflow-x:auto}.ad-root table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}.ad-root th{background:#f8f9fb;color:#505966;white-space:nowrap}.ad-root th,.ad-root td{padding:14px;border-bottom:1px solid #eee;overflow-wrap:anywhere}.ad-empty{padding:16px}.ad-overlay{position:fixed;inset:0;z-index:1000;background:#15203388;display:grid;place-items:center;padding:16px}.ad-modal{background:white;width:100%;max-width:560px;max-height:90dvh;overflow:auto;border-radius:12px;padding:24px;min-width:0}
-/* 05 — Tablet and mobile: no page-level horizontal scrolling. */
-@media(max-width:1100px){.ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-main{padding:18px}}
-@media(max-width:800px){.ad-layout{grid-template-columns:minmax(0,1fr)}.ad-sidebar{display:none;border-bottom:1px solid var(--border)}.ad-sidebar.open{display:block}.ad-root .ad-menu{display:inline-flex}.ad-header{padding:10px;flex-wrap:wrap}.ad-header-account span{display:none}.ad-brand{font-size:19px}.ad-main{padding:14px 12px}.ad-card{padding:16px}.ad-table-card{padding:0}.ad-root table,.ad-root tbody,.ad-root tr,.ad-root td{display:block;width:100%}.ad-root thead{display:none}.ad-root tr{padding:12px 14px;border-bottom:1px solid #ddd}.ad-root td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border:0;min-width:0}.ad-root td:before{content:attr(data-label);font-size:12px;color:#596270;font-weight:600;flex:0 0 auto}.ad-root td:first-child:before{display:none}.ad-root td:first-child{justify-content:flex-start}.ad-root input,.ad-root select{font-size:16px}.ad-modal{padding:18px}.ad-line{flex-wrap:wrap}.ad-toolbar select{width:100%}}
-@media(max-width:480px){.ad-login-page{padding:20px 14px}.ad-login-card{padding:24px 20px!important}.ad-login-wrap .ad-brand{font-size:25px}.ad-root h1{font-size:24px}.ad-header .ad-brand{font-size:17px}.ad-header-account button{padding:8px}.ad-stats{gap:8px}.ad-number{font-size:24px}.ad-main{padding:12px 8px}.ad-root td{flex-wrap:wrap}}
-/* Expanded management */
-.ad-tabs{display:flex;flex-wrap:wrap;gap:8px}.ad-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ad-subcard{border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin:14px 0;min-width:0}.ad-root textarea{width:100%;min-height:100px;border:1px solid #ddd;border-radius:6px;padding:10px;font:inherit}.ad-image-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.ad-image-grid img{width:100%;height:120px;object-fit:contain}.ad-image-grid button{width:100%;margin-top:5px}.ad-root input[type=radio]{width:auto}.ad-root button{min-height:44px}@media(max-width:650px){.ad-edit-grid{grid-template-columns:minmax(0,1fr)}.ad-tabs button{flex:1 1 120px}.ad-subcard{padding:12px}.ad-root textarea{font-size:16px}}
+/* =========================================
+   01 â€” ADMIN THEME
+========================================= */
+
+.ad-root {
+  --orange: #ff6500;
+  --orange-hover: #e65b00;
+  --blue: #1557d5;
+  --border: #e5e5e5;
+  --white: #ffffff;
+  --text: #333333;
+  --muted: #596270;
+
+  background: #f5f6f8;
+  color: var(--text);
+  font:
+    14px/1.55 Arial,
+    Helvetica,
+    sans-serif;
+  min-height: 100dvh;
+  width: 100%;
+  min-width: 0;
+}
+
+.ad-root * {
+  box-sizing: border-box;
+}
+
+.ad-root h1 {
+  font-size: 27px;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+
+.ad-root h2 {
+  font-size: 19px;
+  margin: 0 0 14px;
+}
+
+.ad-root p {
+  margin: 6px 0 14px;
+}
+
+.ad-muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* =========================================
+   02 â€” BUTTONS
+========================================= */
+
+.ad-root button,
+.ad-root .ad-button {
+  font:
+    600 14px Arial,
+    Helvetica,
+    sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 14px;
+
+  border: 1px solid #cbd0d6;
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--text);
+
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ad-root button:hover:not(:disabled),
+.ad-root .ad-button:hover {
+  background: #f5f6f8;
+  border-color: #b8bec6;
+}
+
+/* PRIMARY BUTTON â€” WHITE TEXT */
+
+.ad-root .ad-primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #ffffff;
+}
+
+.ad-root .ad-primary:hover:not(:disabled) {
+  background: var(--orange-hover);
+  border-color: var(--orange-hover);
+  color: #ffffff;
+}
+
+.ad-root .ad-primary:disabled {
+  color: #ffffff;
+}
+
+/* SECONDARY BLUE BUTTON */
+
+.ad-root .ad-secondary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.ad-root .ad-secondary:hover:not(:disabled) {
+  background: #1047b3;
+  border-color: #1047b3;
+  color: #ffffff;
+}
+
+.ad-root button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ad-root :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.ad-full {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* =========================================
+   03 â€” FORM CONTROLS
+========================================= */
+
+.ad-root input,
+.ad-root select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  border: 1px solid #c5cad0;
+  border-radius: 7px;
+  padding: 11px;
+
+  background: #ffffff;
+  color: var(--text);
+}
+
+.ad-root input::placeholder {
+  color: #89919c;
+}
+
+.ad-root input:focus,
+.ad-root select:focus,
+.ad-root textarea:focus {
+  border-color: var(--blue);
+}
+
+.ad-root input:disabled,
+.ad-root select:disabled,
+.ad-root textarea:disabled {
+  background: #f3f4f6;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.ad-root label {
+  display: block;
+  font-weight: 600;
+  margin: 14px 0;
+}
+
+.ad-root label input,
+.ad-root label select {
+  margin-top: 6px;
+}
+
+.ad-root .ad-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ad-root input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--orange);
+}
+
+.ad-root input[type="radio"] {
+  width: auto;
+  accent-color: var(--orange);
+}
+
+.ad-root textarea {
+  width: 100%;
+  min-height: 100px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  padding: 10px;
+  font: inherit;
+  color: var(--text);
+  background: #ffffff;
+  resize: vertical;
+}
+
+.ad-error {
+  color: #a52c2c;
+}
+
+.ad-center-text {
+  text-align: center;
+}
+
+.ad-center {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}
+
+/* =========================================
+   04 â€” ADMIN LOGIN
+========================================= */
+
+.ad-login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  width: 100%;
+}
+
+.ad-login-wrap {
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+}
+
+.ad-brand {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #222222;
+}
+
+.ad-brand span {
+  color: var(--orange);
+}
+
+.ad-login-wrap .ad-brand {
+  text-align: center;
+  font-size: 29px;
+}
+
+.ad-login-card {
+  text-align: left;
+  padding: 32px !important;
+}
+
+.ad-login-card h1 {
+  text-align: center;
+}
+
+.ad-lock {
+  display: grid;
+  place-items: center;
+
+  width: 54px;
+  height: 54px;
+  background: #fff0e5;
+  color: var(--orange);
+
+  border-radius: 12px;
+  margin: 0 auto 16px;
+}
+
+.ad-password {
+  position: relative;
+}
+
+.ad-password input {
+  padding-right: 50px;
+}
+
+.ad-root .ad-password button {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+
+  border: 0;
+  background: transparent;
+  padding: 8px;
+  color: var(--muted);
+}
+
+.ad-root .ad-password button:hover {
+  background: transparent;
+  color: var(--orange);
+}
+
+/* =========================================
+   05 â€” ADMIN HEADER
+========================================= */
+
+.ad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  min-height: 68px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+}
+
+.ad-header-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =========================================
+   06 â€” DASHBOARD LAYOUT
+========================================= */
+
+.ad-layout {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: calc(100dvh - 68px);
+}
+
+.ad-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--border);
+  padding: 16px 10px;
+  min-width: 0;
+}
+
+.ad-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px;
+  border-radius: 7px;
+  text-decoration: none;
+  color: #424a55;
+  margin: 3px 0;
+  min-height: 44px;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ad-sidebar a:hover {
+  background: #f5f6f8;
+  color: var(--orange);
+}
+
+.ad-sidebar a.active {
+  background: #fff0e5;
+  color: #ad4500;
+  font-weight: 700;
+  border-left: 3px solid var(--orange);
+}
+
+.ad-main {
+  padding: 24px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ad-root .ad-menu {
+  display: none;
+}
+
+/* =========================================
+   07 â€” HEADINGS AND CARDS
+========================================= */
+
+.ad-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ad-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ad-hero {
+  background: #fff2e7;
+  border-color: #ffd4b5;
+}
+
+.ad-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ad-number {
+  font-size: 28px;
+  font-weight: 700;
+  display: block;
+}
+
+.ad-actions,
+.ad-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ad-toolbar input {
+  flex: 1 1 180px;
+}
+
+.ad-toolbar select {
+  width: auto;
+}
+
+.ad-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eeeeee;
+  overflow-wrap: anywhere;
+}
+
+.ad-line:last-child {
+  border-bottom: 0;
+}
+
+.ad-line strong {
+  text-align: right;
+}
+
+/* =========================================
+   08 â€” STATUS BADGES
+========================================= */
+
+.ad-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 4px 9px;
+  background: #edf0f4;
+  border-radius: 5px;
+
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ad-badge.active {
+  background: #e5f4ea;
+  color: #17643b;
+}
+
+.ad-badge.inactive,
+.ad-badge.suspended {
+  background: #fce8e8;
+  color: #a52c2c;
+}
+
+.ad-badge.draft {
+  background: #fff0d5;
+  color: #825100;
+}
+
+.ad-badge.archived {
+  background: #edf0f4;
+  color: #596270;
+}
+
+/* =========================================
+   09 â€” SHARED TABLES
+========================================= */
+
+.ad-table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.ad-root table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+
+.ad-root th {
+  background: #f8f9fb;
+  color: #505966;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.ad-root th,
+.ad-root td {
+  padding: 14px;
+  border-bottom: 1px solid #eeeeee;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.ad-root tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ad-root tbody tr:hover {
+  background: #fafbfc;
+}
+
+.ad-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* =========================================
+   10 â€” MODALS AND DIALOGS
+========================================= */
+
+.ad-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  background: #15203388;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.ad-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90dvh;
+  overflow: auto;
+
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+
+  box-shadow: 0 15px 50px #00000020;
+}
+
+/* =========================================
+   11 â€” MANAGEMENT AND EDITING
+========================================= */
+
+.ad-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ad-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ad-subcard {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 14px 0;
+  min-width: 0;
+}
+
+.ad-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.ad-image-grid img {
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+}
+
+.ad-image-grid button {
+  width: 100%;
+  margin-top: 5px;
+}
+
+/* =========================================
+   12 â€” ALL USERS PAGE
+========================================= */
+
+.ad-all-users {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Prevent double spacing from shared styles */
+
+.ad-all-users > .ad-card,
+.ad-all-users > .ad-heading,
+.ad-users-table .ad-table-card {
+  margin-bottom: 0;
+}
+
+/* =========================================
+   13 â€” USER SEARCH AND FILTERS
+========================================= */
+
+.ad-users-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ad-users-toolbar .ad-users-search {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ad-users-toolbar select {
+  flex: 1 1 145px;
+  min-width: 0;
+}
+
+.ad-users-toolbar > button {
+  flex-shrink: 0;
+}
+
+/* REFRESH BUTTON */
+
+.ad-users-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* =========================================
+   14 â€” USERS SUMMARY
+========================================= */
+
+.ad-users-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ad-users-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ad-users-total {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--blue);
+}
+
+/* =========================================
+   15 â€” USERS TABLE
+========================================= */
+
+.ad-users-table {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+}
+
+.ad-users-table table {
+  min-width: 1150px;
+  width: 100%;
+}
+
+.ad-users-table td {
+  vertical-align: middle;
+}
+
+.ad-users-table th {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ad-users-table td:first-child {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* MANAGE BUTTON â€” ORANGE WITH WHITE TEXT */
+
+.ad-root .ad-users-table .ad-button {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #ffffff;
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.ad-root .ad-users-table .ad-button:hover {
+  background: var(--orange-hover);
+  border-color: var(--orange-hover);
+  color: #ffffff;
+}
+
+/* =========================================
+   16 â€” USER PROFILE AND AVATAR
+========================================= */
+
+.ad-user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ad-user-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+  background: #fff0e5;
+  color: var(--orange);
+  border: 1px solid #ffd9bf;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+.ad-user-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ad-user-profile-info strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* =========================================
+   17 â€” EMAIL AND MOBILE DETAILS
+========================================= */
+
+.ad-user-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ad-user-contact > span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* VERIFIED BADGE */
+
+.ad-contact-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  color: #15803d;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+
+  padding: 3px 7px;
+  border-radius: 5px;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* NOT VERIFIED BADGE */
+
+.ad-contact-unverified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+
+  padding: 3px 7px;
+  border-radius: 5px;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ad-contact-verified svg,
+.ad-contact-unverified svg {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   18 â€” USER ROLE BADGES
+========================================= */
+
+.ad-user-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 100px;
+  max-width: 200px;
+}
+
+.ad-user-role {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 8px;
+  border-radius: 5px;
+
+  background: #f3f4f6;
+  color: #4b5563;
+  border: 1px solid #e5e5e5;
+
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ADMIN AND SUBADMIN */
+
+.ad-user-role-admin {
+  background: #e8efff;
+  color: var(--blue);
+  border-color: #c7d7ff;
+}
+
+/* DISTRIBUTOR */
+
+.ad-user-role-distributor {
+  background: #fff0e5;
+  color: #ad4500;
+  border-color: #ffd9bf;
+}
+
+/* =========================================
+   19 â€” REFERRAL CODE AND JOINING DATE
+========================================= */
+
+.ad-user-referral {
+  display: inline-block;
+  background: #f5f6f8;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  padding: 4px 8px;
+  color: #424a55;
+
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.ad-user-joined {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* =========================================
+   20 â€” LOADING STATE
+========================================= */
+
+.ad-users-loading {
+  min-height: 220px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+  color: var(--blue);
+}
+
+.ad-users-loading p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.ad-users-spin {
+  animation: ad-users-rotate 0.9s linear infinite;
+}
+
+@keyframes ad-users-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   21 â€” EMPTY AND ERROR STATES
+========================================= */
+
+.ad-users-empty {
+  min-height: 220px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+  text-align: center;
+}
+
+.ad-users-empty h3,
+.ad-users-empty p {
+  margin: 0;
+}
+
+.ad-users-empty h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* =========================================
+   22 â€” USER PAGINATION
+========================================= */
+
+.ad-users-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ad-users-pagination > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ad-users-pagination button:disabled,
+.ad-users-refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   23 â€” TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+  .ad-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ad-main {
+    padding: 18px;
+  }
+
+  .ad-users-toolbar .ad-users-search {
+    flex-basis: 100%;
+  }
+}
+
+/* =========================================
+   24 â€” MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 800px) {
+  .ad-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-sidebar {
+    display: none;
+    border-bottom: 1px solid var(--border);
+    border-right: 0;
+  }
+
+  .ad-sidebar.open {
+    display: block;
+  }
+
+  .ad-root .ad-menu {
+    display: inline-flex;
+  }
+
+  .ad-header {
+    padding: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ad-header-account span {
+    display: none;
+  }
+
+  .ad-brand {
+    font-size: 19px;
+  }
+
+  .ad-main {
+    padding: 14px 12px;
+  }
+
+  .ad-card {
+    padding: 16px;
+  }
+
+  .ad-table-card {
+    padding: 0;
+  }
+
+  /* SHARED MOBILE TABLES */
+
+  .ad-root table,
+  .ad-root tbody,
+  .ad-root tr,
+  .ad-root td {
+    display: block;
+    width: 100%;
+  }
+
+  .ad-root thead {
+    display: none;
+  }
+
+  .ad-root tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid #dddddd;
+  }
+
+  .ad-root td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    padding: 8px 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .ad-root td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    flex: 0 0 auto;
+  }
+
+  .ad-root td:first-child::before {
+    display: none;
+  }
+
+  .ad-root td:first-child {
+    justify-content: flex-start;
+  }
+
+  .ad-root input,
+  .ad-root select {
+    font-size: 16px;
+  }
+
+  .ad-modal {
+    padding: 18px;
+  }
+
+  .ad-line {
+    flex-wrap: wrap;
+  }
+
+  .ad-toolbar select {
+    width: 100%;
+  }
+
+  /* ALL USERS MOBILE */
+
+  .ad-all-users {
+    gap: 12px;
+  }
+
+  .ad-users-toolbar .ad-users-search {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .ad-users-toolbar select {
+    flex: 1 1 calc(50% - 12px);
+    width: auto;
+  }
+
+  .ad-users-summary {
+    align-items: flex-start;
+  }
+
+  .ad-users-total {
+    font-size: 24px;
+  }
+
+  /* Remove desktop minimum table width on mobile */
+
+  .ad-users-table table {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ad-users-table tr {
+    padding: 14px;
+  }
+
+  .ad-users-table td {
+    align-items: flex-start;
+  }
+
+  .ad-users-table td:first-child::before {
+    display: block;
+  }
+
+  .ad-users-table td:first-child {
+    justify-content: space-between;
+  }
+
+  .ad-user-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: 12px;
+  }
+
+  .ad-user-profile {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .ad-user-profile-info strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+    font-size: 13px;
+  }
+
+  .ad-user-contact {
+    align-items: flex-end;
+    text-align: right;
+    max-width: 100%;
+  }
+
+  .ad-user-contact > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ad-user-roles {
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ad-users-pagination {
+    gap: 8px;
+  }
+
+  .ad-users-pagination > span {
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   25 â€” SMALL TABLETS AND MOBILE
+========================================= */
+
+@media (max-width: 650px) {
+  .ad-edit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-tabs button {
+    flex: 1 1 120px;
+  }
+
+  .ad-subcard {
+    padding: 12px;
+  }
+
+  .ad-root textarea {
+    font-size: 16px;
+  }
+
+  .ad-users-pagination button {
+    flex: 0 1 auto;
+  }
+}
+
+/* =========================================
+   26 â€” SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .ad-login-page {
+    padding: 20px 14px;
+  }
+
+  .ad-login-card {
+    padding: 24px 20px !important;
+  }
+
+  .ad-login-wrap .ad-brand {
+    font-size: 25px;
+  }
+
+  .ad-root h1 {
+    font-size: 24px;
+  }
+
+  .ad-header .ad-brand {
+    font-size: 17px;
+  }
+
+  .ad-header-account button {
+    padding: 8px;
+  }
+
+  .ad-stats {
+    gap: 8px;
+  }
+
+  .ad-number {
+    font-size: 24px;
+  }
+
+  .ad-main {
+    padding: 12px 8px;
+  }
+
+  .ad-root td {
+    flex-wrap: wrap;
+  }
+
+  .ad-users-table td {
+    flex-wrap: nowrap;
+  }
+
+  .ad-users-toolbar {
+    gap: 8px;
+  }
+
+  .ad-users-toolbar select {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .ad-users-toolbar > button {
+    width: 100%;
+  }
+
+  .ad-users-summary {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ad-users-total {
+    font-size: 22px;
+  }
+
+  .ad-users-pagination {
+    justify-content: space-between;
+  }
+
+  .ad-users-pagination button {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   27 â€” REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-users-spin {
+    animation: none;
+  }
+
+  .ad-root button,
+  .ad-root .ad-button,
+  .ad-sidebar a {
+    transition: none;
+  }
+}
+
+/* ADMIN SESSION RESTORATION */
+
+.ad-session-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 30px;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
+
+.ad-session-loader h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.ad-session-loader p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.ad-session-spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #e5e5e5;
+  border-top-color: #ff6500;
+  border-radius: 50%;
+  animation: ad-session-spin 0.8s linear infinite;
+}
+
+.ad-session-loader .ad-button {
+  background: #ff6500;
+  color: #ffffff;
+  border: none;
+  padding: 11px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@keyframes ad-session-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-session-spinner {
+    animation: none;
+  }
+}
+
+/* ========================================
+   ADMIN USER DETAILS PAGE
+======================================== */
+
+.ad-ud-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 30px;
+  color: #333333;
+}
+
+/* BACK NAVIGATION */
+
+.ad-ud-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  color: #1557d5;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ad-ud-back:hover {
+  text-decoration: underline;
+}
+
+/* PAGE HEADER */
+
+.ad-ud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.ad-ud-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #333333;
+}
+
+.ad-ud-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* BUTTONS */
+
+.ad-root .ad-ud-primary,
+.ad-root .ad-ud-secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.ad-root .ad-ud-primary {
+  background: #ff6500;
+  color: #ffffff;
+  border: 1px solid #ff6500;
+}
+
+.ad-root .ad-ud-primary:hover {
+  background: #e85c00;
+  color: #ffffff;
+}
+
+.ad-root .ad-ud-secondary {
+  background: #1557d5;
+  color: #ffffff;
+  border: 1px solid #1557d5;
+}
+
+.ad-root .ad-ud-secondary:hover {
+  background: #1248b5;
+  color: #ffffff;
+}
+
+.ad-ud-primary:disabled,
+.ad-ud-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* CARD */
+
+.ad-ud-card {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+/* USER PROFILE */
+
+.ad-ud-profile {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.ad-ud-avatar {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ff6500;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.ad-ud-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ad-ud-profile-info h2 {
+  margin: 0 0 6px;
+  font-size: 23px;
+  color: #333333;
+  overflow-wrap: anywhere;
+}
+
+.ad-ud-profile-info p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #6b7280;
+  overflow-wrap: anywhere;
+}
+
+.ad-ud-profile-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.ad-ud-profile-date svg {
+  color: #ff6500;
+}
+
+.ad-ud-profile-date strong {
+  color: #333333;
+  font-size: 14px;
+}
+
+/* BADGES */
+
+.ad-ud-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ad-ud-role,
+.ad-ud-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ad-ud-role {
+  background: #eef4ff;
+  color: #1557d5;
+}
+
+.ad-ud-status {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.ad-ud-status.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ad-ud-status.inactive {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.ad-ud-status.suspended {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* CARD HEADING */
+
+.ad-ud-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.ad-ud-card-heading svg {
+  color: #ff6500;
+  flex-shrink: 0;
+}
+
+.ad-ud-card-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: #333333;
+}
+
+/* INFORMATION GRID */
+
+.ad-ud-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ad-ud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ad-ud-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.ad-ud-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #333333;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* CONTACT DETAILS */
+
+.ad-ud-contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ad-ud-contact svg {
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.ad-ud-contact span {
+  overflow-wrap: anywhere;
+}
+
+.ad-ud-verification {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+
+.ad-ud-verification.verified {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ad-ud-verification.unverified {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ACCOUNT INFORMATION */
+
+.ad-ud-referral {
+  padding: 5px 10px;
+  background: #fff4eb;
+  color: #d35400;
+  border: 1px solid #ffe0c7;
+  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.ad-ud-coins {
+  color: #ff6500;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ad-ud-user-id {
+  font-family: monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* LOADING AND ERROR STATE */
+
+.ad-ud-state {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px;
+}
+
+.ad-ud-state h3 {
+  margin: 0;
+  font-size: 19px;
+  color: #333333;
+}
+
+.ad-ud-state p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.ad-ud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ad-ud-spin {
+  color: #ff6500;
+  animation: ad-ud-spin 0.8s linear infinite;
+}
+
+@keyframes ad-ud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 768px) {
+  .ad-ud-page {
+    gap: 16px;
+  }
+
+  .ad-ud-card {
+    padding: 18px;
+  }
+
+  .ad-ud-header h1 {
+    font-size: 23px;
+  }
+
+  .ad-ud-profile {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .ad-ud-profile-date {
+    width: 100%;
+    align-items: flex-start;
+    border-top: 1px solid #e5e5e5;
+    padding-top: 14px;
+  }
+
+  .ad-ud-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 23px;
+  }
+
+  .ad-ud-profile-info h2 {
+    font-size: 19px;
+  }
+
+  .ad-ud-grid {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ad-ud-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-ud-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ad-ud-header .ad-ud-primary {
+    width: 100%;
+  }
+
+  .ad-ud-card {
+    padding: 15px;
+  }
+
+  .ad-ud-profile-info p {
+    font-size: 12px;
+  }
+
+  .ad-ud-card-heading h2 {
+    font-size: 16px;
+  }
+
+  .ad-ud-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-ud-spin {
+    animation: none;
+  }
+}
+
+/* EDIT INFORMATION BUTTON */
+
+.ad-root .ad-ud-edit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 8px 13px;
+  background: #ff6500;
+  color: #ffffff;
+  border: 1px solid #ff6500;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.ad-root .ad-ud-edit-link svg {
+  color: #ffffff;
+}
+
+.ad-root .ad-ud-edit-link:hover {
+  background: #e85c00;
+  color: #ffffff;
+}
+
+.ad-ud-edit-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* SUCCESS MESSAGE */
+
+.ad-ud-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 14px;
+}
+
+.ad-ud-success > svg {
+  flex-shrink: 0;
+}
+
+.ad-ud-success span {
+  flex: 1;
+}
+
+.ad-ud-success button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: transparent;
+  color: #15803d;
+  border: none;
+  cursor: pointer;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+  .ad-ud-card-heading {
+    flex-wrap: wrap;
+  }
+
+  .ad-root .ad-ud-edit-link {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 5px;
+  }
+}
+
+/* =========================================
+   28 â€” BUTTON AND USER DETAILS REFINEMENTS
+========================================= */
+.ad-root :is(button, .ad-button) {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.ad-root :is(button, a).ad-primary,
+.ad-root :is(button, a).ad-ud-primary,
+.ad-root :is(button, a).ad-ud-edit-link,
+.ad-root .ad-users-table .ad-button {
+  background: #c44e00;
+  border-color: #c44e00;
+  color: #ffffff;
+  border-radius: 8px;
+}
+.ad-root :is(button, a).ad-primary:hover:not(:disabled),
+.ad-root :is(button, a).ad-ud-primary:hover:not(:disabled),
+.ad-root :is(button, a).ad-ud-edit-link:hover:not(:disabled),
+.ad-root .ad-users-table .ad-button:hover {
+  background: #b94a00;
+  border-color: #b94a00;
+  color: #fff;
+  box-shadow: 0 3px 9px #b94a0026;
+}
+.ad-root :is(button, a).ad-secondary,
+.ad-root :is(button, a).ad-ud-secondary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.ad-root :is(button, a).ad-secondary:hover:not(:disabled),
+.ad-root :is(button, a).ad-ud-secondary:hover:not(:disabled) {
+  background: #1047b3;
+  border-color: #1047b3;
+  color: #fff;
+  box-shadow: 0 3px 9px #1557d526;
+}
+.ad-root
+  button:is(
+    .ad-primary,
+    .ad-secondary,
+    .ad-ud-primary,
+    .ad-ud-secondary,
+    .ad-ud-edit-link
+  )
+  svg,
+.ad-root .ad-users-table .ad-button svg {
+  color: inherit;
+  flex-shrink: 0;
+}
+.ad-root
+  button:is(
+    .ad-primary,
+    .ad-secondary,
+    .ad-ud-primary,
+    .ad-ud-secondary,
+    .ad-ud-edit-link
+  ):disabled {
+  background: #e5e7eb;
+  border-color: #d1d5db;
+  color: #596270;
+  opacity: 1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.ad-root .ad-ud-card-heading {
+  flex-wrap: wrap;
+}
+.ad-root .ad-ud-card-heading > button {
+  margin-left: auto;
+}
+.ad-root .ad-ud-value > button {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.ad-root .ad-ud-card {
+  box-shadow: 0 3px 14px #15203308;
+}
+.ad-root .ad-ud-actions {
+  justify-content: flex-end;
+}
+.ad-root .ad-ud-actions .ad-ud-secondary {
+  background: #fff;
+  border-color: #cbd0d6;
+  color: #424a55;
+}
+.ad-root .ad-ud-actions button.ad-ud-secondary:hover:not(:disabled) {
+  background: #eef2f7;
+  border-color: #aeb8c5;
+  color: #222;
+  box-shadow: none;
+}
+.ad-root .ad-ud-actions button.ad-ud-secondary:disabled {
+  background: #e5e7eb;
+  color: #596270;
+}
+.ad-root .ad-ud-success > button {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 5px;
+  background: transparent;
+  color: #15803d;
+  border-color: transparent;
+}
+.ad-root .ad-ud-success > button:hover:not(:disabled) {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+.ad-root .ad-ud-page dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+.ad-root .ad-ud-page dialog {
+  overscroll-behavior: contain;
+}
+.ad-root .ad-ud-page dialog label {
+  margin: 0;
+}
+.ad-root .ad-ud-page dialog p {
+  margin: 0;
+  line-height: 1.6;
+}
+.ad-root .ad-ud-page dialog fieldset {
+  min-width: 0;
+  margin: 0;
+}
+.ad-root .ad-ud-page dialog legend {
+  padding: 0 6px;
+  font-weight: 700;
+  color: #424a55;
+}
+.ad-root .ad-ud-page dialog fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 7px;
+  background: #fafbfc;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ad-root .ad-ud-page dialog fieldset label:has(input:checked) {
+  background: #fff2e7;
+  border-color: #ffc69f;
+  color: #914000;
+}
+.ad-root .ad-ud-page dialog fieldset label:has(input:disabled) {
+  cursor: default;
+}
+.ad-root .ad-ud-page dialog fieldset input[type="checkbox"] {
+  flex: 0 0 18px;
+}
+.ad-root .ad-ud-page dialog .ad-ud-card-heading > button {
+  min-height: 34px;
+  padding: 7px;
+}
+.ad-root .ad-ud-page dialog .ad-ud-actions {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 480px) {
+  .ad-root .ad-ud-card-heading > button {
+    width: 100%;
+    margin-left: 0;
+  }
+  .ad-root .ad-ud-page dialog .ad-ud-card-heading > button {
+    width: auto;
+    margin-left: auto;
+  }
+  .ad-root .ad-ud-actions > button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-root :is(button, .ad-button) {
+    transition: none;
+  }
+}

@@ -4,6 +4,14 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { normalizeMobile } from "../utils/normalizeMobile.js";
 
+import {
+  adminAccessCookieOptions,
+  adminRefreshCookieOptions,
+  ADMIN_ACCESS_COOKIE_MAX_AGE,
+} from "../config/adminCookieConfig.js";
+
+import { ADMIN_PANEL_ROLES } from "../constants/roles.js";
+
 // Register User
 export const registerUser = async (req, res) => {
   try {
@@ -133,16 +141,50 @@ export const loginUser = async (req, res) => {
 
 // Refresh Access Token
 export const refreshAccessToken = async (req, res) => {
+  // IDENTIFY AUTHENTICATION WORKSPACE
+
+  const isAdmin = req.baseUrl === "/api/admin";
+
+  const accessCookieName = isAdmin ? "adminToken" : "token";
+
+  const refreshCookieName = isAdmin ? "adminRefreshToken" : "refreshToken";
+
+  const refreshSecret = isAdmin
+    ? process.env.JWT_ADMIN_REFRESH_SECRET
+    : process.env.JWT_REFRESH_SECRET;
+
+  const accessCookieOptions = isAdmin
+    ? adminAccessCookieOptions
+    : cookieOptions;
+
+  const refreshCookieOptions = isAdmin
+    ? adminRefreshCookieOptions
+    : cookieOptions;
+
+  const accessCookieMaxAge = isAdmin
+    ? ADMIN_ACCESS_COOKIE_MAX_AGE
+    : 15 * 60 * 1000;
+
+  // CLEAR CURRENT WORKSPACE COOKIES
+
   const clearAuthCookies = () => {
-    res.clearCookie("token", cookieOptions);
-    res.clearCookie("refreshToken", cookieOptions);
+    res.clearCookie(accessCookieName, accessCookieOptions);
+
+    res.clearCookie(refreshCookieName, refreshCookieOptions);
   };
 
   try {
     res.set("Cache-Control", "no-store");
 
-    // Get refresh token from cookies
-    const refreshToken = req.cookies?.refreshToken;
+    // VALIDATE SERVER CONFIGURATION
+
+    if (!refreshSecret) {
+      throw new Error("Refresh token secret is missing");
+    }
+
+    // GET REFRESH TOKEN
+
+    const refreshToken = req.cookies?.[refreshCookieName];
 
     if (!refreshToken) {
       clearAuthCookies();
@@ -154,13 +196,16 @@ export const refreshAccessToken = async (req, res) => {
       });
     }
 
-    // Verify refresh token
-    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, {
+    // VERIFY REFRESH TOKEN
+
+    const decoded = jwt.verify(refreshToken, refreshSecret, {
       algorithms: ["HS256"],
     });
 
-    // Validate token payload
+    // VALIDATE TOKEN PAYLOAD
+
     if (
+      !decoded ||
       typeof decoded !== "object" ||
       decoded.type !== "refresh" ||
       !mongoose.isObjectIdOrHexString(decoded.id) ||
@@ -176,9 +221,25 @@ export const refreshAccessToken = async (req, res) => {
       });
     }
 
-    // Find user
+    // VALIDATE WORKSPACE
+
+    if (
+      (isAdmin && decoded.workspace !== "admin") ||
+      (!isAdmin && decoded.workspace === "admin")
+    ) {
+      clearAuthCookies();
+
+      return res.status(401).json({
+        success: false,
+        code: "INVALID_REFRESH_TOKEN",
+        message: "Invalid authentication workspace",
+      });
+    }
+
+    // FIND USER
+
     const user = await User.findById(decoded.id).select(
-      "userStatus +tokenVersion",
+      "userStatus userRole +tokenVersion",
     );
 
     if (!user) {
@@ -186,21 +247,25 @@ export const refreshAccessToken = async (req, res) => {
 
       return res.status(401).json({
         success: false,
+        code: "USER_NOT_FOUND",
         message: "User does not exist anymore",
       });
     }
 
-    // Check account status
+    // VALIDATE ACCOUNT STATUS
+
     if (user.userStatus !== "Active") {
       clearAuthCookies();
 
       return res.status(403).json({
         success: false,
+        code: "ACCOUNT_INACTIVE",
         message: "User account is not active",
       });
     }
 
-    // Validate token version
+    // VALIDATE TOKEN VERSION
+
     if (decoded.version !== user.tokenVersion) {
       clearAuthCookies();
 
@@ -211,20 +276,46 @@ export const refreshAccessToken = async (req, res) => {
       });
     }
 
-    // Generate new access token
-    const newAccessToken = user.generateAccessToken();
+    // VALIDATE ADMIN DASHBOARD PERMISSION
 
-    // Set new access token cookie
-    res.cookie("token", newAccessToken, {
-      ...cookieOptions,
-      maxAge: 15 * 60 * 1000,
+    if (isAdmin) {
+      const hasDashboardAccess =
+        Array.isArray(user.userRole) &&
+        user.userRole.some((role) => ADMIN_PANEL_ROLES.includes(role));
+
+      if (!hasDashboardAccess) {
+        clearAuthCookies();
+
+        return res.status(403).json({
+          success: false,
+          code: "DASHBOARD_ACCESS_DENIED",
+          message: "You no longer have dashboard access",
+        });
+      }
+    }
+
+    // GENERATE NEW ACCESS TOKEN
+
+    const newAccessToken = isAdmin
+      ? user.generateAdminAccessToken()
+      : user.generateAccessToken();
+
+    // SET ACCESS TOKEN COOKIE
+
+    res.cookie(accessCookieName, newAccessToken, {
+      ...accessCookieOptions,
+      maxAge: accessCookieMaxAge,
     });
+
+    // SUCCESS RESPONSE
 
     return res.status(200).json({
       success: true,
       message: "Access token refreshed successfully",
     });
   } catch (error) {
+    // EXPIRED REFRESH TOKEN
+
     if (error.name === "TokenExpiredError") {
       clearAuthCookies();
 
@@ -234,6 +325,8 @@ export const refreshAccessToken = async (req, res) => {
         message: "Session expired. Please login again",
       });
     }
+
+    // INVALID REFRESH TOKEN
 
     if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
       clearAuthCookies();
@@ -340,9 +433,7 @@ export const editUserDetails = async (req, res) => {
     }
 
     // Find authenticated user
-    const user = await User.findById(req.user._id).select(
-      "+tokenVersion",
-    );
+    const user = await User.findById(req.user._id).select("+tokenVersion");
 
     if (!user) {
       return res.status(404).json({

@@ -1,0 +1,475 @@
+import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+
+import {
+  X,
+  Pencil,
+  Save,
+  AlertTriangle,
+  AlertCircle,
+  LoaderCircle,
+} from "lucide-react";
+
+import {
+  editUserById,
+  clearUpdateUserState,
+} from "../../../features/admin/users/adminUserSlice";
+
+// ========================================
+// USER STATUS OPTIONS
+// ========================================
+
+const USER_STATUSES = [
+  {
+    value: "Active",
+    description: "User can login and access their account.",
+  },
+  {
+    value: "Inactive",
+    description: "User account access is disabled.",
+  },
+  {
+    value: "Suspended",
+    description: "User account access is suspended.",
+  },
+];
+
+// ========================================
+// EDIT USER INFORMATION COMPONENT
+// ========================================
+
+export default function EditUserInformation({
+  user,
+  onClose,
+}) {
+  const dispatch = useDispatch();
+
+  const dialogRef = useRef(null);
+  const submittingRef = useRef(false);
+
+  // REDUX STATE
+
+  const {
+    isUpdatingUser,
+    updateUserError,
+  } = useSelector((state) => state.adminUsers);
+
+  // FORM STATE
+
+  const [userName, setUserName] = useState(
+    user.userName || ""
+  );
+
+  const [userStatus, setUserStatus] = useState(
+    user.userStatus || "Active"
+  );
+
+  const [localError, setLocalError] = useState("");
+
+  // VALIDATION
+
+  const normalizedName = userName.trim();
+
+  const nameChanged =
+    normalizedName !== user.userName;
+
+  const statusChanged =
+    userStatus !== user.userStatus;
+
+  const hasChanges = nameChanged || statusChanged;
+
+  const isValidName =
+    normalizedName.length >= 2 &&
+    normalizedName.length <= 30;
+
+  const isValidStatus = USER_STATUSES.some(
+    (status) => status.value === userStatus
+  );
+
+  // ========================================
+  // OPEN MODAL
+  // ========================================
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    dispatch(clearUpdateUserState());
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, [dispatch]);
+
+  // ========================================
+  // CLOSE MODAL
+  // ========================================
+
+  const handleClose = () => {
+    if (isUpdatingUser || submittingRef.current) {
+      return;
+    }
+
+    dispatch(clearUpdateUserState());
+
+    onClose();
+  };
+
+  // ========================================
+  // CLEAR ERRORS
+  // ========================================
+
+  const clearErrors = () => {
+    setLocalError("");
+
+    if (updateUserError) {
+      dispatch(clearUpdateUserState());
+    }
+  };
+
+  // ========================================
+  // HANDLE INPUT CHANGES
+  // ========================================
+
+  const handleNameChange = (event) => {
+    setUserName(event.target.value);
+
+    clearErrors();
+  };
+
+  const handleStatusChange = (status) => {
+    setUserStatus(status);
+
+    clearErrors();
+  };
+
+  // ========================================
+  // SUBMIT USER INFORMATION
+  // ========================================
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (
+      isUpdatingUser ||
+      submittingRef.current ||
+      !hasChanges
+    ) {
+      return;
+    }
+
+    setLocalError("");
+
+    // VALIDATE USER NAME
+
+    if (nameChanged && !isValidName) {
+      setLocalError(
+        "Full name must contain between 2 and 30 characters."
+      );
+
+      return;
+    }
+
+    // VALIDATE USER STATUS
+
+    if (!isValidStatus) {
+      setLocalError("Please select a valid account status.");
+
+      return;
+    }
+
+    // PREPARE ONLY MODIFIED FIELDS
+
+    const userData = {};
+
+    if (nameChanged) {
+      userData.userName = normalizedName;
+    }
+
+    if (statusChanged) {
+      userData.userStatus = userStatus;
+    }
+
+    // PREVENT MULTIPLE SUBMISSIONS
+
+    submittingRef.current = true;
+
+    try {
+      await dispatch(
+        editUserById({
+          userId: user._id,
+          userData,
+        })
+      ).unwrap();
+
+      // CLOSE MODAL AFTER SUCCESSFUL UPDATE
+
+      onClose();
+
+    } catch (error) {
+      setLocalError(
+        typeof error === "string"
+          ? error
+          : error?.message || "Unable to update user information."
+      );
+    } finally {
+      submittingRef.current = false;
+    }
+  };
+
+  // ========================================
+  // COMPONENT UI
+  // ========================================
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="ad-ue-dialog"
+      aria-labelledby="ad-ue-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        handleClose();
+      }}
+    >
+      <form
+        className="ad-ue-form"
+        onSubmit={handleSubmit}
+      >
+
+        {/* MODAL HEADER */}
+
+        <div className="ad-ue-header">
+
+          <div className="ad-ue-header-icon">
+            <Pencil size={22} />
+          </div>
+
+          <div className="ad-ue-heading">
+            <h2 id="ad-ue-title">
+              Edit User Information
+            </h2>
+
+            <p>
+              Update basic account information.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="ad-ue-close"
+            onClick={handleClose}
+            disabled={isUpdatingUser}
+            aria-label="Close modal"
+          >
+            <X size={22} />
+          </button>
+
+        </div>
+
+        {/* MODAL BODY */}
+
+        <div className="ad-ue-body">
+
+          {/* CURRENT USER */}
+
+          <div className="ad-ue-user-summary">
+            <strong>
+              {user.userName}
+            </strong>
+
+            <span>
+              {user.userEmail}
+            </span>
+          </div>
+
+          {/* FULL NAME */}
+
+          <div className="ad-ue-field">
+
+            <label htmlFor="edit-user-name">
+              Full Name
+              <span className="ad-ue-required">*</span>
+            </label>
+
+            <input
+              id="edit-user-name"
+              type="text"
+              value={userName}
+              onChange={handleNameChange}
+              placeholder="Enter full name"
+              minLength={2}
+              maxLength={30}
+              required
+              disabled={isUpdatingUser}
+              autoComplete="off"
+            />
+
+            <div className="ad-ue-field-hint">
+              <span>
+                Minimum 2 characters
+              </span>
+
+              <span>
+                {userName.length}/30
+              </span>
+            </div>
+
+          </div>
+
+          {/* ACCOUNT STATUS */}
+
+          <fieldset
+            className="ad-ue-fieldset"
+            disabled={isUpdatingUser}
+          >
+
+            <legend>
+              Account Status
+              <span className="ad-ue-required">*</span>
+            </legend>
+
+            <div className="ad-ue-status-options">
+
+              {USER_STATUSES.map((status) => (
+                <label
+                  key={status.value}
+                  className={`ad-ue-status-option ${
+                    userStatus === status.value
+                      ? "selected"
+                      : ""
+                  }`}
+                >
+
+                  <input
+                    type="radio"
+                    name="userStatus"
+                    value={status.value}
+                    checked={userStatus === status.value}
+                    onChange={() =>
+                      handleStatusChange(status.value)
+                    }
+                  />
+
+                  <div className="ad-ue-status-content">
+
+                    <span
+                      className={`ad-ue-status-name ${
+                        status.value.toLowerCase()
+                      }`}
+                    >
+                      {status.value}
+                    </span>
+
+                    <span className="ad-ue-status-description">
+                      {status.description}
+                    </span>
+
+                  </div>
+
+                </label>
+              ))}
+
+            </div>
+
+          </fieldset>
+
+          {/* STATUS CHANGE WARNING */}
+
+          {statusChanged && (
+            <div className="ad-ue-warning">
+
+              <AlertTriangle size={20} />
+
+              <div>
+
+                <strong>
+                  Account status will be changed
+                </strong>
+
+                <p>
+                  {userStatus === "Active"
+                    ? "Account access will be restored. The user must login again."
+                    : "The user will no longer be able to access their account."}
+                </p>
+
+                <p>
+                  Existing authentication sessions
+                  will be invalidated.
+                </p>
+
+              </div>
+
+            </div>
+          )}
+
+          {/* ERROR MESSAGE */}
+
+          {(localError || updateUserError) && (
+            <div
+              className="ad-ue-error"
+              role="alert"
+            >
+              <AlertCircle size={18} />
+
+              <span>
+                {localError || updateUserError}
+              </span>
+            </div>
+          )}
+
+        </div>
+
+        {/* MODAL FOOTER */}
+
+        <div className="ad-ue-footer">
+
+          <button
+            type="button"
+            className="ad-ue-cancel"
+            onClick={handleClose}
+            disabled={isUpdatingUser}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="ad-ud-primary"
+            disabled={
+              isUpdatingUser ||
+              !hasChanges ||
+              !isValidName ||
+              !isValidStatus
+            }
+          >
+
+            {isUpdatingUser ? (
+              <>
+                <LoaderCircle
+                  size={17}
+                  className="ad-ud-spin"
+                />
+
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save size={17} />
+
+                Save Changes
+              </>
+            )}
+
+          </button>
+
+        </div>
+
+      </form>
+    </dialog>
+  );
+}

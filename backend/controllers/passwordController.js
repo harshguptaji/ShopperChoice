@@ -13,6 +13,11 @@ import {hashOTP,compareOTP} from "../utils/hashOTP.js";
 
 import {sendPasswordResetOTPEmail} from "../services/emailService.js";
 
+import {
+  adminAccessCookieOptions,
+  adminRefreshCookieOptions,
+} from "../config/adminCookieConfig.js";
+
 
 const PASSWORD_PURPOSE = "PasswordReset";
 
@@ -432,6 +437,10 @@ export const verifyForgotPasswordOTP = async (req, res) => {
 
 // RESET PASSWORD
 
+// ========================================
+// RESET PASSWORD - CUSTOMER AND ADMIN
+// ========================================
+
 export const resetPassword = async (req, res) => {
     try {
         res.set("Cache-Control", "no-store");
@@ -442,8 +451,10 @@ export const resetPassword = async (req, res) => {
             newPassword
         } = req.body || {};
 
+        // ========================================
+        // VALIDATE REQUEST
+        // ========================================
 
-        // Validate request
         if (
             typeof userEmail !== "string" ||
             !userEmail.trim() ||
@@ -459,8 +470,10 @@ export const resetPassword = async (req, res) => {
             });
         }
 
+        // ========================================
+        // VALIDATE NEW PASSWORD
+        // ========================================
 
-        // Validate password
         if (newPassword.length < 8) {
             return res.status(400).json({
                 success: false,
@@ -468,12 +481,8 @@ export const resetPassword = async (req, res) => {
             });
         }
 
-
         if (
-            Buffer.byteLength(
-                newPassword,
-                "utf8"
-            ) > 72
+            Buffer.byteLength(newPassword, "utf8") > 72
         ) {
             return res.status(400).json({
                 success: false,
@@ -481,17 +490,17 @@ export const resetPassword = async (req, res) => {
             });
         }
 
-
         const email = userEmail.trim().toLowerCase();
-
 
         const invalidResetResponse = {
             success: false,
             message: "Password reset request is invalid or expired"
         };
 
+        // ========================================
+        // FIND ELIGIBLE USER
+        // ========================================
 
-        // Find user
         const user = await User.findOne({
             userEmail: email,
             userStatus: "Active",
@@ -500,20 +509,38 @@ export const resetPassword = async (req, res) => {
             "userEmail +userPassword +tokenVersion"
         );
 
-
         if (!user) {
             return res.status(400).json(
                 invalidResetResponse
             );
         }
 
+        // ========================================
+        // VALIDATE TOKEN VERSION
+        // ========================================
 
-        // Hash received reset token
+        if (
+            !Number.isSafeInteger(user.tokenVersion) ||
+            user.tokenVersion < 0 ||
+            user.tokenVersion >= Number.MAX_SAFE_INTEGER
+        ) {
+            return res.status(409).json({
+                success: false,
+                message: "Unable to reset password. Please contact support"
+            });
+        }
+
+        // ========================================
+        // HASH RECEIVED RESET TOKEN
+        // ========================================
+
         const resetTokenHash =
             hashResetToken(resetToken);
 
+        // ========================================
+        // VALIDATE PASSWORD RESET AUTHORIZATION
+        // ========================================
 
-        // Validate password reset authorization
         const resetRecord = await OTP.findOne({
             userId: user._id,
             purpose: PASSWORD_PURPOSE,
@@ -532,18 +559,18 @@ export const resetPassword = async (req, res) => {
             }
         });
 
-
         if (!resetRecord) {
             return res.status(400).json(
                 invalidResetResponse
             );
         }
 
+        // ========================================
+        // PREVENT CURRENT PASSWORD REUSE
+        // ========================================
 
-        // Prevent reuse of current password
         const isSamePassword =
             await user.comparePassword(newPassword);
-
 
         if (isSamePassword) {
             return res.status(400).json({
@@ -552,29 +579,36 @@ export const resetPassword = async (req, res) => {
             });
         }
 
+        // ========================================
+        // HASH NEW PASSWORD
+        // ========================================
 
-        // Hash new password
         const hashedPassword = await bcrypt.hash(
             newPassword,
             12
         );
 
-
-        // Update password and consume reset token
-        // using MongoDB transaction
+        // ========================================
+        // UPDATE PASSWORD USING TRANSACTION
+        // ========================================
 
         await mongoose.connection.transaction(
             async (session) => {
 
-                // Consume reset authorization
+                // CONSUME RESET AUTHORIZATION
+
                 const consumedReset =
                     await OTP.deleteOne(
                         {
                             _id: resetRecord._id,
+                            userId: user._id,
                             purpose: PASSWORD_PURPOSE,
                             destination: user.userEmail,
                             tokenVersion: user.tokenVersion,
                             isUsed: true,
+                            verifiedAt: {
+                                $ne: null
+                            },
                             resetTokenHash,
                             resetTokenExpiresAt: {
                                 $gt: new Date()
@@ -588,7 +622,6 @@ export const resetPassword = async (req, res) => {
                         }
                     );
 
-
                 if (
                     consumedReset.deletedCount !== 1
                 ) {
@@ -601,8 +634,8 @@ export const resetPassword = async (req, res) => {
                     throw error;
                 }
 
+                // UPDATE PASSWORD AND INVALIDATE SESSIONS
 
-                // Update User Model
                 const updatedUser =
                     await User.updateOne(
                         {
@@ -626,7 +659,6 @@ export const resetPassword = async (req, res) => {
                         }
                     );
 
-
                 if (
                     updatedUser.modifiedCount !== 1
                 ) {
@@ -641,8 +673,10 @@ export const resetPassword = async (req, res) => {
             }
         );
 
+        // ========================================
+        // CLEAR CUSTOMER AUTHENTICATION COOKIES
+        // ========================================
 
-        // Clear authentication cookies
         res.clearCookie(
             "token",
             cookieOptions
@@ -653,6 +687,23 @@ export const resetPassword = async (req, res) => {
             cookieOptions
         );
 
+        // ========================================
+        // CLEAR ADMIN AUTHENTICATION COOKIES
+        // ========================================
+
+        res.clearCookie(
+            "adminToken",
+            adminAccessCookieOptions
+        );
+
+        res.clearCookie(
+            "adminRefreshToken",
+            adminRefreshCookieOptions
+        );
+
+        // ========================================
+        // SUCCESS RESPONSE
+        // ========================================
 
         return res.status(200).json({
             success: true,
@@ -672,7 +723,6 @@ export const resetPassword = async (req, res) => {
                 message: error.message
             });
         }
-
 
         console.error(
             "ResetPassword error:",

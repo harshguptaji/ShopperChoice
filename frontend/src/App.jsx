@@ -4,7 +4,10 @@ import { useDispatch } from "react-redux";
 
 import "./App.css";
 
-// Customer website pages
+// =========================================
+// CUSTOMER WEBSITE PAGES
+// =========================================
+
 import Home from "./pages/Home";
 import SingleProduct from "./pages/SingleProduct";
 import AllProducts from "./pages/AllProducts";
@@ -12,21 +15,32 @@ import WishlistPage from "./pages/WishlistPage";
 import AboutPage from "./pages/AboutPage";
 import CartPage from "./pages/CartPage";
 import CustomerDashboard from "./pages/CustomerDashboard";
+import ForgotPassword from "./pages/ForgotPassword";
 
-// Customer components
+// =========================================
+// CUSTOMER COMPONENTS
+// =========================================
+
 import Layout from "./components/Layout";
 import Checkout from "./components/Checkout";
 
-// Customer authentication
+// =========================================
+// CUSTOMER AUTHENTICATION
+// =========================================
+
 import { getCurrentUser } from "./features/auth/authSlice";
 
-// Admin workspace
+// =========================================
+// ADMIN WORKSPACE
+// =========================================
+
 import AdminRoutes from "./admin/AdminRoutes";
 
 function App() {
   const dispatch = useDispatch();
 
   // Fetch existing customer authentication
+
   useEffect(() => {
     dispatch(getCurrentUser());
   }, [dispatch]);
@@ -71,13 +85,24 @@ function App() {
           element={<Checkout />}
         />
 
-        {/* Customer dashboard nested routes */}
+        {/* =========================================
+            CUSTOMER FORGOT PASSWORD
+        ========================================== */}
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        {/* =========================================
+            CUSTOMER DASHBOARD
+        ========================================== */}
+
         <Route
           path="/profile/*"
           element={<CustomerDashboard />}
         />
       </Route>
-      
 
       {/* =========================================
           ADMIN WORKSPACE ROUTES

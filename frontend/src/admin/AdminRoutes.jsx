@@ -16,6 +16,12 @@ import AdminLayout, {
 import AllUsers from "./pages/Users/AllUsers.jsx";
 import UserDetails from "./pages/Users/UserDetails.jsx";
 
+// ATTRIBUTE MANAGEMENT
+
+import AllAttributes from "./pages/Attributes/AllAttributes";
+import CreateAttribute from "./pages/Attributes/CreateAttribute";
+import AttributeDetails from "./pages/Attributes/AttributeDetails";
+
 // PRODUCT MANAGEMENT
 
 import EditProduct from "./pages/EditProduct";
@@ -32,6 +38,20 @@ import Profile from "./pages/Profile";
 // STYLING
 
 import "./styling/Admin.css";
+
+// ==========================================
+// ATTRIBUTE MANAGEMENT ROLES
+// ==========================================
+
+const attributeRoles = [
+  "Admin",
+  "SubAdmin",
+  "ProductManager",
+];
+
+// ==========================================
+// ADMIN ROUTES
+// ==========================================
 
 export default function AdminRoutes() {
   return (
@@ -92,6 +112,41 @@ export default function AdminRoutes() {
               </Route>
 
               {/* ================================ */}
+              {/* ATTRIBUTE MANAGEMENT - REAL BACKEND */}
+              {/* ================================ */}
+
+              <Route path="attributes">
+
+                <Route
+                  index
+                  element={
+                    <RoleGuard allowed={attributeRoles}>
+                      <AllAttributes />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path="create"
+                  element={
+                    <RoleGuard allowed={attributeRoles}>
+                      <CreateAttribute />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path=":id"
+                  element={
+                    <RoleGuard allowed={attributeRoles}>
+                      <AttributeDetails />
+                    </RoleGuard>
+                  }
+                />
+
+              </Route>
+
+              {/* ================================ */}
               {/* PRODUCT MANAGEMENT */}
               {/* ================================ */}
 
@@ -136,12 +191,11 @@ export default function AdminRoutes() {
               </Route>
 
               {/* ================================ */}
-              {/* OTHER MANAGEMENT MODULES */}
+              {/* OTHER MANAGEMENT MODULES - MOCK */}
               {/* ================================ */}
 
               {[
                 "categories",
-                "attributes",
                 "brands",
               ].map((module) => (
                 <Route key={module} path={module}>

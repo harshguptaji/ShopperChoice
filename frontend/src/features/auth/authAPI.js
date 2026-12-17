@@ -31,7 +31,9 @@ const refreshApi = axios.create({
 
 const getErrorMessage = (error) => {
   return (
-    error.response?.data?.message || error.message || "Something went wrong"
+    error.response?.data?.message ||
+    error.message ||
+    "Something went wrong"
   );
 };
 
@@ -69,9 +71,16 @@ api.interceptors.response.use(
 
     const shouldRefresh =
       status === 401 &&
-      (code === "ACCESS_TOKEN_MISSING" || code === "ACCESS_TOKEN_EXPIRED");
+      (
+        code === "ACCESS_TOKEN_MISSING" ||
+        code === "ACCESS_TOKEN_EXPIRED"
+      );
 
-    if (!originalRequest || originalRequest._retry || !shouldRefresh) {
+    if (
+      !originalRequest ||
+      originalRequest._retry ||
+      !shouldRefresh
+    ) {
       return Promise.reject(error);
     }
 
@@ -101,6 +110,7 @@ api.interceptors.response.use(
       // Browser automatically sends the new cookie.
 
       return api(originalRequest);
+
     } catch (refreshError) {
       return Promise.reject(refreshError);
     }
@@ -113,9 +123,13 @@ api.interceptors.response.use(
 
 export const registerUserAPI = async (userData) => {
   try {
-    const response = await api.post("/register", userData);
+    const response = await api.post(
+      "/register",
+      userData
+    );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -127,9 +141,13 @@ export const registerUserAPI = async (userData) => {
 
 export const loginUserAPI = async (userData) => {
   try {
-    const response = await api.post("/login", userData);
+    const response = await api.post(
+      "/login",
+      userData
+    );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -144,10 +162,8 @@ export const getCurrentUserAPI = async () => {
     const response = await api.get("/me");
 
     return response.data;
-  } catch (error) {
-    // Preserve HTTP status and error code for
-    // session management in Redux.
 
+  } catch (error) {
     const apiError = new Error(getErrorMessage(error));
 
     apiError.status = error.response?.status;
@@ -157,27 +173,123 @@ export const getCurrentUserAPI = async () => {
   }
 };
 
-// Edit User Details
+// =============================================
+// EDIT USER DETAILS
+// =============================================
 
 export const editUserDetailsAPI = async (userData) => {
   try {
-    const response = await api.patch("/edit", userData);
+    const response = await api.patch(
+      "/edit",
+      userData
+    );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
 };
 
-// Edit Password
+// =============================================
+// CHANGE PASSWORD
+// =============================================
 
 export const changePasswordAPI = async (passwordData) => {
   const response = await api.put(
     "/password-change",
-    passwordData,
+    passwordData
   );
 
   return response.data;
+};
+
+// =============================================
+// FORGOT PASSWORD - SEND OTP
+// =============================================
+
+export const forgotPasswordAPI = async ({ userEmail }) => {
+  try {
+    const response = await api.post(
+      "/forgot/password",
+      {
+        userEmail: userEmail.trim().toLowerCase(),
+      }
+    );
+
+    return response.data;
+
+  } catch (error) {
+    const apiError = new Error(getErrorMessage(error));
+
+    apiError.status = error.response?.status;
+    apiError.code = error.response?.data?.code;
+
+    throw apiError;
+  }
+};
+
+// =============================================
+// FORGOT PASSWORD - VERIFY OTP
+// =============================================
+
+export const verifyForgotPasswordOTPAPI = async ({
+  userEmail,
+  otp,
+}) => {
+  try {
+    const response = await api.post(
+      "/forgot/password/verify",
+      {
+        userEmail: userEmail.trim().toLowerCase(),
+        otp,
+      }
+    );
+
+    return response.data;
+
+  } catch (error) {
+    const apiError = new Error(getErrorMessage(error));
+
+    apiError.status = error.response?.status;
+    apiError.code = error.response?.data?.code;
+
+    apiError.remainingAttempts =
+      error.response?.data?.remainingAttempts;
+
+    throw apiError;
+  }
+};
+
+// =============================================
+// RESET PASSWORD
+// =============================================
+
+export const resetPasswordAPI = async ({
+  userEmail,
+  resetToken,
+  newPassword,
+}) => {
+  try {
+    const response = await api.post(
+      "/reset/password",
+      {
+        userEmail: userEmail.trim().toLowerCase(),
+        resetToken,
+        newPassword,
+      }
+    );
+
+    return response.data;
+
+  } catch (error) {
+    const apiError = new Error(getErrorMessage(error));
+
+    apiError.status = error.response?.status;
+    apiError.code = error.response?.data?.code;
+
+    throw apiError;
+  }
 };
 
 // =============================================
@@ -188,10 +300,11 @@ export const sendEmailChangeOTPAPI = async (userData) => {
   try {
     const response = await api.post(
       "/email/change/send-otp",
-      userData,
+      userData
     );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -205,10 +318,11 @@ export const verifyEmailChangeOTPAPI = async (userData) => {
   try {
     const response = await api.patch(
       "/email/change",
-      userData,
+      userData
     );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -222,10 +336,11 @@ export const sendMobileChangeOTPAPI = async (userData) => {
   try {
     const response = await api.post(
       "/mobile/change/send-otp",
-      userData,
+      userData
     );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -239,10 +354,11 @@ export const verifyMobileChangeOTPAPI = async (userData) => {
   try {
     const response = await api.patch(
       "/mobile/change",
-      userData,
+      userData
     );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -254,9 +370,12 @@ export const verifyMobileChangeOTPAPI = async (userData) => {
 
 export const sendEmailOTPAPI = async () => {
   try {
-    const response = await api.post("/email/otp/send");
+    const response = await api.post(
+      "/email/otp/send"
+    );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -270,10 +389,11 @@ export const verifyEmailOTPAPI = async (otpData) => {
   try {
     const response = await api.post(
       "/email/otp/verify",
-      otpData,
+      otpData
     );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -285,9 +405,12 @@ export const verifyEmailOTPAPI = async (otpData) => {
 
 export const sendMobileOTPAPI = async () => {
   try {
-    const response = await api.post("/mobile/otp/send");
+    const response = await api.post(
+      "/mobile/otp/send"
+    );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -301,10 +424,11 @@ export const verifyMobileOTPAPI = async (otpData) => {
   try {
     const response = await api.post(
       "/mobile/otp/verify",
-      otpData,
+      otpData
     );
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }
@@ -319,6 +443,7 @@ export const logoutUserAPI = async () => {
     const response = await api.post("/logout");
 
     return response.data;
+
   } catch (error) {
     throw new Error(getErrorMessage(error));
   }

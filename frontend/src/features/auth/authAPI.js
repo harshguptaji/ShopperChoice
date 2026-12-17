@@ -157,6 +157,159 @@ export const getCurrentUserAPI = async () => {
   }
 };
 
+// Edit User Details
+
+export const editUserDetailsAPI = async (userData) => {
+  try {
+    const response = await api.patch("/edit", userData);
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// Edit Password
+
+export const changePasswordAPI = async (passwordData) => {
+  const response = await api.put(
+    "/password-change",
+    passwordData,
+  );
+
+  return response.data;
+};
+
+// =============================================
+// SEND EMAIL CHANGE OTP
+// =============================================
+
+export const sendEmailChangeOTPAPI = async (userData) => {
+  try {
+    const response = await api.post(
+      "/email/change/send-otp",
+      userData,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// =============================================
+// VERIFY OTP AND CHANGE EMAIL
+// =============================================
+
+export const verifyEmailChangeOTPAPI = async (userData) => {
+  try {
+    const response = await api.patch(
+      "/email/change",
+      userData,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// =============================================
+// SEND MOBILE CHANGE OTP
+// =============================================
+
+export const sendMobileChangeOTPAPI = async (userData) => {
+  try {
+    const response = await api.post(
+      "/mobile/change/send-otp",
+      userData,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// =============================================
+// VERIFY OTP AND CHANGE MOBILE
+// =============================================
+
+export const verifyMobileChangeOTPAPI = async (userData) => {
+  try {
+    const response = await api.patch(
+      "/mobile/change",
+      userData,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// =============================================
+// SEND EMAIL VERIFICATION OTP
+// =============================================
+
+export const sendEmailOTPAPI = async () => {
+  try {
+    const response = await api.post("/email/otp/send");
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// =============================================
+// VERIFY EMAIL OTP
+// =============================================
+
+export const verifyEmailOTPAPI = async (otpData) => {
+  try {
+    const response = await api.post(
+      "/email/otp/verify",
+      otpData,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// =============================================
+// SEND MOBILE VERIFICATION OTP
+// =============================================
+
+export const sendMobileOTPAPI = async () => {
+  try {
+    const response = await api.post("/mobile/otp/send");
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
+// =============================================
+// VERIFY MOBILE OTP
+// =============================================
+
+export const verifyMobileOTPAPI = async (otpData) => {
+  try {
+    const response = await api.post(
+      "/mobile/otp/verify",
+      otpData,
+    );
+
+    return response.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
 // =============================================
 // LOGOUT USER
 // =============================================

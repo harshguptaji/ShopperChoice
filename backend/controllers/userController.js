@@ -302,23 +302,46 @@ export const getMe = async (req, res) => {
 // LogedIn Edit User Details
 export const editUserDetails = async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store");
+
     const { userName, userEmail, userMobile } = req.body;
 
-    // Validate update request
-    if (
-      userName === undefined &&
-      userEmail === undefined &&
-      userMobile === undefined
-    ) {
+    // Prevent direct contact changes
+    if (userEmail !== undefined || userMobile !== undefined) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and mobile changes require OTP verification",
+      });
+    }
+
+    // Validate required fields
+    if (userName === undefined) {
       return res.status(400).json({
         success: false,
         message: "Please provide details to update",
       });
     }
 
-    // Find logged-in user
+    // Validate user name
+    if (typeof userName !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid username",
+      });
+    }
+
+    const name = userName.trim();
+
+    if (name.length < 2 || name.length > 30) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be between 2 and 30 characters",
+      });
+    }
+
+    // Find authenticated user
     const user = await User.findById(req.user._id).select(
-      "userName userEmail userMobile userEmailVerified userMobileVerified",
+      "+tokenVersion",
     );
 
     if (!user) {
@@ -328,87 +351,73 @@ export const editUserDetails = async (req, res) => {
       });
     }
 
-    // UPDATE USER NAME
-    if (userName !== undefined) {
-      if (typeof userName !== "string" || !userName.trim()) {
-        return res.status(400).json({
-          success: false,
-          message: "Please provide a valid username",
-        });
-      }
-
-      user.userName = userName.trim();
-    }
-
-    // UPDATE USER EMAIL
-    if (userEmail !== undefined) {
-      if (typeof userEmail !== "string" || !userEmail.trim()) {
-        return res.status(400).json({
-          success: false,
-          message: "Please provide a valid email",
-        });
-      }
-
-      const email = userEmail.trim().toLowerCase();
-
-      if (email !== user.userEmail) {
-        const emailExists = await User.exists({ userEmail: email });
-
-        if (emailExists) {
-          return res.status(409).json({
-            success: false,
-            message: "Email already in use",
-          });
-        }
-
-        user.userEmail = email;
-        user.userEmailVerified = false;
-      }
-    }
-    // Update User Mobile
-    if (userMobile !== undefined) {
-      if (typeof userMobile !== "string" || !userMobile.trim()) {
-        return res.status(400).json({
-          success: false,
-          message: "Please provide a valid mobile number",
-        });
-      }
-
-      const mobile = userMobile.trim();
-
-      if (mobile !== user.userMobile) {
-        const mobileExists = await User.exists({ userMobile: mobile });
-
-        if (mobileExists) {
-          return res.status(409).json({
-            success: false,
-            message: "Mobile number already in use",
-          });
-        }
-
-        user.userMobile = mobile;
-        user.userMobileVerified = false;
-      }
-    }
-
-    // CHECK IF ANY DETAILS CHANGED
-    if (!user.isModified()) {
-      return res.status(200).json({
-        success: true,
-        message: "No changes detected",
-        user,
+    // Check account status
+    if (user.userStatus !== "Active") {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is not active",
       });
     }
 
-    // Save updated user
-    await user.save();
+    // Check session validity
+    if (user.tokenVersion !== req.user.tokenVersion) {
+      return res.status(401).json({
+        success: false,
+        code: "SESSION_INVALIDATED",
+        message: "Session expired. Please login again",
+      });
+    }
 
-    res.set("Cache-Control", "no-store");
+    // Prepare safe user response
+    const getSafeUser = (document) => {
+      const safeUser = document.toObject();
+
+      delete safeUser.userPassword;
+      delete safeUser.tokenVersion;
+      delete safeUser.__v;
+
+      return safeUser;
+    };
+
+    // Check if any changes are required
+    if (name === user.userName) {
+      return res.status(200).json({
+        success: true,
+        message: "No changes detected",
+        user: getSafeUser(user),
+      });
+    }
+
+    // Update user details
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: user._id,
+        userStatus: "Active",
+        tokenVersion: user.tokenVersion,
+      },
+      {
+        $set: {
+          userName: name,
+        },
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
+    ).select("-userPassword -tokenVersion");
+
+    // Handle concurrent account changes
+    if (!updatedUser) {
+      return res.status(409).json({
+        success: false,
+        message: "Account details have changed. Please login again",
+      });
+    }
 
     return res.status(200).json({
       success: true,
       message: "User details updated successfully",
-      user,
+      user: getSafeUser(updatedUser),
     });
   } catch (error) {
     // Handle Mongoose validation errors
@@ -418,20 +427,6 @@ export const editUserDetails = async (req, res) => {
         message: Object.values(error.errors)
           .map((err) => err.message)
           .join(", "),
-      });
-    }
-
-    // Handle duplicate key errors
-    if (error.code === 11000) {
-      const message = error.keyPattern?.userEmail
-        ? "Email already in use"
-        : error.keyPattern?.userMobile
-          ? "Mobile number already in use"
-          : "Duplicate value detected";
-
-      return res.status(409).json({
-        success: false,
-        message,
       });
     }
 
@@ -464,11 +459,11 @@ export const changePassword = async (req, res) => {
       });
     }
 
-    // Validate new password length
-    if (newPassword.length < 6) {
+    // Validate minimum password length
+    if (newPassword.length < 8) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 6 characters long",
+        message: "Password must be at least 8 characters long",
       });
     }
 
@@ -476,7 +471,14 @@ export const changePassword = async (req, res) => {
     if (Buffer.byteLength(newPassword, "utf8") > 72) {
       return res.status(400).json({
         success: false,
-        message: "Password cannot exceed 72 bytes",
+        message: "New password cannot exceed 72 bytes",
+      });
+    }
+
+    if (Buffer.byteLength(currentPassword, "utf8") > 72) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid current password",
       });
     }
 
@@ -504,6 +506,7 @@ export const changePassword = async (req, res) => {
     if (user.tokenVersion !== req.user.tokenVersion) {
       return res.status(401).json({
         success: false,
+        code: "SESSION_INVALIDATED",
         message: "Session expired. Please login again",
       });
     }
@@ -514,6 +517,7 @@ export const changePassword = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({
         success: false,
+        code: "INCORRECT_CURRENT_PASSWORD",
         message: "Current password is incorrect",
       });
     }
@@ -531,7 +535,7 @@ export const changePassword = async (req, res) => {
     // Hash new password
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
-    // Update password and invalidate existing tokens
+    // Update password and invalidate existing sessions
     const result = await User.updateOne(
       {
         _id: user._id,
@@ -553,18 +557,12 @@ export const changePassword = async (req, res) => {
     if (result.modifiedCount !== 1) {
       return res.status(409).json({
         success: false,
+        code: "ACCOUNT_CHANGED",
         message: "Account details have changed. Please login again",
       });
     }
 
     // Clear authentication cookies
-    const cookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    };
-
     res.clearCookie("token", cookieOptions);
     res.clearCookie("refreshToken", cookieOptions);
 

@@ -64,7 +64,7 @@ export default function DashboardSidebar({ user, onLogout }) {
         <div>
           <strong>{userName}</strong>
 
-          <div className="cd-muted">Choice Member</div>
+          {/* <div className="cd-muted">Choice Member</div> */}
         </div>
       </div>
 

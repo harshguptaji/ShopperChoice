@@ -6,6 +6,15 @@ import {sendEmailOTP,verifyEmailOTP, sendMobileOTP, verifyMobileOTP} from "../co
 
 import {forgotPassword,verifyForgotPasswordOTP,resetPassword} from "../controllers/passwordController.js";
 
+import {
+  sendEmailChangeOTP,
+  verifyEmailChangeOTP,
+  sendMobileChangeOTP,
+  verifyMobileChangeOTP,
+} from "../controllers/contactChangeController.js";
+
+import {contactChangeSendLimiter,contactChangeVerifyLimiter} from "../middleware/contactChangeRateLimit.js";
+
 import { csrfProtection } from "../middleware/csrf.js";
 import { isAuthenticated } from "../middleware/auth.js";
 
@@ -47,6 +56,46 @@ router.post("/email/otp/verify",csrfProtection,isAuthenticated,verifyEmailOTP);
 router.post("/mobile/otp/send",csrfProtection,isAuthenticated,mobileOTPSendLimiter,mobileOTPHourlyLimiter,sendMobileOTP);
 
 router.post("/mobile/otp/verify",csrfProtection,isAuthenticated,mobileOTPVerifyLimiter,verifyMobileOTP);
+
+// =============================================
+// CHANGE EMAIL ADDRESS
+// =============================================
+
+router.post(
+  "/email/change/send-otp",
+  csrfProtection,
+  isAuthenticated,
+  contactChangeSendLimiter,
+  sendEmailChangeOTP,
+);
+
+router.patch(
+  "/email/change",
+  csrfProtection,
+  isAuthenticated,
+  contactChangeVerifyLimiter,
+  verifyEmailChangeOTP,
+);
+
+// =============================================
+// CHANGE MOBILE NUMBER
+// =============================================
+
+router.post(
+  "/mobile/change/send-otp",
+  csrfProtection,
+  isAuthenticated,
+  contactChangeSendLimiter,
+  sendMobileChangeOTP,
+);
+
+router.patch(
+  "/mobile/change",
+  csrfProtection,
+  isAuthenticated,
+  contactChangeVerifyLimiter,
+  verifyMobileChangeOTP,
+);
 
 
 export default router;

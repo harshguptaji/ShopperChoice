@@ -277,9 +277,9 @@ export default function CustomerDashboard() {
     <div className="customer-dashboard">
       {/* Temporary sample order notice */}
 
-      <div className="cd-preview">
+      {/* <div className="cd-preview">
         PREVIEW MODE · Purchase history contains sample data
-      </div>
+      </div> */}
 
       <div className="cd-container">
         {/* Breadcrumb */}

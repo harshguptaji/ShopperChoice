@@ -523,6 +523,8 @@ const CreateProduct = () => {
   const [attributeImages, setAttributeImages] =
     useState({});
 
+  const [sharedImageChoices, setSharedImageChoices] = useState({});
+
   const [bulk, setBulk] = useState({
     variantMRP: "",
     variantSellingPrice: "",
@@ -650,6 +652,7 @@ const CreateProduct = () => {
     setDimensions([]);
     setDimensionValues({});
     setAttributeImages({});
+    setSharedImageChoices({});
     setDefaultVariantKey("");
 
     setVariants(
@@ -882,7 +885,7 @@ const CreateProduct = () => {
   // SHARED ATTRIBUTE IMAGE GROUPS
   // ========================================
 
-  const sharedGroups = [];
+  const allSharedGroups = [];
 
   if (product.productType === "Variable") {
     for (const attributeId of dimensions) {
@@ -904,7 +907,7 @@ const CreateProduct = () => {
       ];
 
       for (const value of values) {
-        sharedGroups.push({
+        allSharedGroups.push({
           key: JSON.stringify([attributeId, value]),
           attributeId,
           attributeValue: value,
@@ -917,6 +920,33 @@ const CreateProduct = () => {
       }
     }
   }
+
+  const sharedImageAttributes = attributes.filter((attribute) =>
+    dimensions.includes(attribute.attributeId) &&
+    allSharedGroups.some((group) => group.attributeId === attribute.attributeId),
+  );
+
+  const isSharedImageSelected = (attribute) =>
+    sharedImageChoices[attribute.attributeId] ??
+    (attribute.attributeType === "Color");
+
+  const sharedGroups = allSharedGroups.filter((group) =>
+    sharedImageAttributes.some((attribute) =>
+      attribute.attributeId === group.attributeId && isSharedImageSelected(attribute),
+    ),
+  );
+
+  const toggleSharedImageAttribute = (attribute, checked) => {
+    const id = attribute.attributeId;
+    if (!checked && allSharedGroups.some((group) =>
+      group.attributeId === id && (attributeImages[group.key] || []).length > 0,
+    )) {
+      setError("Remove the images for this attribute before deselecting it.");
+      return;
+    }
+    setError("");
+    setSharedImageChoices((previous) => ({ ...previous, [id]: checked }));
+  };
 
   // ========================================
   // BUILD PRODUCT PAYLOAD
@@ -2099,16 +2129,27 @@ const CreateProduct = () => {
             onChange={setCommonImages}
           />
 
-          {sharedGroups.length > 0 && (
+          {sharedImageAttributes.length > 0 && (
             <div className="ad-prod-shared-images">
               <h3>Shared Attribute Images</h3>
+              <p>Select only the attributes that need different images. Other variants use common images unless overridden.</p>
+              <div className="ad-prod-option-list">
+                {sharedImageAttributes.map((attribute) => (
+                  <label key={attribute.attributeId}>
+                    <input type="checkbox" checked={isSharedImageSelected(attribute)}
+                      onChange={(event) => toggleSharedImageAttribute(attribute, event.target.checked)} />
+                    {attribute.attributeName}
+                  </label>
+                ))}
+              </div>
+              {!sharedGroups.length && <p>No shared image groups selected. Common images will be used unless a variant has its own images.</p>}
 
               {sharedGroups.map((group) => (
                 <details
                   key={group.key}
                   className="ad-prod-advanced"
                 >
-                  <summary>{group.label}</summary>
+                  <summary>{group.label} ({(attributeImages[group.key] || []).length}/10 images)</summary>
 
                   <ImagePicker
                     images={
@@ -2129,7 +2170,13 @@ const CreateProduct = () => {
         </Section>
 
 
-        {product.productType === "Variable" && <Section title="Individual variant images" description="Optional overrides. Shared or common images are used otherwise.">{variants.map(v => <details key={v.key} className="ad-prod-advanced"><summary>{v.variantName} ({v.images.length})</summary><ImagePicker images={v.images} onChange={files => updateVariant(v.key, "images", files)} /></details>)}</Section>}
+        {product.productType === "Variable" && (
+          <details className="ad-prod-advanced">
+            <summary>Individual Variant Images (Optional) — {variants.reduce((total, variant) => total + variant.images.length, 0)} images</summary>
+            <p>Upload images only when a specific variant needs different photographs. Shared or common images are used otherwise.</p>
+            {variants.map(v => <details key={v.key} className="ad-prod-advanced"><summary>{v.variantName} ({v.images.length}/10 images)</summary><ImagePicker images={v.images} onChange={files => updateVariant(v.key, "images", files)} /></details>)}
+          </details>
+        )}
 </>}
 {step===4 && <><Section title="Review product" description="Verify the product before saving."><p><strong>{product.productName}</strong> · {product.productType}</p><p>{categories.find(c=>c._id===product.productCategory)?.categoryName} · {variants.length} variant(s) · {commonImages.length} common image(s)</p><p>Opening stock: {variants.reduce((n,v)=>n+(Number(v.variantStock)||0),0)}</p><p>{reviewError("Draft") ? `Draft: ${reviewError("Draft")}` : "Draft validation passed"}</p><p>{reviewError("Active") ? `Publish: ${reviewError("Active")}` : "Publish validation passed"}</p></Section><details className="ad-prod-advanced"><summary>Advanced product settings</summary>
 

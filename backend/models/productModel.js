@@ -432,8 +432,29 @@ const productSchema = new mongoose.Schema(
       },
 
       metaKeywords: {
-        type: [String],
+        type: [
+          {
+            type: String,
+            trim: true,
+            maxlength: 100,
+          },
+        ],
+
         default: [],
+
+        validate: {
+          validator: (keywords) =>
+            Array.isArray(keywords) &&
+            keywords.length <= 30 &&
+            keywords.every(
+              (keyword) =>
+                typeof keyword === "string" && keyword.trim().length > 0,
+            ) &&
+            new Set(keywords.map((keyword) => keyword.trim().toLowerCase()))
+              .size === keywords.length,
+
+          message: "Invalid or duplicate SEO keywords",
+        },
       },
     },
 
@@ -509,10 +530,31 @@ productSchema.pre("validate", function () {
   );
 
   const imageAttributeIds = new Set(
-    this.productAttributeImages.map((group) => String(group.attributeId)),
+    this.productAttributeImages.map((group) =>
+      String(group.attributeId),
+    ),
   );
 
+  // ==========================================
+  // CATEGORY HIERARCHY VALIDATION
+  // ==========================================
+
+  if (
+    this.productCategory &&
+    this.productCategoryAncestors.some(
+      (ancestorId) =>
+        String(ancestorId) === String(this.productCategory),
+    )
+  ) {
+    this.invalidate(
+      "productCategoryAncestors",
+      "Product category cannot be its own ancestor",
+    );
+  }
+
+  // ==========================================
   // SIMPLE PRODUCT VALIDATION
+  // ==========================================
 
   if (this.productType === "Simple") {
     if (this.productVariantAttributes.length > 0) {
@@ -544,7 +586,9 @@ productSchema.pre("validate", function () {
     }
   }
 
+  // ==========================================
   // VARIABLE PRODUCT VALIDATION
+  // ==========================================
 
   if (
     this.productType === "Variable" &&
@@ -556,7 +600,9 @@ productSchema.pre("validate", function () {
     );
   }
 
+  // ==========================================
   // VALIDATE ATTRIBUTE IMAGE GROUPS
+  // ==========================================
 
   for (const group of this.productAttributeImages) {
     if (!variantAttributeIds.has(String(group.attributeId))) {
@@ -567,9 +613,13 @@ productSchema.pre("validate", function () {
     }
   }
 
+  // ==========================================
   // VALIDATE IMAGE ATTRIBUTE PRIORITY
+  // ==========================================
 
-  const priorityIds = new Set(this.productImageAttributePriority.map(String));
+  const priorityIds = new Set(
+    this.productImageAttributePriority.map(String),
+  );
 
   for (const attributeId of priorityIds) {
     if (!imageAttributeIds.has(attributeId)) {
@@ -587,7 +637,9 @@ productSchema.pre("validate", function () {
     );
   }
 
+  // ==========================================
   // PREVENT DUPLICATE COMMON AND VARIANT ATTRIBUTES
+  // ==========================================
 
   for (const attribute of this.productAttributes) {
     if (variantAttributeIds.has(String(attribute.attributeId))) {
@@ -598,7 +650,9 @@ productSchema.pre("validate", function () {
     }
   }
 
+  // ==========================================
   // ACTIVE PRODUCT VALIDATION
+  // ==========================================
 
   if (this.productStatus === "Active") {
     if (this.productImages.length === 0) {
@@ -623,13 +677,18 @@ productSchema.pre("validate", function () {
     }
   }
 
+  // ==========================================
   // PRICE RANGE VALIDATION
+  // ==========================================
 
   if (
     this.productMinPrice > this.productMaxPrice ||
     this.productMinMRP > this.productMaxMRP
   ) {
-    this.invalidate("productMinPrice", "Invalid product price range");
+    this.invalidate(
+      "productMinPrice",
+      "Invalid product price range",
+    );
   }
 
   if (
@@ -642,7 +701,9 @@ productSchema.pre("validate", function () {
     );
   }
 
+  // ==========================================
   // INVENTORY SUMMARY VALIDATION
+  // ==========================================
 
   if (this.productAvailableStock > this.productTotalStock) {
     this.invalidate(
@@ -651,29 +712,41 @@ productSchema.pre("validate", function () {
     );
   }
 
-  if (this.productInStock !== this.productAvailableStock > 0) {
-    this.invalidate("productInStock", "Invalid stock availability summary");
+  if (this.productInStock !== (this.productAvailableStock > 0)) {
+    this.invalidate(
+      "productInStock",
+      "Invalid stock availability summary",
+    );
   }
 
+  // ==========================================
   // RETURN POLICY VALIDATION
+  // ==========================================
 
   if (
     this.productReturnPolicy.isReturnable !==
-    this.productReturnPolicy.returnDays > 0
+    (this.productReturnPolicy.returnDays > 0)
   ) {
-    this.invalidate("productReturnPolicy", "Invalid return policy");
+    this.invalidate(
+      "productReturnPolicy",
+      "Invalid return policy",
+    );
   }
 
+  // ==========================================
   // REPLACEMENT POLICY VALIDATION
+  // ==========================================
 
   if (
     this.productReturnPolicy.isReplaceable !==
-    this.productReturnPolicy.replacementDays > 0
+    (this.productReturnPolicy.replacementDays > 0)
   ) {
-    this.invalidate("productReturnPolicy", "Invalid replacement policy");
+    this.invalidate(
+      "productReturnPolicy",
+      "Invalid replacement policy",
+    );
   }
 });
-
 
 // PRODUCT INDEXES
 

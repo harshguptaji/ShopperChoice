@@ -1295,7 +1295,7 @@ const hasVariantDependency = async (categoryId, filter) => {
     },
     {
       $match: {
-        "product.productCategory": categoryId,
+        "product.productCategory": new mongoose.Types.ObjectId(categoryId),
       },
     },
     {
@@ -1356,18 +1356,8 @@ const hasRestrictedOptionDependency = async (
   const id = new mongoose.Types.ObjectId(attributeId);
 
   const invalidValues = [
-    {
-      value: {
-        $nin: allowedOptions,
-      },
-    },
-    {
-      value: {
-        $elemMatch: {
-          $nin: allowedOptions,
-        },
-      },
-    },
+    { value: { $nin: allowedOptions } },
+    { value: { $elemMatch: { $nin: allowedOptions } } },
   ];
 
   const productExists = await Product.exists({
@@ -1415,41 +1405,28 @@ const hasRestrictedOptionDependency = async (
 const hasMissingRequiredAttribute = async (categoryId, mapping) => {
   const attributeId = new mongoose.Types.ObjectId(mapping.attributeId);
 
-  if (!mapping.isVariantAttribute) {
-    const missingProduct = await Product.exists({
-      productCategory: categoryId,
-
-      productAttributes: {
-        $not: {
-          $elemMatch: {
-            attributeId,
-          },
-        },
-      },
-    });
-
-    return Boolean(missingProduct);
-  }
-
-  const missingConfiguration = await Product.exists({
+  const missingProduct = await Product.exists({
     productCategory: categoryId,
-
-    productVariantAttributes: {
-      $ne: attributeId,
-    },
+    productAttributes: { $not: { $elemMatch: { attributeId } } },
+    ...(mapping.isVariantAttribute
+      ? { productVariantAttributes: { $ne: attributeId } }
+      : {}),
   });
 
-  if (missingConfiguration) return true;
+  if (missingProduct) return true;
+  if (!mapping.isVariantAttribute) return false;
 
-  return hasVariantDependency(categoryId, {
-    variantAttributes: {
-      $not: {
-        $elemMatch: {
-          attributeId,
-        },
-      },
-    },
-  });
+  // Only check variants of products that selected this dimension.
+  const result = await ProductVariant.aggregate([
+    { $match: { variantAttributes: { $not: { $elemMatch: { attributeId } } } } },
+    { $lookup: { from: Product.collection.name, localField: "productId", foreignField: "_id", as: "product" } },
+    { $match: { product: { $elemMatch: {
+      productCategory: new mongoose.Types.ObjectId(categoryId),
+      productVariantAttributes: attributeId,
+    } } } },
+    { $limit: 1 },
+  ]);
+  return result.length > 0;
 };
 
 // ==========================================
@@ -1503,10 +1480,20 @@ const protectExistingProducts = async (category, newAttributes) => {
     // CHANGE VARIANT CONFIGURATION
     // --------------------------------------
 
-    if (oldItem.isVariantAttribute !== newItem.isVariantAttribute) {
-      const isUsed = await isAttributeUsed(categoryId, attributeId);
+    if (oldItem.isVariantAttribute && !newItem.isVariantAttribute) {
+      const id = new mongoose.Types.ObjectId(attributeId);
+      const isUsed = await Product.exists({
+        productCategory: categoryId,
+        $or: [
+          { productVariantAttributes: id },
+          { "productAttributeImages.attributeId": id },
+          { productImageAttributePriority: id },
+        ],
+      }) || await hasVariantDependency(categoryId, {
+        "variantAttributes.attributeId": id,
+      });
 
-      if (newItem.isVariantAttribute || isUsed) {
+      if (isUsed) {
         throwError(
           "Cannot change variant configuration while the attribute is in use",
           409,
@@ -1537,14 +1524,10 @@ const protectExistingProducts = async (category, newAttributes) => {
     // CHANGE ALLOWED OPTIONS
     // --------------------------------------
 
-    const oldOptions = new Set(oldItem.allowedOptions);
-
     const newOptions = new Set(newItem.allowedOptions);
 
-    const optionsRestricted =
-      newOptions.size > 0 &&
-      (oldOptions.size === 0 ||
-        [...oldOptions].some((option) => !newOptions.has(option)));
+    // Recheck every restricted mapping, including pre-existing inconsistencies.
+    const optionsRestricted = newOptions.size > 0;
 
     if (optionsRestricted) {
       const restrictedOptionsUsed = await hasRestrictedOptionDependency(
@@ -1571,16 +1554,6 @@ const protectExistingProducts = async (category, newAttributes) => {
 
     if (oldAttributeMap.has(attributeId)) {
       continue;
-    }
-
-    // New variant dimensions require a
-    // coordinated product migration.
-
-    if (newItem.isVariantAttribute) {
-      throwError(
-        "Cannot add a new variant attribute while products exist. Product migration is required",
-        409,
-      );
     }
 
     // Check newly required attributes.

@@ -485,7 +485,7 @@ const AttributeMappingForm = ({
             <div>
               <strong>Required</strong>
 
-              <small>Products must provide this attribute.</small>
+              <small>Required when publishing a product. Existing product dependencies are checked by the server.</small>
             </div>
           </label>
 
@@ -529,7 +529,7 @@ const AttributeMappingForm = ({
 
               <small>
                 {supportsVariant
-                  ? "Use this attribute for product variations."
+                  ? "Allow products to use this attribute as a variant dimension; it may also be a common attribute."
                   : "This attribute does not support variants."}
               </small>
             </div>
@@ -585,7 +585,7 @@ const AttributeMappingForm = ({
                 onChange={() =>
                   onChange({
                     optionMode: "Custom",
-                    allowedOptions: [],
+                    allowedOptions: activeOptions.map((option) => option.value),
                   })
                 }
               />
@@ -658,6 +658,13 @@ const AttributeMappingForm = ({
               Select at least one option.
             </span>
           )}
+
+          {form.optionMode === "Custom" && form.allowedOptions.filter((value) => !activeOptions.some((option) => option.value === value)).map((value) => (
+            <div key={value} className="ad-cat-attribute-actions">
+              <small>Unavailable option: {value}</small>
+              <button type="button" className="ad-cat-secondary-btn" disabled={disabled} onClick={() => toggleOption(value)}>Remove</button>
+            </div>
+          ))}
 
           {activeOptions.length === 0 && (
             <Alert
@@ -1081,7 +1088,7 @@ const CategoryDetails = () => {
   // VALIDATE ATTRIBUTE MAPPING
   // ========================================
 
-  const validateMapping = () => {
+  const validateMapping = (optionsOnly = false) => {
     const attribute = modalAttribute;
 
     if (!attribute?._id) {
@@ -1092,6 +1099,7 @@ const CategoryDetails = () => {
       throw new Error("The selected global attribute is inactive.");
     }
 
+    if (!optionsOnly) {
     if (!isValidSortOrder(form.sortOrder)) {
       throw new Error("Attribute sort order must be a non-negative integer.");
     }
@@ -1116,6 +1124,8 @@ const CategoryDetails = () => {
 
     if (form.isVariantAttribute && otherVariantCount >= 5) {
       throw new Error("Maximum 5 variant attributes are allowed.");
+    }
+
     }
 
     if (OPTION_TYPES.includes(attribute.attributeType)) {
@@ -1213,10 +1223,14 @@ const CategoryDetails = () => {
         return;
       }
 
-      setModalError(error?.message || "Unable to update category.");
+      setModalError(
+        (typeof error === "string" ? error : error?.response?.data?.message || error?.message) ||
+          "Unable to update category.",
+      );
 
       setModalValidationErrors(
-        Array.isArray(error?.errors) ? error.errors : [],
+        Array.isArray(error?.response?.data?.errors) ? error.response.data.errors :
+          Array.isArray(error?.errors) ? error.errors : [],
       );
     } finally {
       mutationLockRef.current = false;
@@ -1466,7 +1480,7 @@ const CategoryDetails = () => {
             );
           }
 
-          const mapping = validateMapping();
+          const mapping = validateMapping(true);
 
           await runMutation(
             updateCategoryAttributeOptions({
@@ -1508,6 +1522,9 @@ const CategoryDetails = () => {
   // ========================================
   // MODAL CONFIGURATION
   // ========================================
+
+  const invalidCustomOptions = OPTION_TYPES.includes(modalAttribute?.attributeType) &&
+    form.optionMode === "Custom" && !form.allowedOptions?.length;
 
   const modalConfig = {
     basic: {
@@ -1579,7 +1596,7 @@ const CategoryDetails = () => {
       submitDisabled:
         !selectedGlobalAttribute ||
         isAttributesLoading ||
-        Boolean(attributesError),
+        Boolean(attributesError) || invalidCustomOptions,
     },
 
     editAttribute: {
@@ -1589,6 +1606,7 @@ const CategoryDetails = () => {
         modalAttribute?.attributeName || "Update category attribute settings.",
 
       size: "large",
+      submitDisabled: invalidCustomOptions,
     },
 
     attributeOptions: {
@@ -1599,6 +1617,7 @@ const CategoryDetails = () => {
         "Configure available attribute options.",
 
       size: "large",
+      submitDisabled: invalidCustomOptions,
     },
 
     removeAttribute: {
@@ -2074,7 +2093,7 @@ const CategoryDetails = () => {
           <div className="ad-cat-form">
             <Alert
               type="info"
-              message="Changes affecting existing products or variants may be rejected by the backend."
+              message="You can add options and optional attributes. Removing used options or disabling a used variant dimension is checked by the server across all product statuses."
             />
 
             <AttributeMappingForm

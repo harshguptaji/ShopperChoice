@@ -43,6 +43,20 @@ const productVariantSchema = new mongoose.Schema(
       trim: true,
       maxlength: 100,
       default: undefined,
+
+      set: (value) => {
+        if (value === null || value === undefined) {
+          return undefined;
+        }
+
+        if (typeof value !== "string") {
+          return value;
+        }
+
+        const normalizedBarcode = value.trim();
+
+        return normalizedBarcode || undefined;
+      },
     },
 
     variantName: {
@@ -116,6 +130,7 @@ const productVariantSchema = new mongoose.Schema(
 
     variantStock: {
       type: Number,
+      required: true,
       default: 0,
       min: 0,
       validate: Number.isSafeInteger,
@@ -123,6 +138,7 @@ const productVariantSchema = new mongoose.Schema(
 
     variantReservedStock: {
       type: Number,
+      required: true,
       default: 0,
       min: 0,
       validate: Number.isSafeInteger,
@@ -130,6 +146,7 @@ const productVariantSchema = new mongoose.Schema(
 
     variantLowStockThreshold: {
       type: Number,
+      required: true,
       default: 5,
       min: 0,
       validate: Number.isSafeInteger,
@@ -189,6 +206,7 @@ const productVariantSchema = new mongoose.Schema(
 
     variantStatus: {
       type: String,
+      required: true,
       enum: ["Draft", "Active", "Inactive", "Archived"],
       default: "Draft",
     },
@@ -217,9 +235,17 @@ const productVariantSchema = new mongoose.Schema(
       default: null,
     },
   },
+
+  // ==========================================
+  // SCHEMA CONFIGURATION
+  // ==========================================
+
   {
     timestamps: true,
+
     optimisticConcurrency: true,
+
+    // PROTECT SENSITIVE FIELDS IN JSON RESPONSE
 
     toJSON: {
       virtuals: true,
@@ -232,8 +258,17 @@ const productVariantSchema = new mongoose.Schema(
       },
     },
 
+    // PROTECT SENSITIVE FIELDS IN PLAIN OBJECTS
+
     toObject: {
       virtuals: true,
+
+      transform: function (doc, ret) {
+        delete ret.variantCostPrice;
+        delete ret.__v;
+
+        return ret;
+      },
     },
   },
 );
@@ -243,22 +278,32 @@ const productVariantSchema = new mongoose.Schema(
 // ==========================================
 
 productVariantSchema.pre("validate", function () {
-  const attributes = this.variantAttributes
-    .map((attribute) => [String(attribute.attributeId), attribute.value])
-    .sort((a, b) => a[0].localeCompare(b[0]));
-
+  // ========================================
   // GENERATE UNIQUE COMBINATION KEY
+  // ========================================
 
-  this.variantCombinationKey =
-    attributes.length === 0 ? "default" : JSON.stringify(attributes);
+  if (!validateProductAttributes(this.variantAttributes)) {
+    this.invalidate("variantAttributes", "Invalid variant attributes");
+  } else {
+    const attributes = this.variantAttributes
+      .map((attribute) => [String(attribute.attributeId), attribute.value])
+      .sort((a, b) => a[0].localeCompare(b[0]));
 
+    this.variantCombinationKey =
+      attributes.length === 0 ? "default" : JSON.stringify(attributes);
+  }
+
+  // ========================================
   // PRICE VALIDATION
+  // ========================================
 
   if (this.variantSellingPrice > this.variantMRP) {
     this.invalidate("variantSellingPrice", "Selling price cannot exceed MRP");
   }
 
+  // ========================================
   // ACTIVE VARIANT VALIDATION
+  // ========================================
 
   if (this.variantStatus === "Active" && this.variantSellingPrice <= 0) {
     this.invalidate(
@@ -267,12 +312,39 @@ productVariantSchema.pre("validate", function () {
     );
   }
 
+  // ========================================
+  // DEFAULT VARIANT VALIDATION
+  // ========================================
+
+  if (this.isDefaultVariant && this.variantStatus === "Archived") {
+    this.invalidate(
+      "isDefaultVariant",
+      "Archived variants cannot be default variants",
+    );
+  }
+
+  // ========================================
   // INVENTORY VALIDATION
+  // ========================================
 
   if (this.variantReservedStock > this.variantStock) {
     this.invalidate(
       "variantReservedStock",
       "Reserved stock cannot exceed physical stock",
+    );
+  }
+
+  // ========================================
+  // ARCHIVED VARIANT INVENTORY VALIDATION
+  // ========================================
+
+  if (
+    this.variantStatus === "Archived" &&
+    (this.variantStock > 0 || this.variantReservedStock > 0)
+  ) {
+    this.invalidate(
+      "variantStatus",
+      "Archived variants cannot contain physical or reserved stock",
     );
   }
 });
@@ -281,13 +353,17 @@ productVariantSchema.pre("validate", function () {
 // VIRTUAL FIELDS
 // ==========================================
 
+// ==========================================
 // AVAILABLE STOCK
+// ==========================================
 
 productVariantSchema.virtual("variantAvailableStock").get(function () {
   return this.variantStock - this.variantReservedStock;
 });
 
+// ==========================================
 // DISCOUNT PERCENTAGE
+// ==========================================
 
 productVariantSchema.virtual("variantDiscount").get(function () {
   if (!this.variantMRP) return 0;
@@ -300,7 +376,9 @@ productVariantSchema.virtual("variantDiscount").get(function () {
   );
 });
 
+// ==========================================
 // LOW STOCK STATUS
+// ==========================================
 
 productVariantSchema.virtual("variantIsLowStock").get(function () {
   return (
@@ -310,10 +388,12 @@ productVariantSchema.virtual("variantIsLowStock").get(function () {
 });
 
 // ==========================================
-// INDEXES
+// DATABASE INDEXES
 // ==========================================
 
+// ==========================================
 // PREVENT DUPLICATE VARIANT COMBINATIONS
+// ==========================================
 
 productVariantSchema.index(
   {
@@ -325,7 +405,9 @@ productVariantSchema.index(
   },
 );
 
+// ==========================================
 // ONE DEFAULT VARIANT PER PRODUCT
+// ==========================================
 
 productVariantSchema.index(
   {
@@ -341,7 +423,9 @@ productVariantSchema.index(
   },
 );
 
+// ==========================================
 // UNIQUE BARCODE IF PROVIDED
+// ==========================================
 
 productVariantSchema.index(
   {
@@ -358,7 +442,9 @@ productVariantSchema.index(
   },
 );
 
+// ==========================================
 // PRODUCT VARIANT PRICE FILTER
+// ==========================================
 
 productVariantSchema.index({
   productId: 1,
@@ -366,7 +452,9 @@ productVariantSchema.index({
   variantSellingPrice: 1,
 });
 
+// ==========================================
 // DYNAMIC VARIANT FILTER
+// ==========================================
 
 productVariantSchema.index({
   "variantAttributes.attributeId": 1,

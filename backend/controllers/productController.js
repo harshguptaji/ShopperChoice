@@ -60,6 +60,7 @@ const VARIANT_FIELDS = [
   "variantStock",
   "variantLowStockThreshold",
   "variantShipping",
+  "variantSortOrder",
   "variantStatus",
   "isDefaultVariant",
   "imageField",
@@ -167,16 +168,10 @@ const imageReference = (image) => ({
 });
 
 const parseProductData = (req) => {
-  if (typeof req.body?.productData !== "string") {
-    productError("productData JSON field is required");
-  }
+  const data = req.productData;
 
-  let data;
-
-  try {
-    data = JSON.parse(req.body.productData);
-  } catch {
-    productError("productData contains invalid JSON");
+  if (!isObject(data)) {
+    productError("Valid productData is required");
   }
 
   validateFields(data, PRODUCT_FIELDS);
@@ -193,9 +188,14 @@ const normalizeTags = (tags = []) => {
     productError("Maximum 30 tags allowed");
   }
 
-  return [
-    ...new Set(tags.map((tag) => textValue(tag, "Tag", 100, 1).toLowerCase())),
-  ];
+  const normalized = tags.map((tag) => textValue(tag, "Tag", 100, 1));
+  if (
+    new Set(normalized.map((tag) => tag.toLowerCase())).size !==
+    normalized.length
+  ) {
+    productError("Duplicate tags or keywords");
+  }
+  return normalized;
 };
 
 const normalizeSEO = (seo = {}) => {
@@ -329,7 +329,11 @@ const normalizeVariants = ({
     combinations.add(key);
 
     const sku = normalizeCode(
-      variant.variantSKU || generateSKU(productCode, index),
+      variant.variantSKU === undefined ||
+        variant.variantSKU === null ||
+        (typeof variant.variantSKU === "string" && !variant.variantSKU.trim())
+        ? generateSKU(productCode, index)
+        : variant.variantSKU,
       "Variant SKU",
       100,
     );
@@ -341,7 +345,9 @@ const normalizeVariants = ({
     skuSet.add(sku);
 
     const barcode =
-      variant.variantBarcode == null || variant.variantBarcode === ""
+      variant.variantBarcode == null ||
+      (typeof variant.variantBarcode === "string" &&
+        !variant.variantBarcode.trim())
         ? undefined
         : textValue(variant.variantBarcode, "Barcode", 100, 1);
 
@@ -427,7 +433,10 @@ const normalizeVariants = ({
         variantImages: [],
 
         variantStatus: status,
-        variantSortOrder: index,
+        variantSortOrder: integerValue(
+          variant.variantSortOrder ?? index,
+          "Variant sort order",
+        ),
 
         isDefaultVariant: defaultVariant,
 
@@ -598,6 +607,11 @@ const validateImageFields = (
   productStatus,
 ) => {
   const expected = new Set(["commonImages"]);
+  for (const [field, files] of Object.entries(imageGroups)) {
+    if (!Array.isArray(files) || files.length > 10) {
+      productError(`Invalid image count for ${field}`);
+    }
+  }
 
   if (productStatus === "Active" && !imageGroups.commonImages?.length) {
     productError("Active product requires common images");
@@ -709,7 +723,10 @@ export const createProduct = async (req, res) => {
     }
 
     const productCode = normalizeCode(
-      data.productCode || generateProductCode(),
+      data.productCode == null ||
+        (typeof data.productCode === "string" && !data.productCode.trim())
+        ? generateProductCode()
+        : data.productCode,
       "Product code",
       60,
     );
@@ -884,6 +901,26 @@ export const createProduct = async (req, res) => {
 
       await new ProductVariant(variant).validate();
     }
+
+    // Validate product fields before external uploads using temporary image
+    // references. These are never persisted or returned to the client.
+    const placeholder = (field) =>
+      (imageGroups[field] || []).map((_, index) => ({
+        publicId: `validation-only/${field}/${index}`,
+        url: `https://example.invalid/${field}/${index}`,
+        altText: productName,
+        isPrimary: index === 0,
+        sortOrder: index,
+      }));
+    await new Product({
+      ...productDocument,
+      productImages: placeholder("commonImages"),
+      productAttributeImages: attributeGroups.map((group) => ({
+        attributeId: group.attributeId,
+        attributeValue: group.attributeValue,
+        images: placeholder(group.imageField),
+      })),
+    }).validate();
 
     // 6. Compress and upload images.
 
@@ -1092,6 +1129,8 @@ export const createProduct = async (req, res) => {
       };
     });
 
+    if (res.headersSent || res.destroyed) return;
+
     return res.status(201).json({
       success: true,
       message: "Product created successfully",
@@ -1116,13 +1155,24 @@ export const createProduct = async (req, res) => {
         error.statusCode ||
         error.code === 11000 ||
         error.name === "ValidationError" ||
-        error.name === "CastError";
+        error.name === "CastError" ||
+        error.name === "VersionError";
 
       safeToCleanup = Boolean(confirmedFailure);
     }
 
     if (!committed && safeToCleanup) {
-      await Promise.allSettled(uploadedPublicIds.map((id) => cleanupImage(id)));
+      const results = await Promise.allSettled(
+        uploadedPublicIds.map((id) => cleanupImage(id)),
+      );
+      results.forEach((result, index) => {
+        if (result.status === "rejected" || result.value === false) {
+          console.error(
+            "Product image cleanup pending",
+            uploadedPublicIds[index],
+          );
+        }
+      });
     } else if (!committed && uploadedPublicIds.length) {
       console.error("Product creation requires reconciliation", {
         productId: String(productId),
@@ -1130,17 +1180,33 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    if (error.statusCode) {
+    if (res.headersSent || res.destroyed) return;
+
+    if (unknownCommit) {
+      return res.status(503).json({
+        success: false,
+        code: "PRODUCT_CREATION_OUTCOME_UNKNOWN",
+        message:
+          "Product creation outcome is uncertain. Check existing products before retrying.",
+      });
+    }
+
+    if (
+      Number.isInteger(error.statusCode) &&
+      error.statusCode >= 400 &&
+      error.statusCode <= 599
+    ) {
       return res.status(error.statusCode).json({
         success: false,
         message: error.message,
       });
     }
 
-    if (error.code === 11000) {
+    if (error.code === 11000 || error.name === "VersionError") {
       return res.status(409).json({
         success: false,
-        message: "Product code, slug, SKU or barcode already exists",
+        message:
+          "Duplicate product code, slug, SKU or barcode, or concurrent update",
       });
     }
 
@@ -1151,17 +1217,31 @@ export const createProduct = async (req, res) => {
       });
     }
 
+    if (
+      error.hasErrorLabel?.("TransientTransactionError") ||
+      error.code === 112
+    ) {
+      return res.status(409).json({
+        success: false,
+        code: "PRODUCT_CREATION_CONFLICT",
+        message:
+          "A concurrent database operation interrupted product creation. Please check existing products and retry.",
+      });
+    }
+
     console.error("Create product error:", error);
 
     return res.status(500).json({
       success: false,
-      message: unknownCommit
-        ? "Creation outcome is uncertain. Check before retrying."
-        : "Unable to create product",
+      message: "Unable to create product",
     });
   } finally {
     if (session) {
-      await session.endSession();
+      try {
+        await session.endSession();
+      } catch (error) {
+        console.error("Product creation session cleanup failed", error);
+      }
     }
   }
 };

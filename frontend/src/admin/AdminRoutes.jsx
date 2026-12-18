@@ -1,3 +1,4 @@
+
 import { Routes, Route, Navigate } from "react-router";
 
 import {
@@ -6,45 +7,63 @@ import {
   RoleGuard,
 } from "./components/AdminAuth";
 
-import AdminLayout, { catalogRoles, userRoles } from "./components/AdminLayout";
+import AdminLayout, {
+  catalogRoles,
+  userRoles,
+} from "./components/AdminLayout";
 
+// ==========================================
 // USER MANAGEMENT
+// ==========================================
 
 import AllUsers from "./pages/Users/AllUsers.jsx";
 import UserDetails from "./pages/Users/UserDetails.jsx";
 
+// ==========================================
 // ATTRIBUTE MANAGEMENT
+// ==========================================
 
 import AllAttributes from "./pages/Attributes/AllAttributes";
 import CreateAttribute from "./pages/Attributes/CreateAttribute";
 import AttributeDetails from "./pages/Attributes/AttributeDetails";
 
+// ==========================================
 // CATEGORY MANAGEMENT
+// ==========================================
 
 import AllCategories from "./pages/Categories/AllCategories";
 import CreateCategory from "./pages/Categories/CreateCategory";
 import CategoryDetails from "./pages/Categories/CategoryDetails";
 
+// ==========================================
 // BRAND MANAGEMENT
+// ==========================================
 
 import AllBrands from "./pages/Brands/AllBrands";
 import CreateBrand from "./pages/Brands/CreateBrand";
 import BrandDetails from "./pages/Brands/BrandDetails";
 
-// PRODUCT MANAGEMENT
+// ==========================================
+// PRODUCT MANAGEMENT - REAL BACKEND
+// ==========================================
 
-import EditProduct from "./pages/EditProduct";
-import CreateProduct from "./pages/CreateProduct";
+import AllProducts from "./pages/Products/AllProducts";
+import CreateProduct from "./pages/Products/CreateProduct";
+import ProductDetails from "./pages/Products/ProductDetails";
+import EditProduct from "./pages/Products/EditProduct";
 
+// ==========================================
 // ADMIN PAGES
+// ==========================================
 
 import AdminLogin from "./pages/AdminLogin";
 import Overview from "./pages/Overview";
-import { Management, RecordDetail } from "./pages/Management";
 import Inventory from "./pages/Inventory";
 import Profile from "./pages/Profile";
 
+// ==========================================
 // STYLING
+// ==========================================
 
 import "./styling/Admin.css";
 
@@ -52,13 +71,21 @@ import "./styling/Admin.css";
 // ATTRIBUTE MANAGEMENT ROLES
 // ==========================================
 
-const attributeRoles = ["Admin", "SubAdmin", "ProductManager"];
+const attributeRoles = [
+  "Admin",
+  "SubAdmin",
+  "ProductManager",
+];
 
 // ==========================================
 // CATEGORY MANAGEMENT ROLES
 // ==========================================
 
-const categoryRoles = ["Admin", "SubAdmin", "ProductManager"];
+const categoryRoles = [
+  "Admin",
+  "SubAdmin",
+  "ProductManager",
+];
 
 // ==========================================
 // ADMIN ROUTES
@@ -69,27 +96,41 @@ export default function AdminRoutes() {
     <div className="ad-root">
       <AdminProvider>
         <Routes>
+
           {/* ADMIN LOGIN */}
 
-          <Route path="login" element={<AdminLogin />} />
+          <Route
+            path="login"
+            element={<AdminLogin />}
+          />
 
           {/* PROTECTED ADMIN ROUTES */}
 
           <Route element={<AdminProtectedRoute />}>
             <Route element={<AdminLayout />}>
+
               {/* DEFAULT ROUTE */}
 
-              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route
+                index
+                element={
+                  <Navigate to="dashboard" replace />
+                }
+              />
 
               {/* DASHBOARD */}
 
-              <Route path="dashboard" element={<Overview />} />
+              <Route
+                path="dashboard"
+                element={<Overview />}
+              />
 
               {/* ================================ */}
               {/* USER MANAGEMENT - REAL BACKEND */}
               {/* ================================ */}
 
               <Route path="users">
+
                 <Route
                   index
                   element={
@@ -107,6 +148,7 @@ export default function AdminRoutes() {
                     </RoleGuard>
                   }
                 />
+
               </Route>
 
               {/* ================================ */}
@@ -114,6 +156,7 @@ export default function AdminRoutes() {
               {/* ================================ */}
 
               <Route path="attributes">
+
                 <Route
                   index
                   element={
@@ -140,6 +183,7 @@ export default function AdminRoutes() {
                     </RoleGuard>
                   }
                 />
+
               </Route>
 
               {/* ================================ */}
@@ -147,6 +191,7 @@ export default function AdminRoutes() {
               {/* ================================ */}
 
               <Route path="categories">
+
                 <Route
                   index
                   element={
@@ -173,6 +218,7 @@ export default function AdminRoutes() {
                     </RoleGuard>
                   }
                 />
+
               </Route>
 
               {/* ================================ */}
@@ -180,6 +226,7 @@ export default function AdminRoutes() {
               {/* ================================ */}
 
               <Route path="brands">
+
                 <Route
                   index
                   element={
@@ -206,21 +253,27 @@ export default function AdminRoutes() {
                     </RoleGuard>
                   }
                 />
+
               </Route>
 
               {/* ================================ */}
-              {/* PRODUCT MANAGEMENT */}
+              {/* PRODUCT MANAGEMENT - REAL BACKEND */}
               {/* ================================ */}
 
               <Route path="products">
+
+                {/* ALL PRODUCTS */}
+
                 <Route
                   index
                   element={
                     <RoleGuard allowed={catalogRoles}>
-                      <Management module="products" />
+                      <AllProducts />
                     </RoleGuard>
                   }
                 />
+
+                {/* CREATE PRODUCT */}
 
                 <Route
                   path="create"
@@ -231,6 +284,8 @@ export default function AdminRoutes() {
                   }
                 />
 
+                {/* EDIT PRODUCT */}
+
                 <Route
                   path=":id/edit"
                   element={
@@ -240,17 +295,22 @@ export default function AdminRoutes() {
                   }
                 />
 
+                {/* PRODUCT DETAILS */}
+
                 <Route
                   path=":id"
                   element={
                     <RoleGuard allowed={catalogRoles}>
-                      <RecordDetail module="products" />
+                      <ProductDetails />
                     </RoleGuard>
                   }
                 />
+
               </Route>
 
-              {/* INVENTORY */}
+              {/* ================================ */}
+              {/* INVENTORY MANAGEMENT */}
+              {/* ================================ */}
 
               <Route
                 path="inventory"
@@ -263,7 +323,11 @@ export default function AdminRoutes() {
 
               {/* ADMIN PROFILE */}
 
-              <Route path="profile" element={<Profile />} />
+              <Route
+                path="profile"
+                element={<Profile />}
+              />
+
             </Route>
           </Route>
 
@@ -271,8 +335,14 @@ export default function AdminRoutes() {
 
           <Route
             path="*"
-            element={<Navigate to="/admin/dashboard" replace />}
+            element={
+              <Navigate
+                to="/admin/dashboard"
+                replace
+              />
+            }
           />
+
         </Routes>
       </AdminProvider>
     </div>

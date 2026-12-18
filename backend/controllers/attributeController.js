@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
 import Attribute from "../models/attributeModel.js";
+import Product from "../models/productModel.js";
+import ProductVariant from "../models/productVariantModel.js";
+import Category from "../models/categoryModel.js";
 
 
 // CONSTANTS
@@ -41,6 +44,25 @@ const generateAttributeCode = (name) =>
     .replace(/^_+|_+$/g, "");
 
 const normalizeOptionValue = (value) => value.trim().toLowerCase();
+
+// Check all product and variant statuses, including archived records.
+const hasAttributeDependency = async (attributeId, value) => {
+  const id = new mongoose.Types.ObjectId(attributeId);
+  const entry = value === undefined ? { attributeId: id } : { attributeId: id, value };
+  const imageEntry = value === undefined ? { attributeId: id } : { attributeId: id, attributeValue: value };
+  const conditions = [
+    { productAttributes: { $elemMatch: entry } },
+    { productAttributeImages: { $elemMatch: imageEntry } },
+  ];
+  if (value === undefined) {
+    conditions.push({ productVariantAttributes: id }, { productImageAttributePriority: id });
+  }
+  const [product, variant] = await Promise.all([
+    Product.exists({ $or: conditions }),
+    ProductVariant.exists({ variantAttributes: { $elemMatch: entry } }),
+  ]);
+  return Boolean(product || variant);
+};
 
 const handleError = (res, error) => {
   if (error.code === 11000) {
@@ -674,6 +696,19 @@ export const updateAttributeStatus = async (req, res) => {
       });
     }
 
+    if (attributeStatus === "Inactive") {
+      const [used, mapped] = await Promise.all([
+        hasAttributeDependency(attribute._id),
+        Category.exists({ "categoryAttributes.attributeId": attribute._id }),
+      ]);
+      if (used || mapped) {
+        return res.status(409).json({
+          success: false,
+          message: "Cannot deactivate an attribute used by products, variants or categories",
+        });
+      }
+    }
+
     attribute.attributeStatus = attributeStatus;
     attribute.updatedBy = req.user._id;
 
@@ -853,6 +888,24 @@ export const editAttributeOption = async (req, res) => {
         success: false,
         message: error.message,
       });
+    }
+
+    if (existingOption.isActive && !updatedOption.isActive) {
+      const [used, mapped] = await Promise.all([
+        hasAttributeDependency(attribute._id, existingOption.value),
+        Category.exists({
+          categoryAttributes: { $elemMatch: {
+            attributeId: attribute._id,
+            allowedOptions: existingOption.value,
+          } },
+        }),
+      ]);
+      if (used || mapped) {
+        return res.status(409).json({
+          success: false,
+          message: "Cannot deactivate an option used by products, variants or explicitly allowed by a category",
+        });
+      }
     }
 
     attribute.attributeOptions[optionIndex] = updatedOption;

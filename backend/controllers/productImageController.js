@@ -15,218 +15,811 @@ import {
   ok,
   fail,
   id,
+  fields,
   transaction,
   product,
   variant,
   editable,
 } from "../services/productSummaryService.js";
 
+// ==========================================
+// IMAGE CONFIGURATION
+// ==========================================
+
+const MAX_IMAGES_PER_GROUP = 10;
+
+const MAX_ATTRIBUTE_IMAGE_GROUPS = 100;
+
+const MAX_ATTRIBUTE_PRIORITIES = 5;
+
+// ==========================================
+// VALIDATE VARIANT EDITABILITY
+// ==========================================
+
+const editableVariant = (variantDocument) => {
+  if (variantDocument.variantStatus === "Archived") {
+    fail("Archived variant is read-only", 409);
+  }
+};
+
+// ==========================================
+// NORMALIZE IMAGE ORDER
+// ==========================================
+
 function ordered(images) {
-  return images.map((x, i) => ({
-    publicId: x.publicId,
-    url: x.url,
-    altText: x.altText ?? "",
-    isPrimary: i === 0,
-    sortOrder: i,
+  if (!images.length) {
+    return [];
+  }
+
+  const existingPrimaryIndex = images.findIndex(
+    (image) => image.isPrimary === true,
+  );
+
+  const primaryIndex = existingPrimaryIndex >= 0 ? existingPrimaryIndex : 0;
+
+  return images.map((image, index) => ({
+    publicId: image.publicId,
+
+    url: image.url,
+
+    altText: image.altText ?? "",
+
+    isPrimary: index === primaryIndex,
+
+    sortOrder: index,
   }));
 }
 
-async function group(p, body, s) {
-  const attributeId = id(body.attributeId);
-  if (!p.productVariantAttributes.map(String).includes(attributeId))
-    fail("Not a variant dimension");
-  const { mappingMap } = await getProductCategory(
-    String(p.productCategory),
-    true,
-    s,
-  );
-  const config = mappingMap.get(attributeId);
-  if (!config) fail("Attribute not found");
-  let value = body.attributeValue;
+// ==========================================
+// VALIDATE PUBLIC ID
+// ==========================================
+
+const validatePublicId = (value) => {
+  if (typeof value !== "string" || !value.trim() || value.trim().length > 500) {
+    fail("Valid image publicId is required");
+  }
+
+  return value.trim();
+};
+
+// ==========================================
+// VALIDATE IMAGE COUNT
+// ==========================================
+
+const validateImageCount = (existingImages, incomingCount) => {
+  if (existingImages.length + incomingCount > MAX_IMAGES_PER_GROUP) {
+    fail(`Maximum ${MAX_IMAGES_PER_GROUP} images allowed per group`);
+  }
+};
+
+// ==========================================
+// NORMALIZE ATTRIBUTE VALUE
+// ==========================================
+
+const normalizeAttributeInput = (value, attributeType) => {
   if (
-    config.attribute.attributeType === "Number" ||
-    config.attribute.attributeType === "Boolean"
+    ["Number", "Boolean"].includes(attributeType) &&
+    typeof value === "string"
   ) {
-    if (typeof value === "string") {
-      try {
-        value = JSON.parse(value);
-      } catch {
-        fail("Invalid attribute value");
-      }
+    try {
+      return JSON.parse(value);
+    } catch {
+      fail("Invalid attribute value");
     }
   }
-  value = validateAttributeValue(value, config.attribute, config.mapping);
+
+  return value;
+};
+
+// ==========================================
+// VALIDATE ATTRIBUTE IMAGE GROUP
+// FOR NEW IMAGE UPLOADS
+// ==========================================
+
+async function group(productDocument, body, session = null) {
+  const attributeId = id(body.attributeId);
+
+  const dimensions = productDocument.productVariantAttributes.map(String);
+
+  if (!dimensions.includes(attributeId)) {
+    fail("Attribute is not a selected variant dimension");
+  }
+
+  // FETCH CATEGORY CONFIGURATION
+
+  const { mappingMap } = await getProductCategory(
+    String(productDocument.productCategory),
+    true,
+    session,
+  );
+
+  const config = mappingMap.get(attributeId);
+
+  if (!config) {
+    fail("Attribute is not assigned to the category");
+  }
+
   if (
-    !(await ProductVariant.exists({
-      productId: p._id,
-      variantStatus: { $ne: "Archived" },
-      variantAttributes: { $elemMatch: { attributeId, value } },
-    }).session(s))
-  )
-    fail("No matching variant");
+    !config.mapping.isVariantAttribute ||
+    !config.attribute.isVariantAttribute
+  ) {
+    fail("Invalid variant attribute configuration");
+  }
+
+  // NORMALIZE ATTRIBUTE VALUE
+
+  const input = normalizeAttributeInput(
+    body.attributeValue,
+    config.attribute.attributeType,
+  );
+
+  const value = validateAttributeValue(input, config.attribute, config.mapping);
+
+  if (Array.isArray(value)) {
+    fail("Attribute image group requires a single value");
+  }
+
+  // VERIFY MATCHING VARIANT
+
+  const matchingVariant = await ProductVariant.exists({
+    productId: productDocument._id,
+
+    variantStatus: {
+      $ne: "Archived",
+    },
+
+    variantAttributes: {
+      $elemMatch: {
+        attributeId,
+        value,
+      },
+    },
+  }).session(session);
+
+  if (!matchingVariant) {
+    fail("No matching non-archived variant found");
+  }
+
   return {
     attributeId,
+
     attributeValue: value,
+
     attributeCode: config.attribute.attributeCode,
   };
 }
 
-const locate = (p, g) =>
-  p.productAttributeImages.find(
-    (x) =>
-      String(x.attributeId) === g.attributeId &&
-      x.attributeValue === g.attributeValue,
+// ==========================================
+// LOCATE ATTRIBUTE IMAGE GROUP
+// ==========================================
+
+const locate = (productDocument, imageGroup) =>
+  productDocument.productAttributeImages.find(
+    (entry) =>
+      String(entry.attributeId) === imageGroup.attributeId &&
+      entry.attributeValue === imageGroup.attributeValue,
   );
+
+// ==========================================
+// LOCATE EXISTING GROUP FOR DELETION
+// ==========================================
+
+const locateGroupForDeletion = (productDocument, body, publicId) => {
+  const attributeId = id(body.attributeId);
+
+  if (body.attributeValue === undefined || body.attributeValue === null) {
+    fail("Attribute value is required");
+  }
+
+  const candidates = productDocument.productAttributeImages.filter(
+    (entry) =>
+      String(entry.attributeId) === attributeId &&
+      entry.images.some((image) => image.publicId === publicId),
+  );
+
+  // Match against the stored value rather than
+  // requiring the current category configuration.
+
+  const matches = candidates.filter((entry) => {
+    let input = body.attributeValue;
+
+    if (
+      typeof entry.attributeValue === "number" ||
+      typeof entry.attributeValue === "boolean"
+    ) {
+      if (typeof input === "string") {
+        try {
+          input = JSON.parse(input);
+        } catch {
+          return false;
+        }
+      }
+    } else if (
+      typeof entry.attributeValue === "string" &&
+      typeof input === "string"
+    ) {
+      input = input.trim().toLowerCase();
+    }
+
+    return entry.attributeValue === input;
+  });
+
+  if (matches.length === 0) {
+    fail("Attribute image group not found", 404);
+  }
+
+  if (matches.length > 1) {
+    fail("Ambiguous attribute image group", 409);
+  }
+
+  return matches[0];
+};
+
+// ==========================================
+// VALIDATE ATTRIBUTE GROUP CAPACITY
+// ==========================================
+
+const validateAttributeGroupCapacity = (productDocument, imageGroup) => {
+  const existing = locate(productDocument, imageGroup);
+
+  if (existing) {
+    return;
+  }
+
+  if (
+    productDocument.productAttributeImages.length >= MAX_ATTRIBUTE_IMAGE_GROUPS
+  ) {
+    fail(
+      `Maximum ${MAX_ATTRIBUTE_IMAGE_GROUPS} attribute image groups allowed`,
+    );
+  }
+
+  const priorities = productDocument.productImageAttributePriority.map(String);
+
+  if (
+    !priorities.includes(imageGroup.attributeId) &&
+    priorities.length >= MAX_ATTRIBUTE_PRIORITIES
+  ) {
+    fail("Maximum five image attribute priorities allowed");
+  }
+};
+
+// ==========================================
+// VALIDATE UPLOAD REQUEST
+// ==========================================
+
+const validateUploadRequest = (req, kind) => {
+  if (!Array.isArray(req.files) || req.files.length === 0) {
+    fail("At least one image is required");
+  }
+
+  if (req.files.length > MAX_IMAGES_PER_GROUP) {
+    fail(`Maximum ${MAX_IMAGES_PER_GROUP} images allowed per request`);
+  }
+
+  if (kind === "attribute") {
+    fields(req.body ?? {}, ["attributeId", "attributeValue"]);
+
+    if (
+      req.body?.attributeValue === undefined ||
+      req.body?.attributeValue === null
+    ) {
+      fail("Attribute value is required");
+    }
+  } else {
+    fields(req.body ?? {}, []);
+  }
+};
+
+// ==========================================
+// VALIDATE DELETE REQUEST
+// ==========================================
+
+const validateDeleteRequest = (req, kind) => {
+  const allowed =
+    kind === "attribute"
+      ? ["publicId", "attributeId", "attributeValue"]
+      : ["publicId"];
+
+  fields(req.body, allowed);
+
+  return validatePublicId(req.body.publicId);
+};
+
+// ==========================================
+// CLEANUP FAILED IMAGE UPLOADS
+// ==========================================
+
+const cleanupFailedUploads = async (images, error, transactionCommitted) => {
+  const publicIds = images.map((image) => image.publicId);
+
+  // NEVER DELETE ASSETS AFTER A KNOWN COMMIT
+
+  if (transactionCommitted) {
+    return;
+  }
+
+  // UNKNOWN COMMIT RESULT
+  // ASSETS MAY ALREADY BE REFERENCED IN DATABASE
+
+  if (error.hasErrorLabel?.("UnknownTransactionCommitResult")) {
+    console.error(
+      "Product image commit result unknown. Reconciliation required:",
+      publicIds,
+    );
+
+    return;
+  }
+
+  // KNOWN APPLICATION OR DATABASE FAILURE
+
+  const knownFailure =
+    (Number.isInteger(error.statusCode) &&
+      error.statusCode >= 400 &&
+      error.statusCode < 500) ||
+    ["ValidationError", "VersionError", "CastError"].includes(error.name) ||
+    error.code === 11000;
+
+  if (!knownFailure) {
+    console.error("Product image reconciliation required:", publicIds);
+
+    return;
+  }
+
+  const results = await Promise.allSettled(
+    publicIds.map((publicId) => cleanupImage(publicId)),
+  );
+
+  results.forEach((result, index) => {
+    if (
+      result.status === "rejected" ||
+      (result.status === "fulfilled" && result.value === false)
+    ) {
+      console.error("Product image cleanup pending:", publicIds[index]);
+    }
+  });
+};
+
+// ==========================================
+// ADD PRODUCT IMAGES
+// ==========================================
 
 const add = (kind) =>
   handle(async (req, res) => {
-    if (!req.files?.length) fail("Images required");
-    const p = await product(req);
-    editable(p);
-    const v = kind === "variant" ? await variant(req) : null;
-    if (v?.variantStatus === "Archived") fail("Archived variant");
-    const g = kind === "attribute" ? await group(p, req.body, null) : null;
+    // ======================================
+    // VALIDATE REQUEST
+    // ======================================
+
+    validateUploadRequest(req, kind);
+
+    // ======================================
+    // FETCH PRODUCT BEFORE CLOUDINARY UPLOAD
+    // ======================================
+
+    const productDocument = await product(req);
+
+    editable(productDocument);
+
+    let variantDocument = null;
+
+    let imageGroup = null;
+
+    let existingImages = [];
+
+    // ======================================
+    // VARIANT IMAGE VALIDATION
+    // ======================================
+
+    if (kind === "variant") {
+      variantDocument = await variant(req);
+
+      editableVariant(variantDocument);
+
+      existingImages = variantDocument.variantImages;
+    }
+
+    // ======================================
+    // ATTRIBUTE IMAGE VALIDATION
+    // ======================================
+    else if (kind === "attribute") {
+      imageGroup = await group(productDocument, req.body);
+
+      validateAttributeGroupCapacity(productDocument, imageGroup);
+
+      existingImages = locate(productDocument, imageGroup)?.images ?? [];
+    }
+
+    // ======================================
+    // COMMON IMAGE VALIDATION
+    // ======================================
+    else {
+      existingImages = productDocument.productImages;
+    }
+
+    // CHECK LIMIT BEFORE UPLOADING
+
+    validateImageCount(existingImages, req.files.length);
+
+    // ======================================
+    // PREPARE CLOUDINARY FOLDER
+    // ======================================
+
     const folderData = {
-      productCode: p.productCode,
-      ...(g
+      productCode: productDocument.productCode,
+
+      ...(imageGroup
         ? {
-            attributeCode: g.attributeCode,
-            attributeValue: String(g.attributeValue),
+            attributeCode: imageGroup.attributeCode,
+
+            attributeValue: String(imageGroup.attributeValue),
           }
         : {}),
-      ...(v ? { variantSKU: v.variantSKU } : {}),
+
+      ...(variantDocument
+        ? {
+            variantSKU: variantDocument.variantSKU,
+          }
+        : {}),
     };
+
+    // ======================================
+    // UPLOAD IMAGES OUTSIDE TRANSACTION
+    // ======================================
+
     const images = await uploadMultipleImages({
       files: req.files,
+
       type: kind === "variant" ? "variant" : "product",
+
       folderType: kind === "common" ? "product" : kind,
+
       folderData,
-      altText: p.productName,
+
+      altText: productDocument.productName,
     });
+
+    let transactionCommitted = false;
+
+    let result;
+
     try {
-      const result = await transaction(async (s) => {
-        const current = await product(req, s);
+      // ====================================
+      // START DATABASE TRANSACTION
+      // ====================================
+
+      result = await transaction(async (session) => {
+        const current = await product(req, session);
+
         editable(current);
-        let target = current,
-          existing;
+
+        let target = current;
+
+        let existing = [];
+
+        let currentGroup = null;
+
+        let entry = null;
+
+        // ==================================
+        // VARIANT IMAGE TARGET
+        // ==================================
+
         if (kind === "variant") {
-          target = await variant(req, s);
-          if (target.variantStatus === "Archived") fail("Archived variant");
+          target = await variant(req, session);
+
+          editableVariant(target);
+
           existing = target.variantImages;
-        } else if (kind === "attribute") {
-          const latest = await group(current, req.body, s);
-          let entry = locate(current, latest);
-          if (!entry) {
+        }
+
+        // ==================================
+        // ATTRIBUTE IMAGE TARGET
+        // ==================================
+        else if (kind === "attribute") {
+          currentGroup = await group(current, req.body, session);
+
+          validateAttributeGroupCapacity(current, currentGroup);
+
+          entry = locate(current, currentGroup);
+
+          existing = entry?.images ?? [];
+        }
+
+        // ==================================
+        // COMMON IMAGE TARGET
+        // ==================================
+        else {
+          existing = current.productImages;
+        }
+
+        // ==================================
+        // RECHECK LIMIT INSIDE TRANSACTION
+        // ==================================
+
+        validateImageCount(existing, images.length);
+
+        // ==================================
+        // MERGE EXISTING AND NEW IMAGES
+        // ==================================
+
+        const merged = ordered([
+          ...Array.from(existing).sort((a, b) => a.sortOrder - b.sortOrder),
+          ...images,
+        ]);
+
+        const uniquePublicIds = new Set(merged.map((image) => image.publicId));
+
+        if (uniquePublicIds.size !== merged.length) {
+          fail("Duplicate image detected", 409);
+        }
+
+        // ==================================
+        // SAVE VARIANT IMAGES
+        // ==================================
+
+        if (kind === "variant") {
+          target.variantImages = merged;
+        }
+
+        // ==================================
+        // SAVE ATTRIBUTE IMAGES
+        // ==================================
+        else if (kind === "attribute") {
+          if (entry) {
+            entry.images = merged;
+          } else {
             current.productAttributeImages.push({
-              attributeId: latest.attributeId,
-              attributeValue: latest.attributeValue,
-              images: [],
+              attributeId: currentGroup.attributeId,
+
+              attributeValue: currentGroup.attributeValue,
+
+              images: merged,
             });
-            entry = locate(current, latest);
-            if (
-              !current.productImageAttributePriority
-                .map(String)
-                .includes(latest.attributeId)
-            )
-              current.productImageAttributePriority.push(latest.attributeId);
           }
-          existing = entry.images;
-        } else existing = current.productImages;
-        if (existing.length + images.length > 10)
-          fail("Maximum 10 images per group");
-        const merged = ordered([...existing, ...images]);
-        if (kind === "variant") target.variantImages = merged;
-        else if (kind === "attribute") locate(current, g).images = merged;
-        else current.productImages = merged;
+
+          const priorities = current.productImageAttributePriority.map(String);
+
+          if (!priorities.includes(currentGroup.attributeId)) {
+            current.productImageAttributePriority.push(
+              currentGroup.attributeId,
+            );
+          }
+        }
+
+        // ==================================
+        // SAVE COMMON IMAGES
+        // ==================================
+        else {
+          current.productImages = merged;
+        }
+
+        // ==================================
+        // SAVE TARGET DOCUMENT
+        // ==================================
+
         target.updatedBy = req.user._id;
-        await target.save({ session: s });
+
+        await target.save({
+          session,
+        });
+
+        // UPDATE PARENT PRODUCT AUDIT DATA
+
         if (target !== current) {
           current.updatedBy = req.user._id;
-          await current.save({ session: s });
+          current.increment();
+
+          await current.save({
+            session,
+          });
         }
+
         return merged;
       });
-      ok(res, result, 201);
-    } catch (e) {
-      if (
-        !e.hasErrorLabel?.("UnknownTransactionCommitResult") &&
-        (e.statusCode ||
-          e.name === "ValidationError" ||
-          e.name === "VersionError" ||
-          e.code === 11000)
-      )
-        await Promise.allSettled(images.map((x) => cleanupImage(x.publicId)));
-      else
-        console.error(
-          "Reconcile uploaded images",
-          images.map((x) => x.publicId),
-        );
-      throw e;
+
+      transactionCommitted = true;
+    } catch (error) {
+      await cleanupFailedUploads(images, error, transactionCommitted);
+
+      throw error;
     }
+
+    // ======================================
+    // SEND SUCCESS RESPONSE
+    // ======================================
+
+    return ok(res, result, 201);
   });
+
+// ==========================================
+// REMOVE PRODUCT IMAGE
+// ==========================================
 
 const remove = (kind) =>
   handle(async (req, res) => {
-    const publicId = req.body?.publicId;
-    if (typeof publicId !== "string" || !publicId) fail("publicId required");
-    const result = await transaction(async (s) => {
-      const p = await product(req, s);
-      editable(p);
-      let target = p,
-        existing,
-        g;
-      if (kind === "variant") {
-        target = await variant(req, s);
-        if (target.variantStatus === "Archived") fail("Archived variant");
-        existing = target.variantImages;
-      } else if (kind === "attribute") {
-        g = await group(p, req.body, s);
-        existing = locate(p, g)?.images ?? [];
-      } else existing = p.productImages;
-      if (!existing.some((x) => x.publicId === publicId))
-        fail("Image not found", 404);
-      const remaining = ordered(
-        existing.filter((x) => x.publicId !== publicId),
-      );
-      if (kind === "common") {
-        if (p.productStatus === "Active" && !remaining.length)
-          fail("Active product requires common images");
-        p.productImages = remaining;
-      } else if (kind === "variant") target.variantImages = remaining;
-      else if (remaining.length) locate(p, g).images = remaining;
-      else {
-        p.productAttributeImages = p.productAttributeImages.filter(
-          (x) =>
-            !(
-              String(x.attributeId) === g.attributeId &&
-              x.attributeValue === g.attributeValue
-            ),
-        );
-        if (
-          !p.productAttributeImages.some(
-            (x) => String(x.attributeId) === g.attributeId,
-          )
-        )
-          p.productImageAttributePriority =
-            p.productImageAttributePriority.filter(
-              (x) => String(x) !== g.attributeId,
-            );
-      }
-      target.updatedBy = req.user._id;
-      await target.save({ session: s });
-      if (target !== p) {
-        p.updatedBy = req.user._id;
-        await p.save({ session: s });
-      }
-      return remaining;
-    }); // Asset deletion deferred: historical orders or other records may reference it.
+    const publicId = validateDeleteRequest(req, kind);
 
-    ok(res, { images: result, assetCleanup: "Deferred" });
+    const result = await transaction(async (session) => {
+      // ==================================
+      // FETCH PRODUCT
+      // ==================================
+
+      const productDocument = await product(req, session);
+
+      editable(productDocument);
+
+      let target = productDocument;
+
+      let existing = [];
+
+      let entry = null;
+
+      // ==================================
+      // VARIANT IMAGE TARGET
+      // ==================================
+
+      if (kind === "variant") {
+        target = await variant(req, session);
+
+        editableVariant(target);
+
+        existing = target.variantImages;
+      }
+
+      // ==================================
+      // ATTRIBUTE IMAGE TARGET
+      // ==================================
+      else if (kind === "attribute") {
+        entry = locateGroupForDeletion(productDocument, req.body, publicId);
+
+        existing = entry.images;
+      }
+
+      // ==================================
+      // COMMON IMAGE TARGET
+      // ==================================
+      else {
+        existing = productDocument.productImages;
+      }
+
+      // ==================================
+      // VERIFY IMAGE EXISTS
+      // ==================================
+
+      if (!existing.some((image) => image.publicId === publicId)) {
+        fail("Image not found", 404);
+      }
+
+      // ==================================
+      // REMOVE IMAGE AND REORDER
+      // ==================================
+
+      const remaining = ordered(
+        existing
+          .filter((image) => image.publicId !== publicId)
+          .sort((a, b) => a.sortOrder - b.sortOrder),
+      );
+
+      // ==================================
+      // REMOVE COMMON PRODUCT IMAGE
+      // ==================================
+
+      if (kind === "common") {
+        if (
+          productDocument.productStatus === "Active" &&
+          remaining.length === 0
+        ) {
+          fail("Active product requires at least one common image", 409);
+        }
+
+        productDocument.productImages = remaining;
+      }
+
+      // ==================================
+      // REMOVE VARIANT IMAGE
+      // ==================================
+      else if (kind === "variant") {
+        target.variantImages = remaining;
+      }
+
+      // ==================================
+      // REMOVE ATTRIBUTE IMAGE
+      // ==================================
+      else {
+        const attributeId = String(entry.attributeId);
+
+        const attributeValue = entry.attributeValue;
+
+        if (remaining.length > 0) {
+          entry.images = remaining;
+        } else {
+          // REMOVE EMPTY ATTRIBUTE GROUP
+
+          productDocument.productAttributeImages =
+            productDocument.productAttributeImages.filter(
+              (item) =>
+                !(
+                  String(item.attributeId) === attributeId &&
+                  item.attributeValue === attributeValue
+                ),
+            );
+
+          // CHECK REMAINING ATTRIBUTE GROUPS
+
+          const hasAttributeImages =
+            productDocument.productAttributeImages.some(
+              (item) => String(item.attributeId) === attributeId,
+            );
+
+          // REMOVE UNUSED ATTRIBUTE PRIORITY
+
+          if (!hasAttributeImages) {
+            productDocument.productImageAttributePriority =
+              productDocument.productImageAttributePriority.filter(
+                (item) => String(item) !== attributeId,
+              );
+          }
+        }
+      }
+
+      // ==================================
+      // SAVE TARGET DOCUMENT
+      // ==================================
+
+      target.updatedBy = req.user._id;
+
+      await target.save({
+        session,
+      });
+
+      // UPDATE PARENT PRODUCT AUDIT DATA
+
+      if (target !== productDocument) {
+        productDocument.updatedBy = req.user._id;
+        productDocument.increment();
+
+        await productDocument.save({
+          session,
+        });
+      }
+
+      return remaining;
+    });
+
+    // ======================================
+    // DEFER CLOUDINARY ASSET DELETION
+    // ======================================
+
+    // Historical orders, invoices or other
+    // records may still reference this image.
+
+    return ok(res, {
+      images: result,
+
+      assetCleanup: "Deferred",
+    });
   });
 
+// ==========================================
+// COMMON PRODUCT IMAGE CONTROLLERS
+// ==========================================
+
 export const addProductImages = add("common");
+
 export const deleteProductImage = remove("common");
+
+// ==========================================
+// ATTRIBUTE IMAGE CONTROLLERS
+// ==========================================
+
 export const addProductAttributeImages = add("attribute");
+
 export const deleteProductAttributeImage = remove("attribute");
+
+// ==========================================
+// VARIANT IMAGE CONTROLLERS
+// ==========================================
+
 export const addVariantImages = add("variant");
+
 export const deleteVariantImage = remove("variant");

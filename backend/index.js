@@ -1,42 +1,130 @@
+
+import "dotenv/config";
+
 import express from "express";
 import cookieParser from "cookie-parser";
-import dotenv from "dotenv";
+import cors from "cors";
+
+import { connect_db } from "./db.js";
+
+// ==========================================
+// ROUTE IMPORTS
+// ==========================================
+
 import userRoutes from "./routes/userRoute.js";
 import adminRoutes from "./routes/adminRoute.js";
 import attributeRoute from "./routes/attributeRoute.js";
 import categoryRoute from "./routes/categoryRoute.js";
 import brandRoute from "./routes/brandRoute.js";
 import productRoute from "./routes/productRoute.js";
-import cors from "cors";
-import { connect_db } from "./db.js";
 
-dotenv.config({quiet: true});
+// ==========================================
+// EXPRESS INITIALIZATION
+// ==========================================
 
 const app = express();
-app.use(express.json());
-app.use(cookieParser());
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-    credentials: true,
-  })
-);
-
-// Database connection
-connect_db();
-
-// Routes
-app.use("/api/user", userRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/admin/attributes", attributeRoute);
-app.use("/api/admin/categories",categoryRoute);
-app.use("/api/admin/brands", brandRoute);
-app.use("/api/admin/products", productRoute);
-
 
 const PORT = process.env.PORT || 5000;
 
+const FRONTEND_URL =
+  process.env.FRONTEND_URL || "http://localhost:5173";
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port - ${PORT}`);
+// ==========================================
+// GLOBAL MIDDLEWARE
+// ==========================================
+
+app.use(
+  cors({
+    origin: FRONTEND_URL,
+    credentials: true,
+  }),
+);
+
+app.use(express.json({ limit: "1mb" }));
+
+app.use(cookieParser());
+
+// ==========================================
+// API ROUTES
+// ==========================================
+
+app.use("/api/user", userRoutes);
+
+app.use("/api/admin", adminRoutes);
+
+app.use("/api/admin/attributes", attributeRoute);
+
+app.use("/api/admin/categories", categoryRoute);
+
+app.use("/api/admin/brands", brandRoute);
+
+app.use("/api/admin/products", productRoute);
+
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
+app.get("/api/health", (req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: "Server is running",
+  });
 });
+
+// ==========================================
+// ROUTE NOT FOUND
+// ==========================================
+
+app.use((req, res) => {
+  return res.status(404).json({
+    success: false,
+    message: "API endpoint not found",
+  });
+});
+
+// ==========================================
+// GLOBAL ERROR HANDLER
+// ==========================================
+
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  console.error("Unhandled API error:", error);
+
+  const statusCode =
+    Number.isInteger(error.statusCode) &&
+    error.statusCode >= 400 &&
+    error.statusCode <= 599
+      ? error.statusCode
+      : 500;
+
+  return res.status(statusCode).json({
+    success: false,
+    message:
+      statusCode >= 500
+        ? "Internal server error"
+        : error.message || "Invalid request",
+  });
+});
+
+// ==========================================
+// START SERVER
+// ==========================================
+
+const startServer = async () => {
+  try {
+    await connect_db();
+
+    app.listen(PORT, () => {
+      console.log(`Server is running on port - ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error);
+
+    process.exit(1);
+  }
+};
+
+startServer();

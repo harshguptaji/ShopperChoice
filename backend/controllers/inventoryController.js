@@ -1,5 +1,4 @@
 import InventoryTransaction from "../models/inventoryTransactionModel.js";
-
 import {
   handle,
   ok,
@@ -14,6 +13,18 @@ import {
   id,
 } from "../services/productSummaryService.js";
 
+const TYPES = [
+  "OpeningStock",
+  "StockIn",
+  "StockOut",
+  "OrderReserved",
+  "ReservationReleased",
+  "OrderCompleted",
+  "OrderReturned",
+  "Damaged",
+  "ManualAdjustment",
+];
+
 export async function recordStock({
   p,
   v,
@@ -25,8 +36,16 @@ export async function recordStock({
   actor,
   session,
 }) {
+  if (!session?.inTransaction())
+    fail("Inventory transaction session required", 500);
+  if (!Number.isSafeInteger(change)) fail("Invalid stock movement");
   if (!change) return;
-  await InventoryTransaction.create(
+  if (
+    String(v.productId) !== String(p._id) ||
+    previousStock + change !== v.variantStock
+  )
+    fail("Inconsistent inventory movement", 500);
+  const [record] = await InventoryTransaction.create(
     [
       {
         productId: p._id,
@@ -47,6 +66,7 @@ export async function recordStock({
     ],
     { session },
   );
+  return record;
 }
 
 export const adjustStock = handle(async (req, res) => {
@@ -63,16 +83,18 @@ export const adjustStock = handle(async (req, res) => {
     idempotencyKey.length > 120
   )
     fail("Invalid adjustment");
-  const key = `manual:${id(req.params.variantId)}:${idempotencyKey}`;
+  const key = `manual:${id(req.params.variantId)}:${idempotencyKey.trim()}`;
   const result = await transaction(async (s) => {
     const p = await product(req, s);
-    editable(p);
     const v = await variant(req, s);
     const old = await InventoryTransaction.findOne({
       idempotencyKey: key,
     }).session(s);
     if (old) {
       if (
+        String(old.productId) !== String(p._id) ||
+        String(old.variantId) !== String(v._id) ||
+        old.transactionType !== "ManualAdjustment" ||
         old.stockChange !== stockChange ||
         old.transactionReason !== reason.trim() ||
         String(old.performedBy) !== String(req.user._id)
@@ -80,14 +102,16 @@ export const adjustStock = handle(async (req, res) => {
         fail("Idempotency key already used", 409);
       return old;
     }
-    if (v.variantStatus === "Archived") fail("Archived variant");
+    editable(p);
+    if (v.variantStatus === "Archived")
+      fail("Archived variant is read-only", 409);
     const previousStock = v.variantStock;
     v.variantStock = money(previousStock + stockChange, "stock");
     if (v.variantStock < v.variantReservedStock)
-      fail("Stock cannot be below reserved stock");
+      fail("Stock cannot be below reserved stock", 409);
     v.updatedBy = req.user._id;
     await v.save({ session: s });
-    await recordStock({
+    const record = await recordStock({
       p,
       v,
       previousStock,
@@ -98,37 +122,74 @@ export const adjustStock = handle(async (req, res) => {
       actor: req.user._id,
       session: s,
     });
+    p.updatedBy = req.user._id;
     await refreshProductSummary(p, s);
-    return InventoryTransaction.findOne({ idempotencyKey: key }).session(s);
+    return record;
   });
-  ok(res, result);
+  return ok(res, result);
 });
+
+const parsePage = (value, fallback, max, name) => {
+  if (value === undefined) return fallback;
+  if (typeof value !== "string" || !/^\d+$/.test(value))
+    fail(`Invalid ${name}`);
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n < 1 || n > max) fail(`Invalid ${name}`);
+  return n;
+};
+
+// Date filters accept YYYY-MM-DD in UTC; endDate is inclusive.
+const parseDate = (value, name) => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+    fail(`Invalid ${name}; use YYYY-MM-DD`);
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (
+    !Number.isFinite(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== value
+  )
+    fail(`Invalid ${name}`);
+  return date;
+};
 
 export const getInventoryHistory = handle(async (req, res) => {
   const p = await product(req);
-  const page = Number(req.query.page ?? 1),
-    limit = Number(req.query.limit ?? 20);
-  if (
-    !Number.isInteger(page) ||
-    page < 1 ||
-    page > 100000 ||
-    !Number.isInteger(limit) ||
-    limit < 1 ||
-    limit > 100
-  )
-    fail("Invalid pagination");
+  const q = req.query;
+  const page = parsePage(q.page, 1, 100000, "page");
+  const limit = parsePage(q.limit, 20, 100, "limit");
   const f = { productId: p._id };
-  if (req.query.variantId) f.variantId = id(req.query.variantId);
+  if (q.variantId !== undefined) f.variantId = id(q.variantId);
+  if (q.transactionType !== undefined) {
+    if (!TYPES.includes(q.transactionType)) fail("Invalid transaction type");
+    f.transactionType = q.transactionType;
+  }
+  const start =
+    q.startDate === undefined ? null : parseDate(q.startDate, "startDate");
+  const end = q.endDate === undefined ? null : parseDate(q.endDate, "endDate");
+  if (start && end && start > end) fail("startDate cannot be after endDate");
+  if (start || end) {
+    f.createdAt = {};
+    if (start) f.createdAt.$gte = start;
+    if (end) f.createdAt.$lt = new Date(end.getTime() + 86400000);
+  }
   const [items, total] = await Promise.all([
     InventoryTransaction.find(f)
+      .select("-__v")
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),
     InventoryTransaction.countDocuments(f),
   ]);
-  ok(res, {
+  const totalPages = Math.ceil(total / limit);
+  return ok(res, {
     items,
-    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
   });
 });

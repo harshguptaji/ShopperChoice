@@ -520,6 +520,13 @@ inventoryTransactionSchema.index(
   },
 );
 
+// GLOBAL INVENTORY TRANSACTION HISTORY
+
+inventoryTransactionSchema.index({
+  createdAt: -1,
+  _id: -1,
+});
+
 // ==========================================
 // EXPORT MODEL
 // ==========================================

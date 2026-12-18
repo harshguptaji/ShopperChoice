@@ -53,12 +53,18 @@ import ProductDetails from "./pages/Products/ProductDetails";
 import EditProduct from "./pages/Products/EditProduct";
 
 // ==========================================
+// INVENTORY MANAGEMENT - REAL BACKEND
+// ==========================================
+
+import AllInventory from "./pages/Inventory/AllInventory";
+import InventoryHistory from "./pages/Inventory/InventoryHistory";
+
+// ==========================================
 // ADMIN PAGES
 // ==========================================
 
 import AdminLogin from "./pages/AdminLogin";
 import Overview from "./pages/Overview";
-import Inventory from "./pages/Inventory";
 import Profile from "./pages/Profile";
 
 // ==========================================
@@ -309,17 +315,34 @@ export default function AdminRoutes() {
               </Route>
 
               {/* ================================ */}
-              {/* INVENTORY MANAGEMENT */}
+              {/* INVENTORY MANAGEMENT - REAL BACKEND */}
               {/* ================================ */}
 
-              <Route
-                path="inventory"
-                element={
-                  <RoleGuard allowed={catalogRoles}>
-                    <Inventory />
-                  </RoleGuard>
-                }
-              />
+              <Route path="inventory">
+
+                {/* ALL INVENTORY */}
+
+                <Route
+                  index
+                  element={
+                    <RoleGuard allowed={catalogRoles}>
+                      <AllInventory />
+                    </RoleGuard>
+                  }
+                />
+
+                {/* INVENTORY TRANSACTION HISTORY */}
+
+                <Route
+                  path="history"
+                  element={
+                    <RoleGuard allowed={catalogRoles}>
+                      <InventoryHistory />
+                    </RoleGuard>
+                  }
+                />
+
+              </Route>
 
               {/* ADMIN PROFILE */}
 

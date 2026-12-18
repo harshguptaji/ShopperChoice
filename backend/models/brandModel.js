@@ -61,12 +61,14 @@ const brandSchema = new mongoose.Schema(
     brandSEO: {
       metaTitle: {
         type: String,
+        trim: true,
         maxlength: 160,
         default: "",
       },
 
       metaDescription: {
         type: String,
+        trim: true,
         maxlength: 320,
         default: "",
       },

@@ -25,6 +25,12 @@ import AllCategories from "./pages/Categories/AllCategories";
 import CreateCategory from "./pages/Categories/CreateCategory";
 import CategoryDetails from "./pages/Categories/CategoryDetails";
 
+// BRAND MANAGEMENT
+
+import AllBrands from "./pages/Brands/AllBrands";
+import CreateBrand from "./pages/Brands/CreateBrand";
+import BrandDetails from "./pages/Brands/BrandDetails";
+
 // PRODUCT MANAGEMENT
 
 import EditProduct from "./pages/EditProduct";
@@ -170,6 +176,39 @@ export default function AdminRoutes() {
               </Route>
 
               {/* ================================ */}
+              {/* BRAND MANAGEMENT - REAL BACKEND */}
+              {/* ================================ */}
+
+              <Route path="brands">
+                <Route
+                  index
+                  element={
+                    <RoleGuard allowed={catalogRoles}>
+                      <AllBrands />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path="create"
+                  element={
+                    <RoleGuard allowed={catalogRoles}>
+                      <CreateBrand />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path=":id"
+                  element={
+                    <RoleGuard allowed={catalogRoles}>
+                      <BrandDetails />
+                    </RoleGuard>
+                  }
+                />
+              </Route>
+
+              {/* ================================ */}
               {/* PRODUCT MANAGEMENT */}
               {/* ================================ */}
 
@@ -206,30 +245,6 @@ export default function AdminRoutes() {
                   element={
                     <RoleGuard allowed={catalogRoles}>
                       <RecordDetail module="products" />
-                    </RoleGuard>
-                  }
-                />
-              </Route>
-
-              {/* ================================ */}
-              {/* BRAND MANAGEMENT - MOCK */}
-              {/* ================================ */}
-
-              <Route path="brands">
-                <Route
-                  index
-                  element={
-                    <RoleGuard allowed={catalogRoles}>
-                      <Management module="brands" />
-                    </RoleGuard>
-                  }
-                />
-
-                <Route
-                  path=":id"
-                  element={
-                    <RoleGuard allowed={catalogRoles}>
-                      <RecordDetail module="brands" />
                     </RoleGuard>
                   }
                 />

@@ -56,6 +56,10 @@ export default function AdminLayout() {
 
   const navigate = useNavigate();
 
+  // ========================================
+  // LOCAL STATE
+  // ========================================
+
   const [open, setOpen] = useState(false);
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -122,7 +126,9 @@ export default function AdminLayout() {
 
   return (
     <>
-      {/* ADMIN HEADER */}
+      {/* ==================================
+          ADMIN HEADER
+      ================================== */}
 
       <header className="ad-header">
         {/* MOBILE MENU BUTTON */}
@@ -137,7 +143,7 @@ export default function AdminLayout() {
           <Menu />
         </button>
 
-        {/* BRAND */}
+        {/* WEBSITE BRAND */}
 
         <div className="ad-brand">
           The<span>Shopers</span>Choice
@@ -156,7 +162,9 @@ export default function AdminLayout() {
         </div>
       </header>
 
-      {/* LOGOUT ERROR */}
+      {/* ==================================
+          LOGOUT ERROR
+      ================================== */}
 
       {logoutError && (
         <div
@@ -169,10 +177,14 @@ export default function AdminLayout() {
         </div>
       )}
 
-      {/* ADMIN WORKSPACE */}
+      {/* ==================================
+          ADMIN WORKSPACE
+      ================================== */}
 
       <div className="ad-layout">
-        {/* SIDEBAR */}
+        {/* ==================================
+            SIDEBAR
+        ================================== */}
 
         <aside
           id="admin-sidebar"
@@ -191,7 +203,9 @@ export default function AdminLayout() {
           ))}
         </aside>
 
-        {/* MAIN PAGE CONTENT */}
+        {/* ==================================
+            MAIN PAGE CONTENT
+        ================================== */}
 
         <main className="ad-main">
           <Outlet />

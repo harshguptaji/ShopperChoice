@@ -4,6 +4,7 @@ import adminAuthReducer from "../features/admin/auth/adminAuthSlice";
 import adminUserReducer from "../features/admin/users/adminUserSlice";
 import adminAttributeReducer from "../features/admin/attributes/adminAttributeSlice";
 import adminCategoryReducer from "../features/admin/categories/adminCategorySlice";
+import adminBrandReducer from "../features/admin/brands/adminBrandSlice";
 
 export const store = configureStore({
     reducer: {
@@ -12,5 +13,6 @@ export const store = configureStore({
         adminUsers: adminUserReducer,
         adminAttribute: adminAttributeReducer,
         adminCategory: adminCategoryReducer,
+        adminBrand: adminBrandReducer,
     },
 });

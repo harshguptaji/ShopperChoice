@@ -2136,3 +2136,144 @@
     transition: none;
   }
 }
+
+
+
+
+/* ==========================================
+   CATEGORY & ATTRIBUTE RESPONSIVE TABLE FIX
+========================================== */
+
+@media (max-width: 792px) {
+
+  .ad-root .ad-main {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ad-root .ad-cat-page,
+  .ad-root .ad-attr-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Table wrapper */
+
+  .ad-root .ad-cat-page .ad-cat-table-wrapper,
+  .ad-root .ad-attr-page .ad-attr-table-wrapper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Restore table layout */
+
+  .ad-root .ad-cat-page table.ad-cat-table,
+  .ad-root .ad-attr-page table.ad-attr-table {
+    display: table;
+    width: 100%;
+    min-width: 850px;
+    table-layout: auto;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  /* Restore table header */
+
+  .ad-root .ad-cat-page .ad-cat-table thead,
+  .ad-root .ad-attr-page .ad-attr-table thead {
+    display: table-header-group;
+    position: static;
+    visibility: visible;
+    opacity: 1;
+    width: auto;
+    height: auto;
+    clip: auto;
+    clip-path: none;
+    overflow: visible;
+  }
+
+  /* Restore table body */
+
+  .ad-root .ad-cat-page .ad-cat-table tbody,
+  .ad-root .ad-attr-page .ad-attr-table tbody {
+    display: table-row-group;
+  }
+
+  /* Restore table rows */
+
+  .ad-root .ad-cat-page .ad-cat-table tr,
+  .ad-root .ad-attr-page .ad-attr-table tr {
+    display: table-row;
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  /* Restore table cells */
+
+  .ad-root .ad-cat-page .ad-cat-table th,
+  .ad-root .ad-cat-page .ad-cat-table td,
+  .ad-root .ad-attr-page .ad-attr-table th,
+  .ad-root .ad-attr-page .ad-attr-table td {
+    display: table-cell;
+    position: static;
+    visibility: visible;
+    opacity: 1;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-width: none;
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  /* Remove responsive card labels */
+
+  .ad-root .ad-cat-page .ad-cat-table td::before,
+  .ad-root .ad-cat-page .ad-cat-table td::after,
+  .ad-root .ad-attr-page .ad-attr-table td::before,
+  .ad-root .ad-attr-page .ad-attr-table td::after {
+    display: none;
+    content: none;
+  }
+
+  /* Category information */
+
+  .ad-root .ad-cat-page .ad-cat-category-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 190px;
+  }
+
+  .ad-root .ad-cat-page .ad-cat-thumbnail {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  /* Manage buttons */
+
+  .ad-root .ad-cat-page .ad-cat-manage-btn,
+  .ad-root .ad-attr-page .ad-attr-manage-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    white-space: nowrap;
+  }
+}

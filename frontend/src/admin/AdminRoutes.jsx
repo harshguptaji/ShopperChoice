@@ -6,10 +6,7 @@ import {
   RoleGuard,
 } from "./components/AdminAuth";
 
-import AdminLayout, {
-  catalogRoles,
-  userRoles,
-} from "./components/AdminLayout";
+import AdminLayout, { catalogRoles, userRoles } from "./components/AdminLayout";
 
 // USER MANAGEMENT
 
@@ -21,6 +18,12 @@ import UserDetails from "./pages/Users/UserDetails.jsx";
 import AllAttributes from "./pages/Attributes/AllAttributes";
 import CreateAttribute from "./pages/Attributes/CreateAttribute";
 import AttributeDetails from "./pages/Attributes/AttributeDetails";
+
+// CATEGORY MANAGEMENT
+
+import AllCategories from "./pages/Categories/AllCategories";
+import CreateCategory from "./pages/Categories/CreateCategory";
+import CategoryDetails from "./pages/Categories/CategoryDetails";
 
 // PRODUCT MANAGEMENT
 
@@ -43,11 +46,13 @@ import "./styling/Admin.css";
 // ATTRIBUTE MANAGEMENT ROLES
 // ==========================================
 
-const attributeRoles = [
-  "Admin",
-  "SubAdmin",
-  "ProductManager",
-];
+const attributeRoles = ["Admin", "SubAdmin", "ProductManager"];
+
+// ==========================================
+// CATEGORY MANAGEMENT ROLES
+// ==========================================
+
+const categoryRoles = ["Admin", "SubAdmin", "ProductManager"];
 
 // ==========================================
 // ADMIN ROUTES
@@ -58,39 +63,27 @@ export default function AdminRoutes() {
     <div className="ad-root">
       <AdminProvider>
         <Routes>
-
           {/* ADMIN LOGIN */}
 
-          <Route
-            path="login"
-            element={<AdminLogin />}
-          />
+          <Route path="login" element={<AdminLogin />} />
 
           {/* PROTECTED ADMIN ROUTES */}
 
           <Route element={<AdminProtectedRoute />}>
             <Route element={<AdminLayout />}>
-
               {/* DEFAULT ROUTE */}
 
-              <Route
-                index
-                element={<Navigate to="dashboard" replace />}
-              />
+              <Route index element={<Navigate to="dashboard" replace />} />
 
               {/* DASHBOARD */}
 
-              <Route
-                path="dashboard"
-                element={<Overview />}
-              />
+              <Route path="dashboard" element={<Overview />} />
 
               {/* ================================ */}
               {/* USER MANAGEMENT - REAL BACKEND */}
               {/* ================================ */}
 
               <Route path="users">
-
                 <Route
                   index
                   element={
@@ -108,7 +101,6 @@ export default function AdminRoutes() {
                     </RoleGuard>
                   }
                 />
-
               </Route>
 
               {/* ================================ */}
@@ -116,7 +108,6 @@ export default function AdminRoutes() {
               {/* ================================ */}
 
               <Route path="attributes">
-
                 <Route
                   index
                   element={
@@ -143,7 +134,39 @@ export default function AdminRoutes() {
                     </RoleGuard>
                   }
                 />
+              </Route>
 
+              {/* ================================ */}
+              {/* CATEGORY MANAGEMENT - REAL BACKEND */}
+              {/* ================================ */}
+
+              <Route path="categories">
+                <Route
+                  index
+                  element={
+                    <RoleGuard allowed={categoryRoles}>
+                      <AllCategories />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path="create"
+                  element={
+                    <RoleGuard allowed={categoryRoles}>
+                      <CreateCategory />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path=":id"
+                  element={
+                    <RoleGuard allowed={categoryRoles}>
+                      <CategoryDetails />
+                    </RoleGuard>
+                  }
+                />
               </Route>
 
               {/* ================================ */}
@@ -151,7 +174,6 @@ export default function AdminRoutes() {
               {/* ================================ */}
 
               <Route path="products">
-
                 <Route
                   index
                   element={
@@ -187,45 +209,31 @@ export default function AdminRoutes() {
                     </RoleGuard>
                   }
                 />
-
               </Route>
 
               {/* ================================ */}
-              {/* OTHER MANAGEMENT MODULES - MOCK */}
+              {/* BRAND MANAGEMENT - MOCK */}
               {/* ================================ */}
 
-              {[
-                "categories",
-                "brands",
-              ].map((module) => (
-                <Route key={module} path={module}>
+              <Route path="brands">
+                <Route
+                  index
+                  element={
+                    <RoleGuard allowed={catalogRoles}>
+                      <Management module="brands" />
+                    </RoleGuard>
+                  }
+                />
 
-                  <Route
-                    index
-                    element={
-                      <RoleGuard allowed={catalogRoles}>
-                        <Management
-                          key={module}
-                          module={module}
-                        />
-                      </RoleGuard>
-                    }
-                  />
-
-                  <Route
-                    path=":id"
-                    element={
-                      <RoleGuard allowed={catalogRoles}>
-                        <RecordDetail
-                          key={module}
-                          module={module}
-                        />
-                      </RoleGuard>
-                    }
-                  />
-
-                </Route>
-              ))}
+                <Route
+                  path=":id"
+                  element={
+                    <RoleGuard allowed={catalogRoles}>
+                      <RecordDetail module="brands" />
+                    </RoleGuard>
+                  }
+                />
+              </Route>
 
               {/* INVENTORY */}
 
@@ -240,11 +248,7 @@ export default function AdminRoutes() {
 
               {/* ADMIN PROFILE */}
 
-              <Route
-                path="profile"
-                element={<Profile />}
-              />
-
+              <Route path="profile" element={<Profile />} />
             </Route>
           </Route>
 
@@ -252,14 +256,8 @@ export default function AdminRoutes() {
 
           <Route
             path="*"
-            element={
-              <Navigate
-                to="/admin/dashboard"
-                replace
-              />
-            }
+            element={<Navigate to="/admin/dashboard" replace />}
           />
-
         </Routes>
       </AdminProvider>
     </div>

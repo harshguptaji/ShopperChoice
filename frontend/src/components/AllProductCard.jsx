@@ -1,220 +1,187 @@
-// import { useState } from "react";
-// import { ShoppingCart } from "lucide-react";
-
-// export default function AllProductCard({ product, onAdd, onOpen }) {
-//   const [liked, setLiked] = useState(false);
-
-//   return (
-//     <article
-//       className="product-card"
-//       tabIndex={0}
-//       onClick={() => onOpen(product)}
-//       onKeyDown={(event) => {
-//         if (event.key === "Enter" || event.key === " ") {
-//           event.preventDefault();
-//           onOpen(product);
-//         }
-//       }}
-//     >
-//       <div className="product-image-wrap">
-//         <img className="product-image" src={product.image} alt={product.name} />
-//         <span className="product-badge">{product.badge}</span>
-
-//         <button
-//           type="button"
-//           className={`wishlist-button ${liked ? "is-liked" : ""}`}
-//           onClick={(event) => {
-//             event.stopPropagation();
-//             setLiked((current) => !current);
-//           }}
-//           aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-//           aria-pressed={liked}
-//         >
-//           {liked ? "♥" : "♡"}
-//         </button>
-//       </div>
-
-//       <div className="product-content">
-//         <div className="product-meta">
-//           <span>{product.category}</span>
-//           <span className="product-rating">
-//             ★ {product.rating} <i>({product.reviews})</i>
-//           </span>
-//         </div>
-
-//         <h3>{product.name}</h3>
-//         <p>{product.description}</p>
-
-//         <div className="product-details">
-//           {product.details.map((detail) => (
-//             <span key={detail}>{detail}</span>
-//           ))}
-//         </div>
-
-//         <div className="product-purchase">
-//           <div className="product-price">
-//             <div>
-//               <strong>{product.price}</strong>
-//               <del>{product.oldPrice}</del>
-//             </div>
-//             <small>{product.discount}</small>
-//           </div>
-
-//           <button
-//             type="button"
-//             className="quick-add"
-//             onClick={(event) => {
-//               event.stopPropagation();
-//               onAdd(product);
-//             }}
-//           >
-//             <ShoppingCart size={25} />
-//           </button>
-//         </div>
-//       </div>
-//     </article>
-//   );
-// }
-
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { ShoppingCart } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { ShoppingCart, ImageOff } from "lucide-react";
 
-export default function AllProductCard({
-  product,
-  onAdd,
-  onOpen,
-}) {
+import { formatProductPrice } from "../features/products/customerProductAPI";
+
+const displayValue = (value) => {
+  if (Array.isArray(value)) return value.map(displayValue).join(", ");
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  return String(value ?? "");
+};
+
+export default function AllProductCard({ product, onAdd, onOpen }) {
   const [liked, setLiked] = useState(false);
+  const [failedImage, setFailedImage] = useState(null);
   const navigate = useNavigate();
 
+  // Images, stock and prices belong to the backend-selected SKU.
+  // Never take a different variant's image or use the product minimum price.
+  const variant = product?.selectedVariant;
+
+  if (!variant?._id || !product?.productSlug) return null;
+
+  const name = product.productName;
+  const image = product.primaryImage || product.images?.[0] || null;
+  const imageURL = image?.url || "";
+  const hasImage = Boolean(imageURL && failedImage !== imageURL);
+
+  const destination = `/products/${encodeURIComponent(product.productSlug)}?variantId=${encodeURIComponent(variant._id)}`;
+  const sellingPrice = variant.variantSellingPrice;
+  const mrp = variant.variantMRP;
+  const hasDiscount = Number.isFinite(mrp) && mrp > sellingPrice;
+  const discount = Number.isFinite(variant.discountPercentage)
+    ? Math.floor(variant.discountPercentage)
+    : 0;
+
+  const available =
+    variant.isInStock === true && variant.variantAvailableStock > 0;
+  const badge = !available
+    ? "Out of stock"
+    : variant.isLowStock
+      ? "Low stock"
+      : product.productFeatured
+        ? "Featured"
+        : "";
+
+  const details = (variant.variantAttributes || [])
+    .map((item) => displayValue(item.value))
+    .filter(Boolean);
+
   const openProduct = () => {
-    // if (!product?.slug) {
-    //   console.error(
-    //     `Slug is missing for product: ${
-    //       product?.name ?? "Unknown product"
-    //     }`
-    //   );
-
-    //   return;
-    // }
-
-    /*
-     * ProductFilter can control navigation through onOpen.
-     * Otherwise, this component navigates directly.
-     */
-    // if (onOpen) {
-    //   onOpen(product);
-    //   return;
-    // }
-
-    navigate(
-      `/products/${product.slug}`
-    );
-  };
-
-  const handleCardKeyDown = (event) => {
-    if (event.target.closest("button, a")) {
-      return;
-    }
-
-    if (
-      event.key === "Enter" ||
-      event.key === " "
-    ) {
-      event.preventDefault();
-      openProduct();
-    }
+    if (typeof onOpen === "function") onOpen(product);
+    else navigate(destination);
   };
 
   return (
     <article
       className="product-card"
-      tabIndex={0}
-      role="link"
-      aria-label={`View ${product.name}`}
-      onClick={openProduct}
-      onKeyDown={handleCardKeyDown}
-    >
+      onClick={(event) => {
+        if (!event.target.closest("button, a")) openProduct();
+      }}>
       <div className="product-image-wrap">
-        <img
-          className="product-image"
-          src={product.image}
-          alt={product.name}
-        />
-
-        {product.badge && (
-          <span className="product-badge">
-            {product.badge}
-          </span>
+        {hasImage ? (
+          <img
+            className="product-image"
+            src={imageURL}
+            alt={image.altText || name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedImage(imageURL)}
+          />
+        ) : (
+          <div
+            className="catalog-image-placeholder"
+            role="img"
+            aria-label="Image unavailable">
+            <ImageOff size={30} />
+            <span>Image unavailable</span>
+          </div>
         )}
 
+        {badge && <span className="product-badge">{badge}</span>}
+
+        {/* Temporary local preference until the wishlist API is implemented. */}
         <button
           type="button"
-          className={`wishlist-button ${
-            liked ? "is-liked" : ""
-          }`}
+          className={`wishlist-button ${liked ? "is-liked" : ""}`}
           onClick={(event) => {
             event.stopPropagation();
-
             setLiked((current) => !current);
           }}
+          title="Temporary wishlist selection"
           aria-label={
-            liked
-              ? "Remove from wishlist"
-              : "Add to wishlist"
+            liked ? "Unmark saved product" : "Mark product for this visit"
           }
-          aria-pressed={liked}
-        >
+          aria-pressed={liked}>
           {liked ? "♥" : "♡"}
         </button>
       </div>
 
       <div className="product-content">
         <div className="product-meta">
-          <span>{product.category}</span>
-
+          <span>{product.productCategory?.categoryName || "Product"}</span>
           <span className="product-rating">
-            ★ {product.rating}{" "}
-            <i>({product.reviews})</i>
+            {product.productTotalReviews > 0 ? (
+              <>
+                ★ {Number(product.productAvgRating || 0).toFixed(1)}{" "}
+                <i>({product.productTotalReviews})</i>
+              </>
+            ) : (
+              <i>No reviews</i>
+            )}
           </span>
         </div>
 
-        <h3>{product.name}</h3>
+        <h3 title={name}>
+          <Link
+            className="catalog-product-name"
+            to={destination}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (
+                typeof onOpen === "function" &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey &&
+                !event.altKey &&
+                event.button === 0
+              ) {
+                event.preventDefault();
+                onOpen(product);
+              }
+            }}>
+            {name}
+          </Link>
+        </h3>
 
-        <p>{product.description}</p>
+        {product.productShortDescription && (
+          <p title={product.productShortDescription}>
+            {product.productShortDescription}
+          </p>
+        )}
 
         <div className="product-details">
-          {product.details?.map((detail) => (
-            <span key={detail}>{detail}</span>
+          {details.map((detail, index) => (
+            <span key={`${index}-${detail}`} title={detail}>
+              {detail}
+            </span>
           ))}
         </div>
 
         <div className="product-purchase">
           <div className="product-price">
             <div>
-              <strong>{product.price}</strong>
-
-              {product.oldPrice && (
-                <del>{product.oldPrice}</del>
-              )}
+              <strong>{formatProductPrice(sellingPrice)}</strong>
+              {hasDiscount && <del>{formatProductPrice(mrp)}</del>}
             </div>
-
-            {product.discount && (
-              <small>{product.discount}</small>
-            )}
+            {hasDiscount && discount > 0 && <small>{discount}% off</small>}
           </div>
 
           <button
             type="button"
             className="quick-add"
-            aria-label={`Add ${product.name} to cart`}
+            disabled={!available}
+            aria-label={
+              typeof onAdd === "function"
+                ? `Add ${name} to cart`
+                : `View options for ${name}`
+            }
+            title={
+              !available
+                ? "Out of stock"
+                : typeof onAdd === "function"
+                  ? "Add to cart"
+                  : "View product options"
+            }
             onClick={(event) => {
               event.stopPropagation();
-              onAdd?.(product);
-            }}
-          >
-            <ShoppingCart size={25} />
+              if (!available) return;
+              // The future cart handler receives the real product and its selected SKU.
+              if (typeof onAdd === "function") onAdd(product, variant);
+              else openProduct();
+            }}>
+            <ShoppingCart size={22} aria-hidden="true" />
           </button>
         </div>
       </div>

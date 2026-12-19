@@ -1,0 +1,270 @@
+/* src/styling/CustomerProductView.css */
+/* Additive, scoped styles for homepage grid and SKU-aware details. */
+/* Keep Productcard.css, Productgrid.css, ProductDetail.css,
+   ProductReview.css and RelatedProduct.css. */
+
+.customer-home-products .product-grid {
+  width: min(1400px, calc(100% - 48px));
+  margin: 40px auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 50px 22px;
+}
+
+.customer-home-products .catalog-product-name,
+.customer-single-product .customer-product-name {
+  color: inherit;
+  text-decoration: none;
+}
+
+.customer-home-products .product-content h3 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.customer-home-products .product-content > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.customer-home-products .product-details {
+  flex-wrap: wrap;
+  max-height: 48px;
+  overflow: hidden;
+}
+
+.customer-home-products .product-price > div {
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+
+.customer-home-products .quick-add {
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.customer-home-products .quick-add:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.customer-home-products .catalog-image-placeholder,
+.customer-single-product .customer-image-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 100px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 9px;
+  background: #f1efeb;
+  color: #77736f;
+  font-size: 12px;
+}
+
+.customer-home-products .customer-view-message,
+.customer-single-product .customer-view-message {
+  text-align: center;
+  padding: 32px 16px;
+  color: #666;
+}
+
+.customer-single-product .customer-detail-status {
+  min-height: 44vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+}
+
+.customer-home-products .customer-view-message button,
+.customer-single-product .customer-view-message button,
+.customer-single-product .customer-review-pagination button {
+  border: 1px solid #e5e5e5;
+  background: white;
+  color: #333;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.customer-single-product .customer-view-muted {
+  margin: 8px 0;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.customer-single-product .customer-view-error {
+  color: #ad3024;
+  font-size: 13px;
+}
+
+.customer-single-product .breadcrumb {
+  flex-wrap: wrap;
+}
+
+.customer-single-product .main-image-panel,
+.customer-single-product .thumbnail-list button,
+.customer-single-product .related-image,
+.customer-single-product .detail-image {
+  background: #f4f2ee;
+}
+
+.customer-single-product .main-image-panel {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  min-height: 0;
+  box-shadow: 0 10px 35px rgba(24, 25, 21, .08);
+}
+
+.customer-single-product .main-image-panel > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform: none;
+}
+
+/* Previous mock CSS zoomed each thumbnail differently.
+   Actual variant photographs should be displayed without artificial crops. */
+.customer-single-product .thumbnail-list button img {
+  transform: none;
+  object-fit: contain;
+}
+
+.customer-single-product .thumbnail-list button .customer-image-placeholder {
+  min-height: 0;
+}
+
+.customer-single-product .detail-image img {
+  object-fit: contain;
+}
+
+.customer-single-product .customer-variant-options button {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.customer-single-product .customer-variant-options button i {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+  flex-shrink: 0;
+}
+
+.customer-single-product .customer-variant-options button small {
+  font-weight: normal;
+  opacity: .7;
+  font-size: 10px;
+}
+
+.customer-single-product .customer-option-soldout:not(.selected) {
+  border-style: dashed;
+  color: #777;
+}
+
+.customer-single-product .customer-variant-options button:focus-visible,
+.customer-single-product .thumbnail-list button:focus-visible {
+  outline: 2px solid var(--primary-color, #ff6500);
+  outline-offset: 2px;
+}
+
+.customer-single-product .customer-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.customer-single-product .customer-specifications {
+  display: grid;
+  margin: 16px 0;
+}
+
+.customer-single-product .customer-specifications > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(0, 1.5fr);
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 9px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.customer-single-product .customer-specifications dt {
+  color: #777;
+}
+
+.customer-single-product .customer-specifications dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.customer-single-product .customer-notice-close {
+  padding: 0 0 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.customer-single-product .customer-review-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.customer-single-product .customer-review-images img {
+  display: block;
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.customer-single-product .customer-review-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 20px 0 0;
+  font-size: 12px;
+}
+
+.customer-single-product .customer-review-pagination button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1000px) {
+  .customer-home-products .product-grid {
+    width: min(900px, calc(100% - 36px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .customer-home-products .product-grid {
+    width: min(460px, calc(100% - 28px));
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

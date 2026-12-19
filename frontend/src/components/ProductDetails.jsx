@@ -1,392 +1,526 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
+import { Link } from "react-router";
+import { ImageOff } from "lucide-react";
+import { useDispatch } from "react-redux";
+
+import { formatProductPrice } from "../features/products/customerProductAPI";
+import { setCustomerProductFilters } from "../features/products/customerProductSlice";
+
 import "../styling/ProductDetail.css";
+import "../styling/CustomerProductView.css";
 
-export default function ProductDetails({ product }) {
-  const colourGroup = product.variantGroups.find(
-    (group) => group.id === "colour",
-  );
-  const sizeGroup = product.variantGroups.find(
-    (group) => group.id === "shoe-size",
-  );
-  const variants = product.variants ?? [];
-  const firstAvailableVariant = variants.find(
-    (variant) => variant.inventory.inStock,
-  );
-  const initialColour =
-    colourGroup.options.find(
-      (colour) => colour.id === firstAvailableVariant?.optionIds.colour,
-    ) ?? colourGroup.options[0];
+const labelFor = (value) =>
+  typeof value === "boolean" ? (value ? "Yes" : "No") : String(value ?? "");
 
-  const [selectedColour, setSelectedColour] = useState(initialColour);
-  const [selectedSize, setSelectedSize] = useState(
-    firstAvailableVariant?.optionIds.shoeSize ?? sizeGroup.options[0]?.id,
-  );
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
-  const [liked, setLiked] = useState(false);
-  const [openPanel, setOpenPanel] = useState("specifications");
-  const [pincode, setPincode] = useState("");
-  const [deliveryMessage, setDeliveryMessage] = useState("");
-  const [notice, setNotice] = useState("");
-  const selectedVariant = useMemo(
-    () =>
-      variants.find(
-        (variant) =>
-          variant.optionIds.colour === selectedColour.id &&
-          variant.optionIds.shoeSize === selectedSize,
-      ),
-    [variants, selectedColour.id, selectedSize],
-  );
+function ProductImage({ image, name, decorative = false, lazy = false }) {
+  const [failed, setFailed] = useState(false);
 
-  const currentPricing = selectedVariant?.pricing ?? product.pricing;
-  const currentInventory = selectedVariant?.inventory ?? product.inventory;
-  const total = currentPricing.sellingPrice * quantity;
-
-  useEffect(() => {
-    setQuantity((current) =>
-      Math.min(Math.max(1, current), currentInventory.quantityAvailable || 1),
+  if (!image?.url || failed) {
+    return (
+      <div
+        className="customer-image-placeholder"
+        role={decorative ? undefined : "img"}
+        aria-hidden={decorative || undefined}
+        aria-label={decorative ? undefined : "Image unavailable"}>
+        <ImageOff size={decorative ? 18 : 35} aria-hidden="true" />
+        {!decorative && <span>Image unavailable</span>}
+      </div>
     );
-  }, [selectedVariant?.id, currentInventory.quantityAvailable]);
-
-  const showNotice = (message) => {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 2200);
-  };
-
-  const chooseColour = (colour) => {
-    setSelectedColour(colour);
-    setActiveImageIndex(0);
-
-    const sameSizeVariant = variants.find(
-      (variant) =>
-        variant.optionIds.colour === colour.id &&
-        variant.optionIds.shoeSize === selectedSize &&
-        variant.inventory.inStock,
-    );
-
-    if (!sameSizeVariant) {
-      const nextAvailableVariant = variants.find(
-        (variant) =>
-          variant.optionIds.colour === colour.id && variant.inventory.inStock,
-      );
-      setSelectedSize(nextAvailableVariant?.optionIds.shoeSize ?? null);
-    }
-  };
-
-  const getSizeVariant = (sizeId) =>
-    variants.find(
-      (variant) =>
-        variant.optionIds.colour === selectedColour.id &&
-        variant.optionIds.shoeSize === sizeId,
-    );
-
-  const checkDelivery = () => {
-    setDeliveryMessage(
-      /^\d{6}$/.test(pincode)
-        ? `Delivery available · Arrives in ${product.delivery.minimumDays}–${product.delivery.maximumDays} working days`
-        : "Please enter a valid 6-digit pincode",
-    );
-  };
-
-  const shareProduct = async () => {
-    const shareData = {
-      title: product.name,
-      text: product.shortDescription,
-      url: window.location.href,
-    };
-
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-        showNotice("Product shared");
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        showNotice("Product link copied");
-      }
-    } catch (error) {
-      if (error?.name !== "AbortError")
-        showNotice("Unable to share this product");
-    }
-  };
+  }
 
   return (
-    <>
-      <div className="breadcrumb" aria-label="Breadcrumb">
-        <a href="#">Home</a>
-        <span>/</span>
-        <a href="#">{product.category.name}</a>
-        <span>/</span>
-        <a href="#">{product.category.subcategory.name}</a>
-        <span>/</span>
-        <b>{product.name}</b>
+    <img
+      src={image.url}
+      alt={decorative ? "" : image.altText || name}
+      loading={lazy ? "lazy" : "eager"}
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+// The key of this component changes when the selected gallery changes.
+// No stale thumbnail index can point to a different variant's gallery.
+function ProductGallery({ product, liked, onLike }) {
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  const images = product.images || [];
+  const currentIndex = Math.min(
+    activeImageIndex,
+    Math.max(0, images.length - 1),
+  );
+  const image = images[currentIndex] || product.primaryImage || null;
+  const variant = product.selectedVariant;
+  const badge = !variant.isInStock
+    ? "Out of stock"
+    : variant.isLowStock
+      ? "Low stock"
+      : product.productFeatured
+        ? "Featured"
+        : "";
+
+  return (
+    <div className="gallery-column">
+      <div className="thumbnail-list" aria-label="Product gallery">
+        {images.map((item, index) => (
+          <button
+            type="button"
+            key={`${item.url}-${index}`}
+            className={currentIndex === index ? "active" : ""}
+            aria-pressed={index === currentIndex}
+            aria-label={`View image ${index + 1}`}
+            onClick={() => setActiveImageIndex(index)}>
+            <ProductImage image={item} name="" decorative lazy />
+          </button>
+        ))}
       </div>
 
-      <section className="product-layout">
-        <div className="gallery-column">
-          <div className="thumbnail-list" aria-label="Product gallery">
-            {selectedColour.images.map((image, index) => (
-              <button
-                type="button"
-                key={image.id}
-                className={activeImageIndex === index ? "active" : ""}
-                onClick={() => setActiveImageIndex(index)}
-                aria-label={`View image ${index + 1}`}>
-                <img src={image.url} alt="" />
-              </button>
-            ))}
+      <div className="main-image-panel">
+        {badge && <span className="image-badge">{badge}</span>}
+        <button
+          type="button"
+          className={`gallery-heart ${liked ? "liked" : ""}`}
+          onClick={onLike}
+          aria-pressed={liked}
+          title="Temporary wishlist selection"
+          aria-label={
+            liked ? "Unmark saved product" : "Mark product for this visit"
+          }>
+          {liked ? "♥" : "♡"}
+        </button>
+        <ProductImage
+          key={image?.url || "missing"}
+          image={image}
+          name={product.productName}
+        />
+        {images.length > 0 && (
+          <div className="gallery-count">
+            {currentIndex + 1} / {images.length}
           </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
-          <div className="main-image-panel">
-            <span className="image-badge">{product.badge}</span>
-            <button
-              type="button"
-              className={`gallery-heart ${liked ? "liked" : ""}`}
-              onClick={() => setLiked((current) => !current)}
-              aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}>
-              {liked ? "♥" : "♡"}
-            </button>
-            <img
-              src={selectedColour.images[activeImageIndex].url}
-              className={`gallery-view-${activeImageIndex}`}
-              alt={selectedColour.images[activeImageIndex].alt}
-            />
-            <div className="gallery-count">
-              {activeImageIndex + 1} / {selectedColour.images.length}
-            </div>
-          </div>
-        </div>
-
-        <aside className="product-summary">
-          <div className="product-label-row">
-            <span>{product.category.name.toUpperCase()}</span>
-            <span
-              className={`stock-dot ${currentInventory.inStock ? "" : "out-of-stock"}`}>
-              {currentInventory.statusText}
-            </span>
-          </div>
-          <div className="product-title-row">
-            <h1>{product.name}</h1>
-            <button
-              type="button"
-              className="share-product-button"
-              onClick={shareProduct}
-              aria-label={`Share ${product.name}`}>
-              <span>↗</span> Share
-            </button>
-          </div>
-          <p className="product-subtitle">{product.shortDescription}</p>
-          <a className="rating-pill" href="#reviews">
-            <b>★ {product.rating.average}</b>
-            <span>{product.rating.totalReviews} verified reviews</span>
-            <span>›</span>
-          </a>
-          <div className="price-line">
-            <strong>
-              ₹{currentPricing.sellingPrice.toLocaleString("en-IN")}
-            </strong>
-            <del>₹{currentPricing.originalPrice.toLocaleString("en-IN")}</del>
-            <span>{currentPricing.discountPercentage}% off</span>
-          </div>
-          <p className="tax-note">Inclusive of all taxes</p>
-
-          <div className="selector-block">
+function VariantOptions({ product, onVariantChange }) {
+  return (
+    <>
+      {(product.variantOptions || []).map((group) => {
+        const options = group.options || [];
+        const selected = options.find((option) => option.selected);
+        return (
+          <div className="selector-block" key={group.attributeId}>
             <div className="selector-title">
               <span>
-                Colour: <b>{selectedColour.name}</b>
+                {group.attributeName}:{" "}
+                <b>
+                  {selected?.label || labelFor(group.selectedValue)}
+                  {group.attributeUnit ? ` ${group.attributeUnit}` : ""}
+                </b>
               </span>
             </div>
-            <div className="color-options">
-              {colourGroup.options.map((colour) => (
-                <button
-                  type="button"
-                  key={colour.id}
-                  className={selectedColour.id === colour.id ? "selected" : ""}
-                  onClick={() => chooseColour(colour)}
-                  aria-label={colour.name}>
-                  <span style={{ backgroundColor: colour.value }} />
-                </button>
-              ))}
-            </div>
-          </div>
+            <div className="size-options customer-variant-options">
+              {options.map((option) => {
+                const validColor =
+                  group.attributeType === "Color" &&
+                  /^#[0-9a-f]{6}$/i.test(option.colorCode || "");
+                const label = option.label || labelFor(option.value);
 
-          <div className="selector-block">
-            <div className="selector-title">
-              <span>{sizeGroup.name}</span>
-              <button type="button" className="text-button">
-                Size guide
-              </button>
-            </div>
-            <div className="size-options">
-              {sizeGroup.options.map((size) => {
-                const sizeVariant = getSizeVariant(size.id);
-                const isAvailable = Boolean(sizeVariant?.inventory.inStock);
-
+                // recommendedVariantId always refers to a real active SKU.
+                // Clicking an incompatible option can adjust other attributes
+                // to that real SKU, rather than inventing a combination.
+                // Allow viewing sold-out SKUs, but prevent purchasing them.
                 return (
                   <button
                     type="button"
-                    key={size.id}
-                    disabled={!isAvailable}
-                    className={selectedSize === size.id ? "selected" : ""}
-                    onClick={() => setSelectedSize(size.id)}>
-                    {size.name}
+                    key={JSON.stringify(option.value)}
+                    className={`${option.selected ? "selected" : ""} ${option.isInStock ? "" : "customer-option-soldout"}`}
+                    disabled={!option.recommendedVariantId}
+                    aria-pressed={Boolean(option.selected)}
+                    title={
+                      option.isCompatible
+                        ? option.isCompatibleInStock
+                          ? label
+                          : `${label} — out of stock for current selection`
+                        : `${label} — other options may change`
+                    }
+                    onClick={() =>
+                      onVariantChange(option.recommendedVariantId)
+                    }>
+                    {validColor && (
+                      <i
+                        aria-hidden="true"
+                        style={{ backgroundColor: option.colorCode }}
+                      />
+                    )}
+                    {label}
+                    {!option.isInStock && <small>Sold out</small>}
                   </button>
                 );
               })}
             </div>
           </div>
+        );
+      })}
+    </>
+  );
+}
 
-          <div className="purchase-actions">
-            <div className="quantity-control" aria-label="Quantity">
-              <button
-                type="button"
-                onClick={() => setQuantity((value) => Math.max(1, value - 1))}>
-                −
-              </button>
-              <span>{quantity}</span>
-              <button
-                type="button"
-                disabled={
-                  !currentInventory.inStock ||
-                  quantity >= currentInventory.quantityAvailable
-                }
-                onClick={() =>
-                  setQuantity((value) =>
-                    Math.min(value + 1, currentInventory.quantityAvailable),
-                  )
-                }>
-                +
-              </button>
-            </div>
-            <button
-              type="button"
-              className="add-to-bag"
-              disabled={!currentInventory.inStock}
-              onClick={() =>
-                showNotice(
-                  `${quantity} item${quantity > 1 ? "s" : ""} added to your bag`,
-                )
-              }>
-              {currentInventory.inStock
-                ? `Add to bag · ₹${total.toLocaleString("en-IN")}`
-                : "Out of stock"}
-            </button>
-          </div>
+function PurchaseActions({ product, onAdd, onBuy }) {
+  const variant = product.selectedVariant;
+  const price = variant.variantSellingPrice;
+  const availableStock = Number.isSafeInteger(variant.variantAvailableStock)
+    ? variant.variantAvailableStock
+    : 0;
+  const maxQuantity =
+    Number.isSafeInteger(price) && price > 0
+      ? Math.min(availableStock, Math.floor(Number.MAX_SAFE_INTEGER / price))
+      : 0;
+  const available = variant.isInStock === true && maxQuantity > 0;
+  const [requestedQuantity, setQuantity] = useState(1);
+  const quantity = available
+    ? Math.max(1, Math.min(requestedQuantity, maxQuantity))
+    : 0;
+
+  // A cart or checkout integration can supply a real async callback.
+  // Do not report a successful purchase before a backend confirms it.
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const invoke = async (mode, handler) => {
+    if (!available || busy || typeof handler !== "function") return;
+    setBusy(mode);
+    setError("");
+    try {
+      await handler({
+        productId: product._id,
+        variantId: variant._id,
+        quantity,
+      });
+    } catch (failure) {
+      setError(failure?.message || "Unable to complete this action.");
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const canAdd = typeof onAdd === "function";
+  const canBuy = typeof onBuy === "function";
+
+  return (
+    <>
+      <div className="purchase-actions">
+        <div className="quantity-control" aria-label="Quantity">
           <button
             type="button"
-            className="buy-now"
-            disabled={!currentInventory.inStock}
-            onClick={() => showNotice("Ready for secure checkout")}>
-            Buy now
+            aria-label="Decrease quantity"
+            disabled={!available || quantity <= 1 || Boolean(busy)}
+            onClick={() => setQuantity(Math.max(1, quantity - 1))}>
+            −
           </button>
+          <span>{quantity}</span>
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            disabled={!available || quantity >= maxQuantity || Boolean(busy)}
+            onClick={() => setQuantity(Math.min(quantity + 1, maxQuantity))}>
+            +
+          </button>
+        </div>
 
-          <div className="delivery-box">
-            <div>
-              <span className="delivery-icon">⌖</span>
-              <div>
-                <b>Check delivery</b>
-                <small>Enter your pincode for an estimated date</small>
-              </div>
-            </div>
-            <div className="pincode-row">
-              <input
-                value={pincode}
-                onChange={(event) =>
-                  setPincode(event.target.value.replace(/\D/g, "").slice(0, 6))
-                }
-                placeholder="6-digit pincode"
-                inputMode="numeric"
-                aria-label="Delivery pincode"
-              />
-              <button type="button" onClick={checkDelivery}>
-                Check
-              </button>
-            </div>
-            {deliveryMessage && <p>{deliveryMessage}</p>}
+        <button
+          type="button"
+          className="add-to-bag"
+          disabled={!available || !canAdd || Boolean(busy)}
+          onClick={() => invoke("cart", onAdd)}>
+          {!available
+            ? "Out of stock"
+            : busy === "cart"
+              ? "Adding…"
+              : `Add to bag · ${formatProductPrice(price * quantity)}`}
+        </button>
+      </div>
+      <button
+        type="button"
+        className="buy-now"
+        disabled={!available || !canBuy || Boolean(busy)}
+        onClick={() => invoke("buy", onBuy)}>
+        {busy === "buy" ? "Please wait…" : "Buy now"}
+      </button>
+
+      {available && variant.isLowStock && (
+        <p className="customer-view-muted">
+          Only {availableStock} left in stock.
+        </p>
+      )}
+      {!canAdd && !canBuy && available && (
+        <p className="customer-view-muted">
+          Cart and checkout integration is not available yet.
+        </p>
+      )}
+      {error && (
+        <p className="customer-view-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
+export default function ProductDetails({
+  product,
+  onVariantChange,
+  onAdd,
+  onBuy,
+}) {
+  const dispatch = useDispatch();
+  const [liked, setLiked] = useState(false);
+  const [openPanel, setOpenPanel] = useState("specifications");
+  const [notice, setNotice] = useState("");
+
+  const variant = product?.selectedVariant;
+  if (!variant) return null;
+
+  const name = product.productName;
+  const policy = product.productReturnPolicy || {};
+  const available =
+    variant.isInStock === true && variant.variantAvailableStock > 0;
+  const hasDiscount = variant.variantMRP > variant.variantSellingPrice;
+  const specifications = [
+    ...(product.productAttributes || []),
+    ...(variant.variantAttributes || []),
+  ];
+  const makeCategoryClick = (category) => (event) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    dispatch(
+      setCustomerProductFilters({
+        category: [category.categorySlug],
+        categoryId: [],
+        brand: [],
+        brandId: [],
+        attributes: {},
+        search: "",
+        minPrice: null,
+        maxPrice: null,
+        minRating: null,
+        inStock: null,
+        featured: null,
+      }),
+    );
+  };
+
+  const shareProduct = async () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("variantId", variant._id);
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: name,
+          text: product.productShortDescription,
+          url: url.href,
+        });
+        setNotice("Product shared.");
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url.href);
+        setNotice("Product link copied.");
+      } else {
+        setNotice("Copy the product link from your browser address bar.");
+      }
+    } catch (error) {
+      if (error?.name !== "AbortError")
+        setNotice("Unable to share the product.");
+    }
+  };
+
+  const panels = [
+    { id: "specifications", title: "Specifications", type: "specifications" },
+    { id: "policy", title: "Returns and replacement", type: "policy" },
+  ];
+
+  return (
+    <>
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <Link to="/">Home</Link>
+        <span>/</span>
+        <Link to="/products">Products</Link>
+        {(product.breadcrumbs || []).map((category) => (
+          <Fragment key={category._id}>
+            <span>/</span>
+            <Link to="/products" onClick={makeCategoryClick(category)}>
+              {category.categoryName}
+            </Link>
+          </Fragment>
+        ))}
+        <span>/</span>
+        <b aria-current="page">{name}</b>
+      </nav>
+
+      <section className="product-layout">
+        <ProductGallery
+          key={product.galleryId || variant.galleryId || variant._id}
+          product={product}
+          liked={liked}
+          onLike={() => setLiked((current) => !current)}
+        />
+
+        <aside className="product-summary">
+          <div className="product-label-row">
+            <span>{product.productCategory?.categoryName || "Product"}</span>
+            <span className={`stock-dot ${available ? "" : "out-of-stock"}`}>
+              {available ? "In stock" : "Out of stock"}
+            </span>
           </div>
+
+          <div className="product-title-row">
+            <h1>{name}</h1>
+            <button
+              type="button"
+              className="share-product-button"
+              onClick={shareProduct}
+              aria-label={`Share ${name}`}>
+              <span>↗</span> Share
+            </button>
+          </div>
+          {product.productBrand?.brandName && (
+            <p className="customer-view-muted">
+              {product.productBrand.brandName}
+            </p>
+          )}
+          {product.productShortDescription && (
+            <p className="product-subtitle">
+              {product.productShortDescription}
+            </p>
+          )}
+
+          <a className="rating-pill" href="#reviews">
+            <b>★ {Number(product.productAvgRating || 0).toFixed(1)}</b>
+            <span>{product.productTotalReviews || 0} reviews</span>
+            <span>›</span>
+          </a>
+
+          <div className="price-line">
+            <strong>{formatProductPrice(variant.variantSellingPrice)}</strong>
+            {hasDiscount && <del>{formatProductPrice(variant.variantMRP)}</del>}
+            {hasDiscount && variant.discountPercentage > 0 && (
+              <span>{Math.floor(variant.discountPercentage)}% off</span>
+            )}
+          </div>
+
+          <p className="customer-view-muted">SKU: {variant.variantSKU}</p>
+
+          <VariantOptions product={product} onVariantChange={onVariantChange} />
+
+          <PurchaseActions
+            key={variant._id}
+            product={product}
+            onAdd={onAdd}
+            onBuy={onBuy}
+          />
 
           <div className="trust-row">
             <div>
               <b>↺</b>
               <span>
-                {product.policies.returnDays}-day
-                <br />
-                returns
+                {policy.isReturnable
+                  ? `${policy.returnDays}-day returns`
+                  : "Not returnable"}
               </span>
             </div>
             <div>
-              <b>◇</b>
+              <b>⇄</b>
               <span>
-                Secure
-                <br />
-                payments
-              </span>
-            </div>
-            <div>
-              <b>✓</b>
-              <span>
-                Quality
-                <br />
-                checked
+                {policy.isReplaceable
+                  ? `${policy.replacementDays}-day replacement`
+                  : "No replacement"}
               </span>
             </div>
           </div>
         </aside>
       </section>
 
-      {/* <section className="offer-section">
-        <div className="section-heading"><div><span>SHOP SMARTER</span><h2>Offers for you</h2></div><p>Apply at checkout</p></div>
-        <div className="offer-grid">
-          {product.offers.map((offer) => <article key={offer.id}><div className="ticket-mark">%</div><div><b>{offer.title}</b><p>{offer.description}</p></div><button type="button" onClick={() => showNotice(`${offer.code} copied`)}>Copy</button></article>)}
-        </div>
-      </section> */}
-
-      <section className="details-section" id="details">
-        <div className="details-copy">
-          <span className="section-kicker">DETAILS</span>
-          <h2>Product Details</h2>
-          <p>{product.description}</p>
-          <div className="feature-list">
-            {product.highlights.map((highlight, index) => (
-              <div key={highlight}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <b>{highlight}</b>
-              </div>
-            ))}
+      {product.productDescription && (
+        <section className="details-section" id="details">
+          <div className="details-copy">
+            <h2>Product Details</h2>
+            {product.productDescription && (
+              <p className="customer-description">
+                {product.productDescription}
+              </p>
+            )}
           </div>
-        </div>
-        <div className="detail-image">
-          <img
-            src={selectedColour.images[0].url}
-            alt={`${product.name} in ${selectedColour.name}`}
-          />
-        </div>
-      </section>
+          <div className="detail-image">
+            <ProductImage
+              key={product.primaryImage?.url || "missing-primary"}
+              image={product.primaryImage}
+              name={name}
+              lazy
+            />
+          </div>
+        </section>
+      )}
 
       <section className="accordion-section">
-        {product.detailSections.map((section) => (
-          <article
-            key={section.id}
-            className={openPanel === section.id ? "open" : ""}>
-            <button
-              type="button"
-              onClick={() =>
-                setOpenPanel(openPanel === section.id ? "" : section.id)
-              }
-              aria-expanded={openPanel === section.id}>
-              <span>{section.title}</span>
-              <b>{openPanel === section.id ? "−" : "+"}</b>
-            </button>
-            {openPanel === section.id && <p>{section.content}</p>}
-          </article>
-        ))}
+        {panels.map((panel) => {
+          const open = openPanel === panel.id;
+          return (
+            <article key={panel.id} className={open ? "open" : ""}>
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpenPanel(open ? "" : panel.id)}>
+                <span>{panel.title}</span>
+                <b>{open ? "−" : "+"}</b>
+              </button>
+              {open &&
+                panel.type === "specifications" &&
+                (specifications.length ? (
+                  <dl className="customer-specifications">
+                    {specifications.map((attribute, index) => (
+                      <div key={`${attribute.attributeId}-${index}`}>
+                        <dt>{attribute.attributeName || "Option"}</dt>
+                        <dd>
+                          {attribute.displayValue ?? labelFor(attribute.value)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p>No additional specifications.</p>
+                ))}
+              {open && panel.type === "policy" && (
+                <p>
+                  {policy.isReturnable
+                    ? `Returns within ${policy.returnDays} days. `
+                    : "This product is not returnable. "}
+                  {policy.isReplaceable
+                    ? `Replacement within ${policy.replacementDays} days.`
+                    : "Replacement is not available."}
+                </p>
+              )}
+            </article>
+          );
+        })}
       </section>
 
-      <div
-        className={`toast ${notice ? "visible" : ""}`}
-        role="status"
-        aria-live="polite">
-        {notice}
-      </div>
+      {notice && (
+        <div className="toast visible" role="status" aria-live="polite">
+          {notice}{" "}
+          <button
+            type="button"
+            className="customer-notice-close"
+            onClick={() => setNotice("")}
+            aria-label="Dismiss message">
+            ×
+          </button>
+        </div>
+      )}
     </>
   );
 }

@@ -1,5 +1,3 @@
-
-
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -922,6 +920,73 @@ function FiltersDialog({ query, onClose, onApply, onReset }) {
 // MAIN ADMIN REVIEW PAGE
 // ==========================================
 
+// Keep the original header inside its horizontally scrolling table.
+function StickyReviewHeader({ children }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const header = ref.current;
+    const table = header.closest("table");
+    const topbar = table.closest(".ad-root")?.querySelector(".ad-header");
+    const mobile = window.matchMedia("(max-width: 800px)");
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      if (mobile.matches || !header.offsetHeight) {
+        header.style.removeProperty("transform");
+        return;
+      }
+
+      let top = 0;
+      if (
+        topbar &&
+        ["sticky", "fixed"].includes(getComputedStyle(topbar).position)
+      ) {
+        const bar = topbar.getBoundingClientRect();
+        if (bar.top <= 0) top = Math.max(0, bar.bottom);
+      }
+      const bounds = table.getBoundingClientRect();
+      const distance = Math.min(
+        Math.max(0, top - bounds.top),
+        Math.max(0, bounds.height - header.offsetHeight),
+      );
+      const transform = distance ? `translateY(${distance}px)` : "";
+      if (header.style.transform !== transform)
+        header.style.transform = transform;
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(table);
+    observer.observe(header);
+    observer.observe(table.parentElement);
+    const page = table.closest(".ar-page");
+    if (page) observer.observe(page);
+    if (topbar) observer.observe(topbar);
+
+    window.addEventListener("scroll", schedule, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+      header.style.removeProperty("transform");
+    };
+  }, []);
+
+  return <thead ref={ref}>{children}</thead>;
+}
+
 export default function AllReviews() {
   const dispatch = useDispatch();
   const query = useSelector(selectAdminReviewQuery);
@@ -978,6 +1043,16 @@ export default function AllReviews() {
 
   return (
     <section className="ar-page">
+      <style>{`
+        @media (min-width: 801px) {
+          .ad-root .ar-page .ar-table > thead {
+            position: relative;
+            z-index: 3;
+            background: #f7f9fb;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+          }
+        }
+      `}</style>
       <div className="ad-heading">
         <div>
           <h1>Product reviews</h1>
@@ -1111,7 +1186,7 @@ export default function AllReviews() {
         )}
         {items.length > 0 && (
           <table className="ar-table">
-            <thead>
+            <StickyReviewHeader>
               <tr>
                 {[
                   "Product",
@@ -1128,7 +1203,7 @@ export default function AllReviews() {
                   </th>
                 ))}
               </tr>
-            </thead>
+            </StickyReviewHeader>
             <tbody>
               {items.map((review) => (
                 <tr key={review._id}>

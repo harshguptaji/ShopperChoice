@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
-import { RefreshCw, CheckCircle2, XCircle } from "lucide-react";
+import { Filter, X, RefreshCw, CheckCircle2, XCircle } from "lucide-react";
 
 import { Table, Badge, Heading } from "../../components/Common";
 
@@ -25,6 +25,15 @@ const USER_ROLES = [
   "DistributorManager",
   "SupportManager",
 ];
+
+const FILTER_DEFAULTS = {
+  status: "",
+  role: "",
+  emailVerified: "",
+  mobileVerified: "",
+  sort: "latest",
+  limit: 20,
+};
 
 // GENERATE PROFILE INITIALS
 
@@ -74,6 +83,91 @@ function ContactDetails({ value, verified }) {
 
         {verified ? "Verified" : "Not verified"}
       </small>
+    </div>
+  );
+}
+
+// The shared table has horizontal scroll wrappers. Move its real header
+// vertically so the column widths and sideways scrolling stay in sync.
+function UsersTableFrame({ children }) {
+  const frame = useRef(null);
+
+  useEffect(() => {
+    const wrapper = frame.current;
+    const table = wrapper.querySelector("table");
+    const heading = table?.tHead;
+    if (!heading) return;
+
+    const topbar = wrapper.closest(".ad-root")?.querySelector(".ad-header");
+    let pending = 0;
+    function update() {
+      pending = 0;
+      const height = heading.offsetHeight;
+      if (!height) {
+        heading.style.removeProperty("transform");
+        return;
+      }
+
+      let top = 0;
+      if (
+        topbar &&
+        ["fixed", "sticky"].includes(getComputedStyle(topbar).position)
+      ) {
+        const rect = topbar.getBoundingClientRect();
+        if (rect.top <= 0) top = Math.max(0, rect.bottom);
+      }
+
+      const bounds = table.getBoundingClientRect();
+      const y = Math.min(
+        Math.max(0, top - bounds.top),
+        Math.max(0, bounds.height - height),
+      );
+      const transform = y > 0 ? "translateY(" + y + "px)" : "";
+      if (heading.style.transform !== transform)
+        heading.style.transform = transform;
+    }
+
+    function schedule() {
+      if (!pending) pending = window.requestAnimationFrame(update);
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(table);
+    observer.observe(heading);
+    observer.observe(wrapper.parentElement);
+    if (topbar) observer.observe(topbar);
+    window.addEventListener("scroll", schedule, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(pending);
+      heading.style.removeProperty("transform");
+    };
+  }, []);
+
+  return (
+    <div ref={frame} className="ad-users-table">
+      <style>{`
+        @media (min-width: 801px) {
+          .ad-root .ad-all-users .ad-users-table thead {
+            position: relative;
+            z-index: 3;
+            background: #f8f9fb;
+            box-shadow: 0 1px 0 #dde3eb, 0 3px 6px rgba(15, 23, 42, .05);
+          }
+          .ad-root .ad-all-users .ad-users-table thead th {
+            background: #f8f9fb;
+          }
+        }
+      `}</style>
+      {children}
     </div>
   );
 }
@@ -137,11 +231,42 @@ export default function AllUsers() {
     sort,
   ]);
 
-  // HANDLE FILTER CHANGES
+  // Keep popup edits separate from the applied API query.
+  const dialogRef = useRef(null);
+  const [draft, setDraft] = useState(FILTER_DEFAULTS);
+  const applied = { status, role, emailVerified, mobileVerified, sort, limit };
+  const filterCount = Object.keys(FILTER_DEFAULTS).filter(
+    (field) => applied[field] !== FILTER_DEFAULTS[field],
+  ).length;
 
-  function handleFilterChange(setter, value) {
-    setter(value);
+  function openFilters() {
+    setDraft(applied);
+    dialogRef.current.showModal();
+  }
+
+  function closeFilters() {
+    dialogRef.current.close();
+  }
+
+  function changeDraft(event) {
+    const { name, value } = event.target;
+    setDraft((previous) => ({
+      ...previous,
+      [name]: name === "limit" ? Number(value) : value,
+    }));
+  }
+
+  function applyFilters(event) {
+    event.preventDefault();
+    setStatus(draft.status);
+    setRole(draft.role);
+    setEmailVerified(draft.emailVerified);
+    setMobileVerified(draft.mobileVerified);
+    setSort(draft.sort);
+    setLimit(draft.limit);
+    setDebouncedSearch(search.trim());
     setPage(1);
+    closeFilters();
   }
 
   // RESET ALL FILTERS
@@ -219,92 +344,125 @@ export default function AllUsers() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        {/* ACCOUNT STATUS FILTER */}
-
-        <select
-          aria-label="User status"
-          value={status}
-          onChange={(e) => handleFilterChange(setStatus, e.target.value)}>
-          <option value="">All statuses</option>
-
-          {USER_STATUSES.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-
-        {/* USER ROLE FILTER */}
-
-        <select
-          aria-label="User role"
-          value={role}
-          onChange={(e) => handleFilterChange(setRole, e.target.value)}>
-          <option value="">All roles</option>
-
-          {USER_ROLES.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-
-        {/* EMAIL VERIFICATION FILTER */}
-
-        <select
-          aria-label="Email verification"
-          value={emailVerified}
-          onChange={(e) =>
-            handleFilterChange(setEmailVerified, e.target.value)
-          }>
-          <option value="">All emails</option>
-          <option value="true">Email verified</option>
-          <option value="false">Email not verified</option>
-        </select>
-
-        {/* MOBILE VERIFICATION FILTER */}
-
-        <select
-          aria-label="Mobile verification"
-          value={mobileVerified}
-          onChange={(e) =>
-            handleFilterChange(setMobileVerified, e.target.value)
-          }>
-          <option value="">All mobiles</option>
-          <option value="true">Mobile verified</option>
-          <option value="false">Mobile not verified</option>
-        </select>
-
-        {/* SORTING */}
-
-        <select
-          aria-label="Sort users"
-          value={sort}
-          onChange={(e) => handleFilterChange(setSort, e.target.value)}>
-          <option value="latest">Latest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
-
-        {/* RECORDS PER PAGE */}
-
-        <select
-          aria-label="Users per page"
-          value={limit}
-          onChange={(e) =>
-            handleFilterChange(setLimit, Number(e.target.value))
-          }>
-          <option value={10}>10 per page</option>
-          <option value={20}>20 per page</option>
-          <option value={50}>50 per page</option>
-          <option value={100}>100 per page</option>
-        </select>
-
-        {/* RESET FILTERS */}
-
-        <button type="button" className="ad-button" onClick={resetFilters}>
-          Reset filters
+        <button
+          type="button"
+          className="ad-uf-trigger"
+          aria-haspopup="dialog"
+          aria-controls="ad-user-filters"
+          onClick={openFilters}>
+          <Filter size={17} aria-hidden="true" />
+          Filters
+          {filterCount > 0 && (
+            <span className="ad-uf-count">{filterCount}</span>
+          )}
         </button>
       </div>
+
+      <dialog
+        ref={dialogRef}
+        id="ad-user-filters"
+        className="ad-uf-dialog"
+        aria-labelledby="ad-uf-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeFilters();
+        }}>
+        <form onSubmit={applyFilters}>
+          <header className="ad-uf-header">
+            <h2 id="ad-uf-title">Filter users</h2>
+            <button
+              type="button"
+              aria-label="Close filters"
+              onClick={closeFilters}>
+              <X size={20} aria-hidden="true" />
+            </button>
+          </header>
+
+          <div className="ad-uf-fields">
+            <label>
+              <span>User status</span>
+              <select name="status" value={draft.status} onChange={changeDraft}>
+                <option value="">All statuses</option>
+
+                {USER_STATUSES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              <span>User role</span>
+              <select name="role" value={draft.role} onChange={changeDraft}>
+                <option value="">All roles</option>
+
+                {USER_ROLES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              <span>Email verification</span>
+              <select
+                name="emailVerified"
+                value={draft.emailVerified}
+                onChange={changeDraft}>
+                <option value="">All emails</option>
+                <option value="true">Email verified</option>
+                <option value="false">Email not verified</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Mobile verification</span>
+              <select
+                name="mobileVerified"
+                value={draft.mobileVerified}
+                onChange={changeDraft}>
+                <option value="">All mobiles</option>
+                <option value="true">Mobile verified</option>
+                <option value="false">Mobile not verified</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Sort users</span>
+              <select name="sort" value={draft.sort} onChange={changeDraft}>
+                <option value="latest">Latest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Users per page</span>
+              <select name="limit" value={draft.limit} onChange={changeDraft}>
+                <option value={10}>10 per page</option>
+                <option value={20}>20 per page</option>
+                <option value={50}>50 per page</option>
+                <option value={100}>100 per page</option>
+              </select>
+            </label>
+          </div>
+
+          <footer className="ad-uf-footer">
+            <button
+              type="button"
+              className="ad-uf-reset"
+              onClick={() => setDraft(FILTER_DEFAULTS)}>
+              Reset
+            </button>
+            <button type="button" onClick={closeFilters}>
+              Cancel
+            </button>
+            <button type="submit" className="ad-uf-apply">
+              Apply filters
+            </button>
+          </footer>
+        </form>
+      </dialog>
 
       {/* TOTAL USERS AND RECORD COUNT */}
 
@@ -364,7 +522,7 @@ export default function AllUsers() {
       ) : (
         /* USERS TABLE */
 
-        <div className="ad-users-table">
+        <UsersTableFrame>
           <Table
             headers={[
               "S.No.",
@@ -453,7 +611,7 @@ export default function AllUsers() {
               </Link>,
             ])}
           />
-        </div>
+        </UsersTableFrame>
       )}
 
       {/* SERVER-SIDE PAGINATION */}

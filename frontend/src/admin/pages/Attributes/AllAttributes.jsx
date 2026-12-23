@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -41,6 +41,65 @@ const INITIAL_FILTERS = {
   isVariantAttribute: "",
   sort: "latest",
 };
+
+// Keep the original header inside its horizontally scrolling table.
+function StickyAttributeHeader({ children }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const header = ref.current;
+    const table = header.closest("table");
+    const topbar = table.closest(".ad-root")?.querySelector(".ad-header");
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      if (!header.offsetHeight) {
+        header.style.removeProperty("transform");
+        return;
+      }
+
+      let top = 0;
+      if (topbar && ["sticky", "fixed"].includes(getComputedStyle(topbar).position)) {
+        const bar = topbar.getBoundingClientRect();
+        if (bar.top <= 0) top = Math.max(0, bar.bottom);
+      }
+      const bounds = table.getBoundingClientRect();
+      const distance = Math.min(
+        Math.max(0, top - bounds.top),
+        Math.max(0, bounds.height - header.offsetHeight),
+      );
+      const transform = distance ? `translateY(${distance}px)` : "";
+      if (header.style.transform !== transform) header.style.transform = transform;
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(table);
+    observer.observe(header);
+    observer.observe(table.parentElement);
+    const page = table.closest(".ad-attr-page");
+    if (page) observer.observe(page);
+    if (topbar) observer.observe(topbar);
+
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+      header.style.removeProperty("transform");
+    };
+  }, []);
+
+  return <thead ref={ref}>{children}</thead>;
+}
 
 // ==========================================
 // COMPONENT
@@ -548,20 +607,41 @@ export default function AllAttributes() {
           /* ATTRIBUTE TABLE */
 
           <div className="ad-attr-table-wrapper">
+            <style>{`
+              .ad-root .ad-attr-page .ad-attr-table-wrapper .ad-attr-table thead {
+                position: relative;
+                z-index: 3;
+                background: #f8f9fb;
+                box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+              }
+              /* Keep the header and body aligned across the shared mobile breakpoint. */
+              @media (max-width: 800px) {
+                .ad-root .ad-attr-page table.ad-attr-table { display: table; min-width: 850px; }
+                .ad-root .ad-attr-page .ad-attr-table thead { display: table-header-group; }
+                .ad-root .ad-attr-page .ad-attr-table tbody { display: table-row-group; }
+                .ad-root .ad-attr-page .ad-attr-table tr { display: table-row; width: auto; }
+                .ad-root .ad-attr-page .ad-attr-table :is(th, td) {
+                  display: table-cell;
+                  width: auto;
+                  padding: 12px 14px;
+                }
+                .ad-root .ad-attr-page .ad-attr-table td::before { display: none; }
+              }
+            `}</style>
             <table className="ad-attr-table">
-              <thead>
+              <StickyAttributeHeader>
                 <tr>
-                  <th>S.No.</th>
-                  <th>Attribute Name</th>
-                  <th>Type</th>
-                  <th>Options</th>
-                  <th>Filterable</th>
-                  <th>Variant</th>
-                  <th>Sort Order</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th scope="col">S.No.</th>
+                  <th scope="col">Attribute Name</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Options</th>
+                  <th scope="col">Filterable</th>
+                  <th scope="col">Variant</th>
+                  <th scope="col">Sort Order</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
                 </tr>
-              </thead>
+              </StickyAttributeHeader>
 
               <tbody>
                 {attributes.map((attribute, index) => {

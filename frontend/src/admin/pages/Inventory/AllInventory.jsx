@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import {
@@ -66,6 +66,78 @@ const canAdjustStock = (row) =>
   row.variantReservedStock >= 0 &&
   row.variantStock >= row.variantReservedStock;
 
+// Move the real header within its table to preserve horizontal alignment.
+function InventoryHeader({ children }) {
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const table = header.closest("table");
+    const page = table.closest(".ad-inv-page");
+    const topbar = table.closest(".ad-root")?.querySelector(".ad-header");
+    const mobile = window.matchMedia("(max-width: 800px)");
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      if (mobile.matches || !header.offsetHeight) {
+        header.style.removeProperty("transform");
+        return;
+      }
+
+      let top = 0;
+      if (
+        topbar &&
+        ["fixed", "sticky"].includes(getComputedStyle(topbar).position)
+      ) {
+        const bar = topbar.getBoundingClientRect();
+        if (bar.top <= 0) top = Math.max(0, bar.bottom);
+      }
+
+      const bounds = table.getBoundingClientRect();
+      const offset = Math.min(
+        Math.max(0, top - bounds.top),
+        Math.max(0, bounds.height - header.offsetHeight),
+      );
+      const transform = offset ? `translateY(${offset}px)` : "";
+      if (header.style.transform !== transform)
+        header.style.transform = transform;
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(table);
+    observer.observe(header);
+    observer.observe(table.parentElement);
+    if (page) observer.observe(page);
+    if (topbar) observer.observe(topbar);
+
+    window.addEventListener("scroll", schedule, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+      header.style.removeProperty("transform");
+    };
+  }, []);
+
+  return (
+    <thead ref={headerRef} className="ad-inv-sticky-head">
+      {children}
+    </thead>
+  );
+}
+
 export default function AllInventory() {
   const [adjustment, setAdjustment] = useState(null);
   const onAdjust = (row, direction) => {
@@ -132,6 +204,16 @@ export default function AllInventory() {
   const count = Object.values(filters).filter(Boolean).length;
   return (
     <div className="ad-inv-page">
+      <style>{`
+        @media (min-width: 801px) {
+          .ad-root .ad-inv-page .ad-inv-table > .ad-inv-sticky-head {
+            position: relative;
+            z-index: 2;
+            background: #f8fafc;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+          }
+        }
+      `}</style>
       <header className="ad-inv-header">
         <div>
           <h1>Inventory Management</h1>
@@ -272,7 +354,7 @@ export default function AllInventory() {
         ) : (
           <div className="ad-inv-table-wrap">
             <table className="ad-inv-table">
-              <thead>
+              <InventoryHeader>
                 <tr>
                   {[
                     "Product / Variant",
@@ -283,10 +365,12 @@ export default function AllInventory() {
                     "Stock Status",
                     "Actions",
                   ].map((h) => (
-                    <th key={h}>{h}</th>
+                    <th scope="col" key={h}>
+                      {h}
+                    </th>
                   ))}
                 </tr>
-              </thead>
+              </InventoryHeader>
               <tbody>
                 {items.length === 0 ? (
                   <tr>

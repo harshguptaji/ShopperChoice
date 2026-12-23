@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -493,6 +494,66 @@ const CategoryTreeNode = ({
 // ==========================================
 // MAIN CATEGORY MANAGEMENT PAGE
 // ==========================================
+
+// Move the real header within its table to preserve horizontal alignment.
+function CategoryTableHeader({ children }) {
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const table = header.closest("table");
+    const page = table.closest(".ad-cat-page");
+    const topbar = table.closest(".ad-root")?.querySelector(".ad-header");
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      if (!header.offsetHeight) {
+        header.style.removeProperty("transform");
+        return;
+      }
+
+      let top = 0;
+      if (topbar && ["fixed", "sticky"].includes(getComputedStyle(topbar).position)) {
+        const bar = topbar.getBoundingClientRect();
+        if (bar.top <= 0) top = Math.max(0, bar.bottom);
+      }
+
+      const bounds = table.getBoundingClientRect();
+      const offset = Math.min(
+        Math.max(0, top - bounds.top),
+        Math.max(0, bounds.height - header.offsetHeight),
+      );
+      const transform = offset ? `translateY(${offset}px)` : "";
+      if (header.style.transform !== transform) header.style.transform = transform;
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(table);
+    observer.observe(header);
+    observer.observe(table.parentElement);
+    if (page) observer.observe(page);
+    if (topbar) observer.observe(topbar);
+
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+      header.style.removeProperty("transform");
+    };
+  }, []);
+
+  return <thead ref={headerRef} className="ad-cat-sticky-head">{children}</thead>;
+}
 
 const AllCategories = () => {
   const dispatch = useDispatch();
@@ -1364,26 +1425,46 @@ const AllCategories = () => {
             ) : (
               <>
                 <div className="ad-cat-table-wrapper">
+                  <style>{`
+                    .ad-root .ad-cat-page .ad-cat-table > thead.ad-cat-sticky-head {
+                      position: relative;
+                      z-index: 3;
+                      background: #f8f9fb;
+                      box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+                    }
+                    @media (max-width: 800px) {
+                      .ad-root .ad-cat-page table.ad-cat-table { display: table; min-width: 850px; }
+                      .ad-root .ad-cat-page .ad-cat-table thead { display: table-header-group; }
+                      .ad-root .ad-cat-page .ad-cat-table tbody { display: table-row-group; }
+                      .ad-root .ad-cat-page .ad-cat-table tr { display: table-row; width: auto; }
+                      .ad-root .ad-cat-page .ad-cat-table :is(th, td) {
+                        display: table-cell;
+                        width: auto;
+                        padding: 12px 14px;
+                      }
+                      .ad-root .ad-cat-page .ad-cat-table td::before { display: none; }
+                    }
+                  `}</style>
                   <table className="ad-cat-table">
-                    <thead>
+                    <CategoryTableHeader>
                       <tr>
-                        <th>Category</th>
+                        <th scope="col">Category</th>
 
-                        <th>
+                        <th scope="col">
                           Parent Category
                         </th>
 
-                        <th>Attributes</th>
+                        <th scope="col">Attributes</th>
 
-                        <th>Status</th>
+                        <th scope="col">Status</th>
 
-                        <th>Featured</th>
+                        <th scope="col">Featured</th>
 
-                        <th>Sort Order</th>
+                        <th scope="col">Sort Order</th>
 
-                        <th>Action</th>
+                        <th scope="col">Action</th>
                       </tr>
-                    </thead>
+                    </CategoryTableHeader>
 
                     <tbody>
                       {categories.map(

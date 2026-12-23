@@ -2137,15 +2137,11 @@
   }
 }
 
-
-
-
 /* ==========================================
    CATEGORY & ATTRIBUTE RESPONSIVE TABLE FIX
 ========================================== */
 
 @media (max-width: 792px) {
-
   .ad-root .ad-main {
     min-width: 0;
     max-width: 100%;
@@ -2275,5 +2271,211 @@
     justify-content: center;
     width: auto;
     white-space: nowrap;
+  }
+}
+
+/* All Users: same modal and toolbar at every viewport width. */
+.ad-root .ad-all-users .ad-users-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.ad-root .ad-all-users .ad-users-toolbar .ad-users-search {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+}
+
+.ad-root .ad-all-users .ad-users-toolbar .ad-uf-trigger,
+.ad-root .ad-all-users .ad-uf-footer .ad-uf-apply {
+  background: var(--blue, #1557d5);
+  border: 1px solid var(--blue, #1557d5);
+  color: white;
+  white-space: nowrap;
+  min-height: 44px;
+  border-radius: 9px;
+}
+
+.ad-root .ad-all-users .ad-users-toolbar .ad-uf-trigger:hover,
+.ad-root .ad-all-users .ad-uf-footer .ad-uf-apply:hover {
+  background: #1047b1;
+  border-color: #1047b1;
+  color: white;
+}
+
+.ad-uf-count {
+  display: inline-grid;
+  min-width: 21px;
+  height: 21px;
+  padding-inline: 4px;
+  place-items: center;
+  background: white;
+  color: #1557d5;
+  font-size: 12px;
+  border-radius: 20px;
+}
+
+body:has(.ad-all-users .ad-uf-dialog[open]) {
+  overflow: hidden;
+}
+
+.ad-root .ad-all-users dialog.ad-uf-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(560px, calc(100% - 28px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #223047;
+  box-shadow: 0 24px 72px rgba(15, 23, 42, 0.24);
+  overflow: auto;
+}
+
+.ad-root .ad-uf-dialog:not([open]) {
+  display: none;
+}
+
+.ad-root .ad-uf-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.47);
+  backdrop-filter: blur(3px);
+}
+
+.ad-root .ad-uf-dialog > form {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  max-height: inherit;
+}
+
+.ad-root .ad-uf-header,
+.ad-root .ad-uf-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 22px;
+}
+
+.ad-root .ad-uf-header {
+  justify-content: space-between;
+  border-bottom: 1px solid #e6ebf2;
+}
+
+.ad-root .ad-uf-header h2 {
+  font-size: 20px;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.ad-root .ad-uf-header button {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.ad-root .ad-uf-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+  padding: 22px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ad-root .ad-uf-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin: 0;
+  color: #39485d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ad-root .ad-uf-fields label select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid #ccd5e0;
+  border-radius: 9px;
+  color: #182438;
+  background-color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.ad-root .ad-uf-fields label select:focus-visible {
+  outline: 2px solid #1557d5;
+  outline-offset: 2px;
+}
+
+.ad-root .ad-uf-footer {
+  border-top: 1px solid #e6ebf2;
+  background: #f8fafc;
+  justify-content: flex-end;
+}
+
+.ad-root .ad-uf-footer .ad-uf-reset {
+  margin-right: auto;
+  color: #1557d5;
+  border-color: transparent;
+  background: transparent;
+}
+
+@media (max-width: 520px) {
+  .ad-root .ad-uf-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+  .ad-root .ad-uf-fields label select {
+    font-size: 16px;
+  }
+  .ad-root .ad-uf-header,
+  .ad-root .ad-uf-footer {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .ad-root .ad-uf-footer button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .ad-root .ad-all-users .ad-users-toolbar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .ad-root .ad-all-users .ad-users-toolbar .ad-uf-trigger {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ad-root .ad-all-users .ad-users-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ad-root .ad-uf-footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-height: 320px) {
+  .ad-root .ad-uf-dialog > form {
+    max-height: none;
   }
 }

@@ -529,3 +529,726 @@
     width: 100%;
   }
 }
+
+/* Inventory controls. Keep these rules scoped so Admin.css can load in either order. */
+.ad-root .ad-inv-page {
+  --inv-control-line: #d4dce8;
+  --inv-control-ink: #27364d;
+  --inv-control-radius: 10px;
+}
+
+.ad-root .ad-inv-page .ad-inv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+}
+
+.ad-root .ad-inv-page .ad-inv-search {
+  flex: 1 1 280px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  gap: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid var(--inv-control-line);
+  border-radius: var(--inv-control-radius);
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.ad-root .ad-inv-page .ad-inv-search:hover {
+  border-color: #9daec7;
+}
+
+/* One focus indicator around the icon and input together. */
+.ad-root .ad-inv-page .ad-inv-search:focus-within {
+  color: var(--inv-blue);
+  border-color: var(--inv-blue);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(21, 87, 213, 0.13);
+}
+
+.ad-root .ad-inv-page .ad-inv-search input,
+.ad-root .ad-inv-page .ad-inv-search input:focus {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: #182537;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ad-root .ad-inv-page .ad-inv-search input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+.ad-root
+  .ad-inv-page
+  :is(.ad-inv-header, .ad-inv-toolbar, .ad-inv-actions, .ad-inv-pagination)
+  button,
+.ad-root .ad-inv-page :is(.ad-inv-toolbar, .ad-inv-pagination) select {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--inv-control-line);
+  border-radius: var(--inv-control-radius);
+  background: #fff;
+  color: var(--inv-control-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.ad-root .ad-inv-page .ad-inv-toolbar > select {
+  width: 178px;
+  flex: 0 1 178px;
+  padding: 0 10px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ad-root
+  .ad-inv-page
+  :is(.ad-inv-toolbar, .ad-inv-pagination)
+  button:hover:not(:disabled),
+.ad-root .ad-inv-page :is(.ad-inv-toolbar, .ad-inv-pagination) select:hover {
+  background: #f0f5ff;
+  color: var(--inv-blue);
+  border-color: #97b7f2;
+}
+
+.ad-root .ad-inv-page .ad-inv-header > button {
+  color: white;
+  background: var(--inv-blue);
+  border-color: var(--inv-blue);
+  padding: 0 17px;
+  box-shadow: 0 2px 5px rgba(21, 87, 213, 0.16);
+}
+
+.ad-root .ad-inv-page .ad-inv-header > button:hover:not(:disabled) {
+  color: #fff;
+  background: #1147ae;
+  border-color: #1147ae;
+}
+
+/* Reserve space for the Lucide icons even when shared buttons have padding. */
+.ad-root
+  .ad-inv-page
+  :is(.ad-inv-toolbar, .ad-inv-header, .ad-inv-actions, .ad-inv-pagination)
+  svg {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.ad-root .ad-inv-page .ad-inv-toolbar > button[aria-label^="Refresh"] {
+  flex: 0 0 44px;
+  width: 44px;
+  padding: 0;
+}
+
+.ad-root .ad-inv-page .ad-inv-actions {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ad-root .ad-inv-page .ad-inv-actions button,
+.ad-root .ad-inv-page .ad-inv-pagination button {
+  flex: 0 0 38px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 9px;
+}
+
+.ad-root .ad-inv-page .ad-inv-actions button[aria-label="Stock in"] {
+  --action: #147249;
+  --tint: #ecfaf2;
+  --line: #bce7cf;
+}
+
+.ad-root .ad-inv-page .ad-inv-actions button[aria-label="Stock out"] {
+  --action: #be303f;
+  --tint: #fff2f3;
+  --line: #facbd0;
+}
+
+.ad-root .ad-inv-page .ad-inv-actions button[aria-label="Variant history"] {
+  --action: var(--inv-blue);
+  --tint: #eef4ff;
+  --line: #c8dbff;
+}
+
+.ad-root .ad-inv-page .ad-inv-actions button {
+  color: var(--action, #334155);
+  background: var(--tint, #fff);
+  border-color: var(--line, #d4dce8);
+}
+
+.ad-root .ad-inv-page .ad-inv-actions button:hover:not(:disabled) {
+  color: #fff;
+  background: var(--action, #334155);
+  border-color: var(--action, #334155);
+}
+
+.ad-root .ad-inv-page .ad-inv-actions button svg {
+  stroke-width: 2.35;
+}
+
+.ad-root .ad-inv-page .ad-inv-pagination label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  gap: 8px;
+}
+
+.ad-root .ad-inv-page .ad-inv-pagination label select {
+  width: 78px;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 8px;
+}
+
+.ad-root
+  .ad-inv-page
+  :is(.ad-inv-toolbar, .ad-inv-actions, .ad-inv-pagination)
+  button:disabled {
+  color: #929fb2;
+  background: #f5f7fa;
+  border-color: #e4e9f0;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.ad-root
+  .ad-inv-page
+  :is(.ad-inv-header, .ad-inv-toolbar, .ad-inv-actions, .ad-inv-pagination)
+  :is(button, select):focus-visible {
+  outline: 2px solid var(--inv-blue);
+  outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  .ad-root .ad-inv-page .ad-inv-toolbar {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-search {
+    flex: 1 0 100%;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-search input {
+    font-size: 16px;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-toolbar > select {
+    flex: 1 1 160px;
+    width: auto;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-pagination > div {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ad-root .ad-inv-page .ad-inv-toolbar > button:first-of-type {
+    flex: 1 1 auto;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-toolbar > select {
+    flex-basis: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .ad-root .ad-inv-page .ad-inv-search:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* Mobile inventory only. Desktop tables and stock adjustment forms stay intact. */
+@media (max-width: 800px) {
+  .ad-root .ad-inv-page {
+    gap: 12px;
+    max-width: 100%;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-header {
+    gap: 10px;
+  }
+  .ad-root .ad-inv-page .ad-inv-header h1 {
+    font-size: 20px;
+  }
+  .ad-root .ad-inv-page .ad-inv-header p {
+    font-size: 12px;
+  }
+  .ad-root .ad-inv-page .ad-inv-header > button {
+    height: 42px;
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  /* One summary row and six compact counters. */
+  .ad-root .ad-inv-page .ad-inv-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px 6px;
+    padding: 9px 10px;
+    border-radius: 10px;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat:first-child {
+    grid-column: 1 / -1;
+    background: #eff5ff;
+    border-color: #d6e5ff;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat:not(:first-child) svg {
+    display: none;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat span {
+    flex: 1 1 72px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    color: #485870;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat strong {
+    font-size: 17px;
+    font-weight: 700;
+    color: #17253d;
+    max-width: 100%;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat:first-child strong {
+    color: #1557d5;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat:nth-child(6) strong {
+    color: #a45106;
+  }
+  .ad-root .ad-inv-page .ad-inv-stat:nth-child(7) strong {
+    color: #bb263c;
+  }
+  .ad-root .ad-inv-page .ad-inv-caption {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: -4px 2px 0;
+  }
+
+  /* Search, then Filters / Refresh / Sort in DOM and keyboard order. */
+  .ad-root .ad-inv-page .ad-inv-panel {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    max-width: 100%;
+  }
+  .ad-root .ad-inv-page .ad-inv-toolbar {
+    display: grid;
+    grid-template-columns: max-content 42px minmax(0, 1fr);
+    gap: 7px;
+    padding: 0;
+    margin-bottom: 12px;
+  }
+  .ad-root .ad-inv-page.ad-inv-history-page .ad-inv-toolbar {
+    grid-template-columns: minmax(0, 1fr) 42px;
+  }
+  .ad-root .ad-inv-page .ad-inv-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 0 11px;
+    height: 44px;
+    background: #fff;
+  }
+  .ad-root .ad-inv-page .ad-inv-search input::placeholder {
+    font-size: 13px;
+  }
+  .ad-root .ad-inv-page .ad-inv-toolbar > button,
+  .ad-root .ad-inv-page .ad-inv-toolbar > select {
+    min-height: 42px;
+    height: 42px;
+    min-width: 0;
+    width: 100%;
+    padding: 0 9px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .ad-root .ad-inv-page .ad-inv-toolbar > button[aria-label^="Refresh"] {
+    width: 42px;
+    padding: 0;
+  }
+
+  /* Cancel both the global stacked cells and the desktop table minimums. */
+  .ad-root .ad-inv-page .ad-inv-table-wrap,
+  .ad-root .ad-inv-page table.ad-inv-table,
+  .ad-root .ad-inv-page .ad-inv-table tbody {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .ad-root .ad-inv-page .ad-inv-table thead {
+    display: table-header-group;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ad-root .ad-inv-page .ad-inv-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 9px 5px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    padding: 12px;
+    margin: 0 0 10px;
+    background: white;
+    border: 1px solid #dee4ee;
+    border-radius: 14px;
+    box-shadow: 0 2px 5px rgba(27, 47, 78, 0.04);
+  }
+  .ad-root .ad-inv-page .ad-inv-table tbody tr > td {
+    display: block;
+    position: static;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ad-root .ad-inv-page .ad-inv-table tbody td::before {
+    display: none;
+    content: none;
+  }
+
+  /* Product and variant, SKU and status, stock figures, actions. */
+  .ad-root .ad-inv-page .ad-inv-table:not(.ad-inv-history-table) tbody tr {
+    grid-template-areas:
+      "product product product"
+      "sku sku status"
+      "physical reserved available"
+      "actions actions actions";
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:first-child {
+    grid-area: product;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(2) {
+    grid-area: sku;
+    align-self: center;
+    color: #4b5d75;
+    font-size: 12px;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(2)::before {
+    content: "SKU ";
+    display: inline;
+    color: #697990;
+    font-size: 11px;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(3) {
+    grid-area: physical;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(4) {
+    grid-area: reserved;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(5) {
+    grid-area: available;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(6) {
+    grid-area: status;
+    align-self: center;
+    justify-self: end;
+    text-align: right;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(7) {
+    grid-area: actions;
+  }
+  .ad-root .ad-inv-page .ad-inv-status {
+    max-width: 100%;
+    white-space: normal;
+    padding: 5px 7px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+  .ad-root .ad-inv-page .ad-inv-identity {
+    gap: 10px;
+  }
+  .ad-root .ad-inv-page .ad-inv-identity > :is(img, svg) {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 9px;
+  }
+  .ad-root .ad-inv-page .ad-inv-table .ad-inv-product-name {
+    padding: 0;
+    min-height: 0;
+    width: auto;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    white-space: normal;
+  }
+  .ad-root .ad-inv-page .ad-inv-table small {
+    font-size: 11px;
+    margin-top: 2px;
+    line-height: 1.35;
+    font-weight: 400;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    tbody
+    td:nth-child(n + 3):nth-child(-n + 5),
+  .ad-root
+    .ad-inv-page
+    .ad-inv-history-table
+    tbody
+    td:nth-child(n + 4):nth-child(-n + 6) {
+    padding: 8px 3px;
+    background: #f4f7fb;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #192f4c;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    tbody
+    td:nth-child(5) {
+    background: #eef4ff;
+    color: #154ab1;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    tbody
+    td:nth-child(n + 3):nth-child(-n + 5)::before,
+  .ad-root .ad-inv-page .ad-inv-history-table tbody td:not([colspan])::before {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11px;
+    color: #52647d;
+    font-weight: 500;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(3)::before,
+  .ad-root .ad-inv-page .ad-inv-history-table td:nth-child(4)::before {
+    content: "Physical";
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(4)::before,
+  .ad-root .ad-inv-page .ad-inv-history-table td:nth-child(5)::before {
+    content: "Reserved";
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-table:not(.ad-inv-history-table)
+    td:nth-child(5)::before,
+  .ad-root .ad-inv-page .ad-inv-history-table td:nth-child(6)::before {
+    content: "Available";
+  }
+
+  .ad-root .ad-inv-page .ad-inv-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .ad-root .ad-inv-page .ad-inv-actions button {
+    min-width: 0;
+    width: 100%;
+    min-height: 42px;
+    height: auto;
+    font-size: 12px;
+    gap: 3px;
+    padding: 5px 2px;
+    white-space: normal;
+  }
+  .ad-root .ad-inv-page .ad-inv-actions button::after {
+    content: attr(title);
+  }
+  .ad-root .ad-inv-page .ad-inv-actions button svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+
+  /* History has eight columns and requires a different layout. */
+  .ad-root
+    .ad-inv-page
+    .ad-inv-history-table
+    tbody
+    td:is(:nth-child(-n + 3), :nth-child(n + 7)) {
+    grid-column: 1 / -1;
+  }
+  .ad-root
+    .ad-inv-page
+    .ad-inv-history-table
+    tbody
+    td:nth-child(1):not([colspan])::before {
+    content: "Date / Time";
+  }
+  .ad-root .ad-inv-page .ad-inv-history-table tbody td:nth-child(2)::before {
+    content: "Product / Variant";
+  }
+  .ad-root .ad-inv-page .ad-inv-history-table tbody td:nth-child(3)::before {
+    content: "Transaction";
+  }
+  .ad-root .ad-inv-page .ad-inv-history-table tbody td:nth-child(7)::before {
+    content: "Reason";
+  }
+  .ad-root .ad-inv-page .ad-inv-history-table tbody td:nth-child(8)::before {
+    content: "Performed by";
+  }
+  .ad-root .ad-inv-page .ad-inv-history-table .ad-inv-reason {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ad-root .ad-inv-page .ad-inv-table tbody tr:has(td[colspan]) {
+    display: block;
+    text-align: center;
+    padding: 24px 10px;
+  }
+  .ad-root .ad-inv-page .ad-inv-pagination {
+    padding: 10px 0;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .ad-root .ad-inv-page .ad-inv-pagination > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .ad-root .ad-inv-page .ad-inv-pagination label select {
+    width: 63px;
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 540px) {
+  .ad-root .ad-inv-page .ad-inv-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ad-root .ad-inv-page .ad-inv-pagination > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 350px) {
+  .ad-root .ad-inv-page .ad-inv-stat span {
+    font-size: 11px;
+  }
+  .ad-root .ad-inv-page .ad-inv-table tbody tr {
+    padding: 9px;
+  }
+  .ad-root .ad-inv-page .ad-inv-toolbar > select {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  .ad-root .ad-inv-page .ad-inv-actions button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 450px) {
+  .ad-root .ad-inv-page .ad-inv-actions button::after {
+    display: none;
+    content: none;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .ad-root .ad-inv-page .ad-inv-actions button svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    stroke-width: 2.3;
+  }
+}

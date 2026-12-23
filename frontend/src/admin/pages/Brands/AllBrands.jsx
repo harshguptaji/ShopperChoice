@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -142,6 +142,66 @@ const StatCard = ({
 // ==========================================
 // MAIN COMPONENT
 // ==========================================
+
+// Move the real header within its table to preserve horizontal alignment.
+function BrandTableHeader({ children }) {
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const table = header.closest("table");
+    const page = table.closest(".ad-brand-page");
+    const topbar = table.closest(".ad-root")?.querySelector(".ad-header");
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      if (!header.offsetHeight) {
+        header.style.removeProperty("transform");
+        return;
+      }
+
+      let top = 0;
+      if (topbar && ["fixed", "sticky"].includes(getComputedStyle(topbar).position)) {
+        const bar = topbar.getBoundingClientRect();
+        if (bar.top <= 0) top = Math.max(0, bar.bottom);
+      }
+
+      const bounds = table.getBoundingClientRect();
+      const offset = Math.min(
+        Math.max(0, top - bounds.top),
+        Math.max(0, bounds.height - header.offsetHeight),
+      );
+      const transform = offset ? `translateY(${offset}px)` : "";
+      if (header.style.transform !== transform) header.style.transform = transform;
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(table);
+    observer.observe(header);
+    observer.observe(table.parentElement);
+    if (page) observer.observe(page);
+    if (topbar) observer.observe(topbar);
+
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
+      header.style.removeProperty("transform");
+    };
+  }, []);
+
+  return <thead ref={headerRef} className="ad-brand-sticky-head">{children}</thead>;
+}
 
 const AllBrands = () => {
   const dispatch = useDispatch();
@@ -733,17 +793,25 @@ const AllBrands = () => {
               role="region"
               aria-label="Brand listing table"
             >
+              <style>{`
+                .ad-root .ad-brand-page .ad-brand-table > thead.ad-brand-sticky-head {
+                  position: relative;
+                  z-index: 3;
+                  background: #f8f9fb;
+                  box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+                }
+              `}</style>
               <table className="ad-brand-table">
-                <thead>
+                <BrandTableHeader>
                   <tr>
-                    <th>Brand</th>
-                    <th>Status</th>
-                    <th>Featured</th>
-                    <th>Sort Order</th>
-                    <th>Created On</th>
-                    <th>Action</th>
+                    <th scope="col">Brand</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Featured</th>
+                    <th scope="col">Sort Order</th>
+                    <th scope="col">Created On</th>
+                    <th scope="col">Action</th>
                   </tr>
-                </thead>
+                </BrandTableHeader>
 
                 <tbody>
                   {brands.map((brand) => (

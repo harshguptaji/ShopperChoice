@@ -19,6 +19,8 @@ import brandRoute from "./routes/brandRoute.js";
 import productRoute from "./routes/productRoute.js";
 import adminInventoryRoute from "./routes/adminInventoryRoute.js";
 import customerProductRoute from "./routes/customerProductRoute.js";
+import adminReviewRoute from "./routes/adminReviewRoute.js";
+import reviewRoute from "./routes/reviewRoute.js";
 
 // ==========================================
 // EXPRESS INITIALIZATION
@@ -65,6 +67,10 @@ app.use("/api/admin/products", productRoute);
 app.use("/api/admin/inventory", adminInventoryRoute);
 
 app.use("/api/products", customerProductRoute);
+
+app.use("/api/admin/reviews", adminReviewRoute);
+
+app.use("/api/reviews", reviewRoute);
 
 // ==========================================
 // HEALTH CHECK

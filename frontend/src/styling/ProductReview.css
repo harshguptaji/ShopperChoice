@@ -78,7 +78,9 @@
 .reviews-scroll-container {
   max-height: 430px;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Allow the outer page to continue scrolling once the list reaches
+     its top or bottom. No wheel/touch event interception is needed. */
+  overscroll-behavior: auto;
   padding: 2px 10px 8px 2px;
   scrollbar-width: thin;
   scrollbar-color: var(--orange) #efeee9;
@@ -222,5 +224,396 @@
     grid-column: 2;
     justify-self: start;
     padding: 0;
+  }
+}
+
+/* ==========================================
+   WRITE A REVIEW / CUSTOMER'S OWN REVIEW
+   Maintains existing website colours.
+========================================== */
+
+.reviews-wrap .pr-write-panel {
+  margin: 0 0 32px;
+  padding: 24px;
+  border: 1px solid var(--line, #e5e5e5);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink, #292929);
+}
+
+.reviews-wrap .pr-write-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.reviews-wrap .pr-write-heading > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.reviews-wrap .pr-write-heading h3 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.reviews-wrap .pr-muted {
+  margin: 0;
+  color: #74746e;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.reviews-wrap .pr-button,
+.reviews-wrap .pr-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reviews-wrap .pr-button {
+  background: var(--orange, #ff6500);
+  color: #fff;
+}
+
+.reviews-wrap .pr-button:hover:not(:disabled) {
+  background: #e85b00;
+}
+
+.reviews-wrap .pr-secondary {
+  margin-top: 10px;
+  border-color: var(--line, #e5e5e5);
+  background: #fff;
+  color: var(--ink, #292929);
+}
+
+.reviews-wrap .pr-secondary:hover:not(:disabled) {
+  border-color: var(--orange, #ff6500);
+  color: #bb4900;
+}
+
+.reviews-wrap .pr-button:disabled,
+.reviews-wrap .pr-secondary:disabled,
+.reviews-wrap .pr-star-picker button:disabled,
+.reviews-wrap .pr-photo-preview button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.reviews-wrap .pr-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line, #e5e5e5);
+}
+
+.reviews-wrap .pr-fields {
+  display: grid;
+  gap: 18px;
+  padding: 0;
+  margin: 0 0 18px;
+  min-width: 0;
+  border: 0;
+}
+
+.reviews-wrap .pr-fields legend {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.reviews-wrap .pr-star-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reviews-wrap .pr-star-picker button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #d4d2cc;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+
+.reviews-wrap .pr-star-picker button.is-selected {
+  color: #f39a00;
+}
+
+.reviews-wrap .pr-star-picker button:hover:not(:disabled) {
+  background: #fff3e7;
+  color: #ef8c00;
+}
+
+.reviews-wrap .pr-star-picker > span {
+  margin-left: 6px;
+}
+
+.reviews-wrap .pr-fields label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.reviews-wrap .pr-fields input:not([type="file"]),
+.reviews-wrap .pr-fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dadad4;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink, #292929);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.reviews-wrap .pr-fields textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.reviews-wrap .pr-fields textarea + small {
+  text-align: right;
+}
+
+.reviews-wrap .pr-fields input:focus,
+.reviews-wrap .pr-fields textarea:focus {
+  border-color: var(--orange, #ff6500);
+  outline: 2px solid #ff650022;
+  outline-offset: 1px;
+}
+
+.reviews-wrap .pr-file-upload {
+  padding: 15px;
+  border: 1px dashed #d8d8d2;
+  border-radius: 10px;
+  background: #fafaf8;
+}
+
+.reviews-wrap .pr-file-upload input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  color: #666;
+}
+
+.reviews-wrap .pr-file-upload input::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line, #e5e5e5);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink, #292929);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.reviews-wrap .pr-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reviews-wrap .pr-photo-grid:empty {
+  display: none;
+}
+
+.reviews-wrap .pr-photo-preview {
+  position: relative;
+  width: 84px;
+  height: 84px;
+}
+
+.reviews-wrap .pr-photo-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line, #e5e5e5);
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.reviews-wrap .pr-photo-preview button {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #deded9;
+  border-radius: 50%;
+  color: #333;
+  background: #fff;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 5px #00000015;
+}
+
+.reviews-wrap .pr-error,
+.reviews-wrap .pr-success {
+  margin: 12px 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.reviews-wrap .pr-error {
+  background: #fff1f0;
+  border: 1px solid #f7cecb;
+  color: #982e29;
+}
+
+.reviews-wrap .pr-success {
+  background: #eaf7ee;
+  border: 1px solid #c6e7d0;
+  color: #23613b;
+}
+
+.reviews-wrap .pr-own-review .pr-success {
+  margin-top: 0;
+}
+
+.reviews-wrap .pr-own-review .pr-stars {
+  display: inline-block;
+  margin-top: 12px;
+  color: #e38b00;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.reviews-wrap .pr-own-review h4 {
+  margin: 9px 0 5px;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.reviews-wrap .pr-own-review > p:not(.pr-success):not(.pr-muted) {
+  margin: 6px 0;
+  color: #54544f;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reviews-wrap .pr-own-review > .pr-muted {
+  margin-top: 14px;
+}
+
+.reviews-wrap .pr-review-status {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f1f1ed;
+  color: #595951;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.reviews-wrap .all-reviews-grid h3,
+.reviews-wrap .all-reviews-grid article > p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.reviews-wrap .pr-button:focus-visible,
+.reviews-wrap .pr-secondary:focus-visible,
+.reviews-wrap .pr-star-picker button:focus-visible,
+.reviews-wrap .pr-photo-preview button:focus-visible {
+  outline: 2px solid var(--orange, #ff6500);
+  outline-offset: 3px;
+}
+
+/* Mobile: keep scroll chaining enabled and keep the form usable
+   even on small phone screens. */
+@media (max-width: 680px) {
+  .reviews-wrap .pr-write-panel {
+    padding: 16px;
+    margin-bottom: 24px;
+    border-radius: 14px;
+  }
+
+  .reviews-wrap .pr-write-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .reviews-wrap .pr-write-heading h3 {
+    font-size: 17px;
+  }
+
+  .reviews-wrap .pr-form > .pr-button {
+    width: 100%;
+  }
+
+  .reviews-wrap .pr-star-picker {
+    gap: 3px;
+  }
+
+  .reviews-wrap .pr-star-picker button {
+    width: 38px;
+    height: 38px;
+    font-size: 28px;
+  }
+
+  .reviews-wrap .pr-fields {
+    gap: 14px;
+  }
+
+  .reviews-wrap .pr-fields input:not([type="file"]),
+  .reviews-wrap .pr-fields textarea {
+    font-size: 16px;
+  }
+
+  .reviews-wrap .pr-photo-preview {
+    width: 68px;
+    height: 68px;
+  }
+
+  .reviews-scroll-container {
+    overscroll-behavior: auto;
   }
 }

@@ -14,6 +14,8 @@ import {
   getCustomerProductReviewsAPI,
 } from "./customerProductAPI";
 
+import { submitCustomerReview } from "../reviews/customerReviewSlice";
+
 // ==========================================
 // INITIAL STATE
 // ==========================================
@@ -380,6 +382,61 @@ const bindResource = (builder, thunk, key) => {
 };
 
 // ==========================================
+// REVIEW RATING SUMMARY SYNCHRONIZATION
+// ==========================================
+
+// Both review endpoints return the authoritative, unfiltered product
+// summary. Never calculate the new average from the current review page.
+const validRatingSummary = (summary) =>
+  Number.isFinite(summary?.averageRating) &&
+  summary.averageRating >= 0 &&
+  summary.averageRating <= 5 &&
+  Number.isSafeInteger(summary?.totalReviews) &&
+  summary.totalReviews >= 0;
+
+const syncReviewSummary = (state, productId, summary) => {
+  if (!productId || !validRatingSummary(summary)) return;
+
+  const detail = state.details.data;
+
+  if (
+    state.details.status === "succeeded" &&
+    detail &&
+    String(detail._id) === String(productId)
+  ) {
+    detail.productAvgRating = summary.averageRating;
+    detail.productTotalReviews = summary.totalReviews;
+
+    // Preserve review items and pagination. The public endpoint fetches
+    // a fresh review page immediately after a successful submission.
+    const summaryFields = {
+      averageRating: summary.averageRating,
+      totalReviews: summary.totalReviews,
+      ...(Array.isArray(summary.distribution)
+        ? { distribution: summary.distribution }
+        : {}),
+    };
+    if (detail.reviews) {
+      detail.reviews = { ...detail.reviews, ...summaryFields };
+    }
+    if (state.reviews.data) {
+      state.reviews.data = { ...state.reviews.data, ...summaryFields };
+    }
+  }
+
+  // Refresh the rating on already loaded product cards. Sorting and
+  // filter membership are refreshed by the next catalog fetch.
+  for (const resource of [state.listing, state.related]) {
+    for (const item of resource.data?.items || []) {
+      if (String(item._id) === String(productId)) {
+        item.productAvgRating = summary.averageRating;
+        item.productTotalReviews = summary.totalReviews;
+      }
+    }
+  }
+};
+
+// ==========================================
 // CUSTOMER PRODUCT SLICE
 // ==========================================
 
@@ -460,7 +517,40 @@ const customerProductSlice = createSlice({
     bindResource(builder, fetchCustomerProducts, "listing");
     bindResource(builder, fetchCustomerProductFilters, "filters");
     bindResource(builder, fetchCustomerRelatedProducts, "related");
-    bindResource(builder, fetchCustomerProductReviews, "reviews");
+    // Review reads also refresh the rating at the top of ProductDetails.
+    // Honor requestId so a stale page cannot overwrite another product.
+    builder
+      .addCase(fetchCustomerProductReviews.pending, (state, action) => {
+        pending(state.reviews, action);
+      })
+      .addCase(fetchCustomerProductReviews.fulfilled, (state, action) => {
+        if (!fulfilled(state.reviews, action)) return;
+        syncReviewSummary(state, state.details.data?._id, action.payload);
+      })
+      .addCase(fetchCustomerProductReviews.rejected, (state, action) => {
+        rejected(state.reviews, action);
+      })
+
+      // Automatically receive the same successful submit action as the
+      // customer review slice. ProductReview does not need another action.
+      .addCase(submitCustomerReview.fulfilled, (state, action) => {
+        const productId = action.meta.arg?.productId;
+        const summary = action.payload?.ratingSummary;
+        if (!productId || !validRatingSummary(summary)) return;
+
+        if (
+          state.details.status === "succeeded" &&
+          String(state.details.data?._id) === String(productId)
+        ) {
+          // Discard any public review read that began before the write.
+          // ProductReview will request the latest first page.
+          state.reviews.requestId = null;
+          state.reviews.status = state.reviews.data ? "succeeded" : "idle";
+          state.reviews.error = null;
+        }
+
+        syncReviewSummary(state, productId, summary);
+      });
 
     builder
       .addCase(fetchCustomerProductDetails.pending, (state, action) => {

@@ -1,0 +1,1047 @@
+/* src/admin/styling/Reviews.css
+   Scoped styles for AllReviews.jsx. Import after the shared Admin.css.
+   All other admin pages and the customer review section remain unchanged.
+*/
+
+.ad-root .ar-page {
+  --ar-bg: #ffffff;
+  --ar-ink: #222b36;
+  --ar-muted: #647181;
+  --ar-line: #e3e8ee;
+  --ar-soft: #f7f9fb;
+  --ar-accent: var(--orange, #ff6500);
+  --ar-focus: #1557d5;
+  --ar-radius: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ar-ink);
+  container-name: review-page;
+  container-type: inline-size;
+}
+
+.ad-root .ar-page,
+.ad-root .ar-page *,
+.ad-root .ar-page *::before,
+.ad-root .ar-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================
+   HEADER AND SHARED CONTROLS
+   ========================= */
+
+.ad-root .ar-page > .ad-heading {
+  gap: 16px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.ad-root .ar-page > .ad-heading > div {
+  min-width: 0;
+  flex: 1 1 230px;
+}
+
+.ad-root .ar-page h1 {
+  margin: 0;
+  color: var(--ar-ink);
+  font-size: clamp(23px, 2.5vw, 29px);
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.ad-root .ar-page > .ad-heading p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.ad-root .ar-page .ad-muted {
+  color: var(--ar-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page button {
+  gap: 7px;
+  min-width: 0;
+  min-height: 39px;
+  padding: 8px 12px;
+  border: 1px solid #d7dfe7;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ar-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.ad-root .ar-page button svg {
+  flex-shrink: 0;
+}
+
+.ad-root .ar-page button:not(:disabled):hover {
+  background: #fff6ee;
+  border-color: #f3b58d;
+  color: #a13b00;
+}
+
+.ad-root .ar-page button.ad-primary {
+  background: var(--ar-accent);
+  border-color: var(--ar-accent);
+  color: #231b15;
+  font-weight: 700;
+}
+
+.ad-root .ar-page button.ad-primary:not(:disabled):hover {
+  background: #f25b00;
+  border-color: #f25b00;
+  color: #21180f;
+}
+
+.ad-root .ar-page > .ad-heading > button {
+  min-height: 43px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ad-root .ar-page button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.ad-root .ar-page :is(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--ar-focus);
+  outline-offset: 3px;
+}
+
+.ad-root
+  .ar-page
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #d7dfe7;
+  border-radius: 8px;
+  color: var(--ar-ink);
+  background: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ad-root
+  .ar-page
+  :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  height: 40px;
+  min-height: 40px;
+  padding: 8px 11px;
+}
+
+.ad-root .ar-page input::placeholder,
+.ad-root .ar-page textarea::placeholder {
+  color: #7b8793;
+}
+
+.ad-root .ar-page textarea {
+  display: block;
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.ad-root .ar-page label {
+  color: #364253;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ad-root .ar-page input:disabled,
+.ad-root .ar-page select:disabled,
+.ad-root .ar-page textarea:disabled {
+  background: #f4f6f8;
+  cursor: not-allowed;
+}
+
+/* =========================
+   CARDS, FEEDBACK AND TOOLBAR
+   ========================= */
+
+.ad-root .ar-page .ad-card {
+  padding: 16px;
+  min-width: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--ar-line);
+  border-radius: var(--ar-radius);
+  background: var(--ar-bg);
+  box-shadow: 0 2px 8px rgb(30 44 60 / 3%);
+}
+
+.ad-root .ar-page > .ad-card[role="status"] {
+  padding: 11px 15px;
+  background: #eff9f2;
+  border-color: #c7e7d1;
+  font-weight: 600;
+}
+
+.ad-root .ar-page > p[role="status"] {
+  padding: 10px 13px;
+  border: 1px solid #f0d19b;
+  border-radius: 8px;
+  background: #fffbef;
+  color: #805b12;
+}
+
+.ad-root .ar-page .ad-error {
+  margin: 12px 0 8px;
+  padding: 10px 13px;
+  border: 1px solid #f0cece;
+  border-radius: 8px;
+  background: #fff3f3;
+  color: #a12828;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ar-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto 40px minmax(135px, 165px);
+  gap: 9px;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+}
+
+.ad-root .ar-page .ar-toolbar > input {
+  min-width: 0;
+  margin: 0;
+}
+
+.ad-root .ar-page .ar-toolbar > :is(button, select) {
+  margin: 0;
+  height: 40px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.ad-root .ar-page .ar-toolbar > select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.ad-root .ar-page .ar-toolbar button[type="submit"] {
+  background: #fff4e9;
+  border-color: #ffd9bf;
+  color: #963a00;
+}
+
+.ad-root .ar-page .ar-toolbar button[type="submit"]:not(:disabled):hover {
+  background: #ffe8d6;
+  border-color: #f3b58d;
+}
+
+.ad-root .ar-page .ar-toolbar button[aria-label="Refresh reviews"] {
+  width: 40px;
+  padding: 0;
+}
+
+.ad-root .ar-page .ar-toolbar + div {
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid #edf0f3;
+}
+
+.ad-root .ar-page .ar-toolbar + div label {
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ad-root .ar-page .ar-toolbar + div select {
+  height: 34px;
+  min-height: 34px;
+  min-width: 72px;
+  margin: 0;
+  padding: 5px 8px;
+}
+
+/* =========================
+   REVIEW TABLE AND PAGINATION
+   ========================= */
+
+.ad-root .ar-page .ad-table-card {
+  padding: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d1dc transparent;
+}
+
+.ad-root .ar-page .ar-table {
+  width: 100%;
+  min-width: 1120px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 13px;
+  background: #fff;
+}
+
+.ad-root .ar-page .ar-table th {
+  padding: 13px 12px;
+  background: #f7f9fb;
+  color: #526171;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ar-line);
+}
+
+.ad-root .ar-page .ar-table th:nth-child(1) {
+  width: 16%;
+}
+.ad-root .ar-page .ar-table th:nth-child(2) {
+  width: 16%;
+}
+.ad-root .ar-page .ar-table th:nth-child(3) {
+  width: 21.5%;
+}
+.ad-root .ar-page .ar-table th:nth-child(4) {
+  width: 10%;
+}
+.ad-root .ar-page .ar-table th:nth-child(5) {
+  width: 11%;
+}
+.ad-root .ar-page .ar-table th:nth-child(6) {
+  width: 8%;
+}
+.ad-root .ar-page .ar-table th:nth-child(7) {
+  width: 9%;
+}
+.ad-root .ar-page .ar-table th:nth-child(8) {
+  width: 8.5%;
+}
+
+.ad-root .ar-page .ar-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #edf0f3;
+  vertical-align: top;
+  color: #3b4754;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ar-table td > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ad-root .ar-page .ar-table td strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ar-ink);
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ar-table td .ad-muted {
+  font-size: 12px;
+}
+
+.ad-root .ar-page .ar-table td small {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--ar-muted);
+  font-size: 11px;
+}
+
+.ad-root .ar-page .ar-table tbody tr:hover {
+  background: #fbfcfd;
+}
+
+.ad-root .ar-page .ar-table td:last-child button {
+  min-height: 33px;
+  padding: 6px 8px;
+  border-color: #dce3eb;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ad-root .ar-page .ar-rating {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+
+.ad-root .ar-page .ad-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  border: 1px solid #dce3eb;
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: #f0f3f6;
+  color: #425466;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ad-badge.active {
+  background: #eaf7ef;
+  border-color: #c3e6ce;
+  color: #21613b;
+}
+
+.ad-root .ar-page .ad-badge.inactive {
+  background: #fceff0;
+  border-color: #f0ced3;
+  color: #a52f42;
+}
+
+.ad-root .ar-page .ad-badge.draft {
+  background: #fff5df;
+  border-color: #f4e0ac;
+  color: #805913;
+}
+
+.ad-root .ar-page .ar-table .ad-badge {
+  margin-top: 4px;
+}
+
+.ad-root .ar-page .ad-table-card .ad-empty {
+  margin: 0;
+  padding: 36px 18px;
+  text-align: center;
+  color: var(--ar-muted);
+}
+
+.ad-root .ar-page .ad-table-card .ad-empty strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ar-ink);
+  font-size: 15px;
+}
+
+.ad-root .ar-page .ar-pagination {
+  gap: 10px;
+  min-width: 0;
+  border-top: 1px solid var(--ar-line);
+  background: #fff;
+}
+
+.ad-root .ar-page .ar-pagination > span {
+  flex: 1 1 120px;
+}
+
+.ad-root .ar-page .ar-pagination > div {
+  flex: 0 0 auto;
+}
+
+.ad-root .ar-page .ar-pagination button {
+  width: 35px;
+  height: 35px;
+  min-height: 35px;
+  padding: 0;
+}
+
+/* =========================
+   NATIVE FILTER / REVIEW DIALOGS
+   ========================= */
+
+.ad-root .ar-page .ar-dialog {
+  position: fixed;
+  inset: 0;
+  display: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(15 23 42 / 24%);
+  scrollbar-width: thin;
+  scrollbar-color: #c7d1dc transparent;
+  font: inherit;
+  color: var(--ar-ink);
+}
+
+.ad-root .ar-page .ar-dialog[open] {
+  display: block;
+}
+
+.ad-root .ar-page .ar-dialog::backdrop {
+  background: rgb(18 27 41 / 52%);
+}
+
+.ad-root .ar-page .ar-dialog > .ad-heading {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  gap: 10px;
+  align-items: center;
+  margin: -20px -20px 16px;
+  padding: 17px 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--ar-line);
+}
+
+.ad-root .ar-page .ar-dialog h2 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--ar-ink);
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ar-dialog > .ad-heading h2 {
+  flex: 1;
+  min-width: 0;
+}
+
+.ad-root .ar-page .ar-dialog > .ad-heading button {
+  flex: 0 0 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.ad-root .ar-page .ar-dialog form {
+  min-width: 0;
+  margin: 0;
+}
+
+.ad-root .ar-page .ar-dialog label {
+  display: block;
+  min-width: 0;
+  margin: 11px 0 14px;
+}
+
+.ad-root
+  .ar-page
+  .ar-dialog
+  label
+  > :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  margin-top: 6px;
+}
+
+.ad-root .ar-page .ar-dialog label small {
+  display: block;
+  margin-top: 5px;
+  font-weight: 400;
+}
+
+.ad-root .ar-page .ar-dialog .ad-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dce7ed;
+  border-radius: 8px;
+  background: #f7fafc;
+  font-weight: 500;
+}
+
+.ad-root .ar-page .ar-dialog .ad-check input {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  margin: 2px 0 0;
+  accent-color: var(--ar-accent);
+}
+
+.ad-root .ar-page .ar-dialog fieldset {
+  max-width: 100%;
+}
+
+.ad-root .ar-page .ar-dialog legend {
+  padding: 0 5px;
+  color: #364253;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ad-root .ar-page .ar-dialog input[type="file"] {
+  height: auto;
+  min-height: 44px;
+  padding: 7px;
+  background: var(--ar-soft);
+}
+
+.ad-root .ar-page .ar-dialog input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 7px 10px;
+  border: 1px solid #d7dfe7;
+  border-radius: 6px;
+  background: white;
+  color: var(--ar-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ad-root .ar-page .ar-dialog ul {
+  padding-inline-start: 21px;
+  margin: 7px 0 12px;
+  color: var(--ar-muted);
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ar-dialog [aria-label="Choose star rating"] {
+  align-items: center;
+}
+
+.ad-root .ar-page .ar-dialog [aria-label="Choose star rating"] button {
+  flex: 0 0 auto;
+  width: 44px;
+  min-width: 44px;
+}
+
+.ad-root
+  .ar-page
+  .ar-dialog
+  [aria-label="Choose star rating"]
+  button[aria-pressed="true"] {
+  background: #fff6e5;
+  border-color: #ebbf73;
+}
+
+.ad-root .ar-page .ar-dialog form > div:last-child:not(.ad-subcard) {
+  padding-top: 15px;
+  margin-top: 16px;
+  border-top: 1px solid var(--ar-line);
+}
+
+/* =========================
+   PRODUCT AND CUSTOMER PICKERS
+   ========================= */
+
+.ad-root .ar-page .ar-picker {
+  background: #fbfcfd;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ar-picker .ad-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ad-root .ar-page .ar-picker .ad-toolbar input {
+  flex: 1 1 105px;
+  width: 100%;
+  padding-inline: 8px;
+}
+
+.ad-root .ar-page .ar-picker .ad-toolbar button {
+  flex: 0 0 auto;
+  padding: 7px 9px;
+}
+
+.ad-root .ar-page .ar-picker-results {
+  min-width: 0;
+  padding: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d1dc transparent;
+  overscroll-behavior-y: auto;
+}
+
+.ad-root .ar-page .ar-picker-results button.ar-picker-result {
+  width: 100%;
+  min-height: 52px;
+  padding: 9px 10px;
+  border-color: var(--ar-line);
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+.ad-root .ar-page .ar-picker-results button.ar-picker-result strong {
+  display: block;
+  color: var(--ar-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.ad-root .ar-page .ar-picker-results button.ar-picker-result .ad-muted {
+  margin-top: 3px;
+  font-size: 11px;
+  word-break: break-word;
+}
+
+.ad-root .ar-page .ar-picker .ar-pagination {
+  margin-top: 8px;
+  padding: 8px 0 0 !important;
+  gap: 5px;
+  background: transparent;
+}
+
+.ad-root .ar-page .ar-picker .ar-pagination > span {
+  flex-basis: 80px;
+  font-size: 11px;
+}
+
+.ad-root .ar-page .ar-picker .ar-pagination button {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+}
+
+/* =========================
+   DETAILS, IMAGES AND MODERATION
+   ========================= */
+
+.ad-root .ar-page .ar-dialog .ad-subcard {
+  min-width: 0;
+  margin: 15px 0;
+  padding: 15px;
+  border: 1px solid var(--ar-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.ad-root .ar-page .ar-dialog .ad-subcard > .ad-line {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.85fr) minmax(0, 1.5fr);
+  gap: 12px;
+  align-items: start;
+  padding: 9px 0;
+  color: var(--ar-muted);
+  font-size: 13px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.ad-root .ar-page .ar-dialog .ad-subcard > .ad-line:first-child {
+  padding-top: 0;
+}
+
+.ad-root .ar-page .ar-dialog .ad-subcard > .ad-line:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ad-root .ar-page .ar-dialog .ad-line strong {
+  color: var(--ar-ink);
+  text-align: right;
+  min-width: 0;
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ar-page .ar-dialog .ad-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 105px), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.ad-root .ar-page .ar-dialog .ad-image-grid > a {
+  display: block;
+  border: 1px solid var(--ar-line);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--ar-soft);
+  aspect-ratio: 1;
+}
+
+.ad-root .ar-page .ar-dialog .ad-image-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ad-root .ar-page .ar-dialog form.ad-subcard {
+  background: #fff8f4;
+  border-color: #f0d4c5;
+}
+
+.ad-root .ar-page .ar-dialog form.ad-subcard > h2 {
+  color: #963b00;
+}
+
+.ad-root .ar-page .ar-dialog form.ad-subcard button[type="submit"] {
+  background: #a62835;
+  border-color: #a62835;
+  color: white;
+}
+
+.ad-root
+  .ar-page
+  .ar-dialog
+  form.ad-subcard
+  button[type="submit"]:not(:disabled):hover {
+  background: #8c1f2b;
+  border-color: #8c1f2b;
+  color: white;
+}
+
+.ad-root .ar-page .ar-dialog .ad-subcard article {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.ad-root .ar-page .ar-dialog .ad-subcard article strong {
+  color: var(--ar-ink);
+}
+
+.ad-root .ar-page .ar-dialog .ad-subcard article:last-of-type {
+  border-bottom: 0 !important;
+}
+
+.ad-root .ar-page .ar-dialog .ad-subcard .ar-pagination {
+  margin-top: 8px;
+  padding: 10px 0 0 !important;
+}
+
+/* =========================
+   RESPONSIVE LAYOUT
+   ========================= */
+
+/* Fallback for browsers without container queries. */
+@media (max-width: 1050px) {
+  .ad-root .ar-page .ar-toolbar {
+    grid-template-columns: minmax(0, 1fr) 40px minmax(120px, 155px);
+  }
+
+  .ad-root .ar-page .ar-toolbar > input {
+    grid-column: 1 / 3;
+  }
+}
+
+/* Reacts to actual available width, including when the sidebar is open. */
+@container review-page (max-width: 790px) {
+  .ad-root .ar-page .ar-toolbar {
+    grid-template-columns: minmax(0, 1fr) 40px minmax(120px, 155px);
+  }
+
+  .ad-root .ar-page .ar-toolbar > input {
+    grid-column: 1 / 3;
+  }
+}
+
+/* On small screens, turn each review row into a readable record card.
+   The JSX already supplies data-label on every table cell. */
+@media (max-width: 800px) {
+  .ad-root .ar-page .ad-table-card {
+    padding: 10px;
+    overflow-x: visible;
+  }
+
+  .ad-root .ar-page .ar-table {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    background: transparent;
+  }
+
+  .ad-root .ar-page .ar-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ad-root .ar-page .ar-table tbody {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .ad-root .ar-page .ar-table tbody tr {
+    display: grid;
+    min-width: 0;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 12px;
+    border: 1px solid var(--ar-line);
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .ad-root .ar-page .ar-table tbody td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: none !important;
+    padding: 9px 0;
+    border: none;
+    border-bottom: 1px solid #edf0f3;
+    white-space: normal;
+  }
+
+  .ad-root .ar-page .ar-table tbody td::before,
+  .ad-root .ar-page .ar-table tbody td:first-child::before {
+    display: block;
+    content: attr(data-label);
+    margin-bottom: 4px;
+    color: var(--ar-muted);
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  .ad-root .ar-page .ar-table tbody td:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .ad-root .ar-page .ar-table tbody td:nth-child(7),
+  .ad-root .ar-page .ar-table tbody td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .ad-root .ar-page .ar-table tbody td:last-child button {
+    display: inline-flex;
+    min-height: 36px;
+    width: 100%;
+  }
+
+  .ad-root .ar-page .ar-pagination {
+    margin-top: 10px;
+  }
+
+  .ad-root .ar-page .ar-table .ar-rating {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ad-root .ar-page > .ad-heading {
+    align-items: flex-start;
+  }
+
+  .ad-root .ar-page > .ad-heading > div {
+    flex-basis: 100%;
+  }
+
+  .ad-root .ar-page > .ad-heading > button {
+    width: 100%;
+  }
+
+  .ad-root .ar-page .ad-card {
+    padding: 12px;
+  }
+
+  .ad-root .ar-page .ad-table-card {
+    padding: 8px;
+  }
+
+  .ad-root .ar-page .ar-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 40px;
+    gap: 7px;
+  }
+
+  .ad-root .ar-page .ar-toolbar > input {
+    grid-column: 1 / -1;
+  }
+
+  .ad-root .ar-page .ar-toolbar > button {
+    padding-inline: 8px;
+  }
+
+  .ad-root .ar-page .ar-toolbar > select {
+    grid-column: 1 / -1;
+  }
+
+  .ad-root .ar-page .ar-toolbar + div {
+    gap: 6px;
+  }
+
+  .ad-root .ar-page .ar-toolbar + div label {
+    gap: 5px;
+  }
+
+  .ad-root .ar-page .ar-dialog {
+    width: calc(100% - 16px) !important;
+    max-height: 92vh !important;
+    max-height: 92dvh !important;
+    padding: 14px !important;
+    border-radius: 12px;
+  }
+
+  .ad-root .ar-page .ar-dialog > .ad-heading {
+    top: -14px;
+    margin: -14px -14px 14px;
+    padding: 12px 14px;
+  }
+
+  .ad-root .ar-page .ar-dialog h2 {
+    font-size: 17px;
+  }
+
+  .ad-root .ar-page .ar-dialog .ad-subcard {
+    padding: 12px;
+  }
+
+  .ad-root .ar-page .ar-dialog .ad-subcard > .ad-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .ad-root .ar-page .ar-dialog .ad-line strong {
+    text-align: left;
+  }
+
+  .ad-root .ar-page .ar-dialog [aria-label="Choose star rating"] button {
+    width: 39px;
+    min-width: 39px;
+    padding: 6px !important;
+  }
+
+  /* 16px controls avoid automatic zoom on iOS when the user enters text. */
+  .ad-root
+    .ar-page
+    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 350px) {
+  .ad-root .ar-page .ar-table tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-root .ar-page .ar-table tbody td:nth-child(7) {
+    border-bottom: 1px solid #edf0f3;
+    padding-bottom: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-root .ar-page button {
+    transition: none;
+  }
+}

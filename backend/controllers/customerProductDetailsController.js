@@ -7,6 +7,7 @@ import ProductVariant from "../models/productVariantModel.js";
 import Category from "../models/categoryModel.js";
 import Attribute from "../models/attributeModel.js";
 import ProductReview from "../models/productReviewModel.js";
+import { approvedReviewMatch } from "../services/productReviewService.js";
 
 import {
   buildPublicProductStages,
@@ -527,6 +528,8 @@ const publicReviewProjection = {
   reviewComment: 1,
   reviewImages: 1,
   isVerifiedPurchase: 1,
+  orderId: 1,
+  reviewSource: 1,
   createdAt: 1,
 };
 
@@ -536,7 +539,10 @@ const formatReview = (review) => ({
   reviewTitle: review.reviewTitle || "",
   reviewComment: review.reviewComment || "",
   reviewImages: sanitizeProductImages(review.reviewImages),
-  isVerifiedPurchase: Boolean(review.isVerifiedPurchase),
+  isVerifiedPurchase: Boolean(review.isVerifiedPurchase && review.orderId),
+  reviewSource: ["AdminEntered", "Dummy"].includes(review.reviewSource)
+    ? review.reviewSource
+    : "Customer",
   createdAt: review.createdAt,
 });
 
@@ -566,11 +572,7 @@ const calculateRatingSummary = (groups) => {
 };
 
 const loadApprovedReviews = async (productId, page, limit, rating = null) => {
-  const match = {
-    productId,
-    reviewStatus: "Approved",
-    reviewRating: { $in: [1, 2, 3, 4, 5] },
-  };
+  const match = approvedReviewMatch(productId);
 
   const filterStages =
     rating === null ? [] : [{ $match: { reviewRating: rating } }];

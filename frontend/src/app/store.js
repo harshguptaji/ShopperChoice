@@ -8,6 +8,8 @@ import adminBrandReducer from "../features/admin/brands/adminBrandSlice";
 import adminProductReducer from "../features/admin/products/adminProductSlice";
 import adminInventoryReducer from "../features/admin/inventory/adminInventorySlice";
 import customerProductReducer from "../features/products/customerProductSlice";
+import customerReviewReducer from "../features/reviews/customerReviewSlice";
+import adminReviewReducer from "../features/admin/review/adminReviewSlice";
 
 export const store = configureStore({
     reducer: {
@@ -20,5 +22,7 @@ export const store = configureStore({
         adminProduct: adminProductReducer,
         adminInventory: adminInventoryReducer,
         customerProducts: customerProductReducer,
+        customerReviews: customerReviewReducer,
+        adminReviews: adminReviewReducer,
     },
 });

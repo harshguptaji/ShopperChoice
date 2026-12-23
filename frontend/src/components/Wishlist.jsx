@@ -1,95 +1,97 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useDispatch, useSelector } from "react-redux";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  Heart,
-  RefreshCcw,
-  ShieldCheck,
-  ShoppingCart,
+  ArrowRight, ArrowUpRight, Heart, ImageOff, RefreshCcw, ShieldCheck,
 } from "lucide-react";
-
-import catalogData from "../DATA/Wishlist.json"
-
+import { formatProductPrice } from "../features/products/customerProductAPI";
+import { loadCards } from "../features/wishlist/wishlistAPI";
+import { clearSaved, refreshWishlist, removeSaved } from "../features/wishlist/wishlistSlice";
 import "../styling/Productcard.css";
 import "../styling/Wishlist.css";
 
-const defaultWishlistIds = [1, 4, 5];
+const PAGE_SIZE = 12;
 
-function WishlistProductCard({
-  product,
-  onRemove,
-  onMoveToCart,
-}) {
+function WishlistProductCard({ product, id, onRemove, busy }) {
+  const navigate = useNavigate();
+  const [failedUrl, setFailedUrl] = useState(null);
+  const variant = product?.selectedVariant;
+  if (!variant || !product.productSlug) {
+    return (
+      <article className="wishlist-unavailable">
+        <p>This product is currently unavailable.</p>
+        <button type="button" className="quick-add" disabled={busy}
+          onClick={() => onRemove(id, "Product")}>Remove from wishlist</button>
+      </article>
+    );
+  }
+
+  const name = product.productName;
+  const image = product.primaryImage || product.images?.[0];
+  const destination = "/products/" + encodeURIComponent(product.productSlug);
+  const price = variant.variantSellingPrice;
+  const mrp = variant.variantMRP;
+  const discount = Math.floor(variant.discountPercentage || 0);
+  const badge = !variant.isInStock ? "Out of stock" : variant.isLowStock
+    ? "Low stock" : product.productFeatured ? "Featured" : "";
+  const details = (variant.variantAttributes || [])
+    .map(item => item.displayValue ?? item.value)
+    .filter(value => value != null && value !== "")
+    .map(value => Array.isArray(value) ? value.join(", ") : String(value));
+
   return (
     <article className="product-card wishlist-product-card">
       <div className="product-image-wrap">
-        <img
-          className="product-image"
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-        />
-
-        <span className="product-badge">
-          {product.badge}
-        </span>
-
-        <button
-          type="button"
-          className="wishlist-button is-liked"
-          onClick={() => onRemove(product)}
-          aria-label={`Remove ${product.name} from wishlist`}
-          title="Remove from wishlist"
-        >
-          <Heart
-            size={21}
-            fill="currentColor"
-            strokeWidth={2}
-          />
+        <Link to={destination} aria-label={`View ${name}`}>
+          {image?.url && image.url !== failedUrl ? (
+            <img className="product-image" src={image.url} alt={image.altText || name}
+              loading="lazy" onError={() => setFailedUrl(image.url)} />
+          ) : (
+            <div className="catalog-image-placeholder">
+              <ImageOff size={28} aria-hidden="true" />
+              <span>Image unavailable</span>
+            </div>
+          )}
+        </Link>
+        {badge && <span className="product-badge">{badge}</span>}
+        <button type="button" className="wishlist-button is-liked"
+          disabled={busy} onClick={() => onRemove(id, name)}
+          aria-label={`Remove ${name} from wishlist`} title="Remove from wishlist">
+          <Heart size={21} fill="currentColor" strokeWidth={2} />
         </button>
       </div>
 
       <div className="product-content">
         <div className="product-meta">
-          <span>{product.category}</span>
-
+          <span>{product.productCategory?.categoryName || "Product"}</span>
           <span className="product-rating">
-            ★ {product.rating}
-            <i> ({product.reviews})</i>
+            {product.productTotalReviews > 0 ? (
+              <>★ {Number(product.productAvgRating || 0).toFixed(1)}
+                <i> ({product.productTotalReviews})</i></>
+            ) : <i>No reviews</i>}
           </span>
         </div>
-
-        <h3 title={product.name}>
-          {product.name}
+        <h3 title={name}>
+          <Link className="catalog-product-name" to={destination}>{name}</Link>
         </h3>
-
-        <p>{product.description}</p>
-
+        {product.productShortDescription && <p>{product.productShortDescription}</p>}
         <div className="product-details">
-          {product.details?.map((detail) => (
-            <span key={detail}>
-              {detail}
-            </span>
-          ))}
+          {details.map((detail, index) => <span key={index}>{detail}</span>)}
         </div>
-
         <div className="product-purchase">
           <div className="product-price">
             <div>
-              <strong>{product.price}</strong>
-              <del>{product.oldPrice}</del>
+              <strong>{formatProductPrice(price)}</strong>
+              {mrp > price && <del>{formatProductPrice(mrp)}</del>}
             </div>
-
-            <small>{product.discount}</small>
+            {mrp > price && discount > 0 && <small>{discount}% off</small>}
           </div>
-
-          <button
-            type="button"
-            className="quick-add wishlist-cart-button"
-            onClick={() => onMoveToCart(product)}
-          >
-            <span>Move to cart</span>
-            <ShoppingCart size={17} />
+          {/* SingleProduct handles variant choice and removes only after a successful add. */}
+          <button type="button" className="quick-add wishlist-cart-button"
+            disabled={busy} onClick={() => navigate(destination)}
+            aria-label={`View product details for ${name}`}>
+            <span>View product</span>
+            <ArrowRight size={17} />
           </button>
         </div>
       </div>
@@ -97,104 +99,100 @@ function WishlistProductCard({
   );
 }
 
-export default function Wishlist({
-  initialWishlistIds = defaultWishlistIds,
-  onAddToCart,
-}) {
-  const [wishlistItems, setWishlistItems] = useState(() =>
-    catalogData.products.filter((product) =>
-      initialWishlistIds.includes(product.id)
-    )
-  );
+export default function Wishlist() {
+  const owner = useSelector(state => state.wishlist.owner);
+  return <WishlistContent key={owner} />;
+}
 
+function WishlistContent() {
+  const dispatch = useDispatch();
+  const { ids, ready, busy, error, owner, notice: syncNotice } = useSelector(state => state.wishlist);
   const [notice, setNotice] = useState("");
-  const noticeTimer = useRef(null);
+  const [requestedPage, setPage] = useState(1);
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState(null);
+  const pages = Math.ceil(ids.length / PAGE_SIZE);
+  const page = Math.min(requestedPage, pages || 1);
+  const visible = ids.slice().reverse().slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const query = visible.join(",");
+  const requestKey = query + ":" + retry;
 
   useEffect(() => {
-    return () => {
-      if (noticeTimer.current) {
-        window.clearTimeout(noticeTimer.current);
-      }
-    };
-  }, []);
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(""), 2200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
-  const showNotice = (text) => {
-    setNotice(text);
+  useEffect(() => {
+    if (!ready || !query) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    loadCards(query.split(","), signal)
+      .then(({ items }) => {
+        if (!Array.isArray(items)) throw new Error("Invalid product list");
+        if (!signal.aborted) setResult({ requestKey, items });
+      })
+      .catch(() => {
+        if (!signal.aborted) setResult({ requestKey, failed: true });
+      });
+    return () => controller.abort();
+  }, [ready, query, requestKey]);
 
-    if (noticeTimer.current) {
-      window.clearTimeout(noticeTimer.current);
+  async function removeFromWishlist(id, name) {
+    if (await dispatch(removeSaved(id))) {
+      setNotice(name + " removed from wishlist");
+      if (visible.length === 1 && page > 1) setPage(page - 1);
     }
+  }
 
-    noticeTimer.current = window.setTimeout(() => {
-      setNotice("");
-    }, 2000);
-  };
-
-  const removeFromWishlist = (product) => {
-    setWishlistItems((currentItems) =>
-      currentItems.filter(
-        (item) => item.id !== product.id
-      )
-    );
-
-    showNotice(
-      `${product.name} removed from wishlist`
-    );
-  };
-
-  const moveToCart = (product) => {
-    if (onAddToCart) {
-      onAddToCart(product);
+  async function clearWishlist() {
+    if (!window.confirm("Remove all products from your wishlist?")) return;
+    if (await dispatch(clearSaved())) {
+      setPage(1);
+      setNotice("Wishlist cleared");
     }
-
-    setWishlistItems((currentItems) =>
-      currentItems.filter(
-        (item) => item.id !== product.id
-      )
-    );
-
-    showNotice(`${product.name} moved to cart`);
-  };
-
-  const clearWishlist = () => {
-    setWishlistItems([]);
-    showNotice("Wishlist cleared");
-  };
+  }
 
   return (
     <main className="wishlist-page">
-      {wishlistItems.length > 0 ? (
+      {error && (
+        <div role="alert" className="wishlist-toolbar">
+          <p>{error}</p>
+          <button type="button" onClick={() => dispatch(refreshWishlist())}>Reload wishlist</button>
+        </div>
+      )}
+      {syncNotice && <p role="status">{syncNotice}</p>}
+      {!ready ? (
+        !error && <p role="status">Loading wishlist…</p>
+      ) : ids.length > 0 ? (
         <>
           <div className="wishlist-toolbar">
-            <p>
-              <strong>{wishlistItems.length}</strong>{" "}
-              {wishlistItems.length === 1
-                ? "item"
-                : "items"}{" "}
-              in your wishlist
-            </p>
-
-            <button
-              type="button"
-              onClick={clearWishlist}
-            >
-              Clear wishlist
-            </button>
+            <p><strong>{ids.length}</strong> {ids.length === 1 ? "item" : "items"} in your wishlist</p>
+            <button type="button" disabled={busy} onClick={clearWishlist}>Clear wishlist</button>
           </div>
-
-          <section
-            className="wishlist-grid"
-            aria-label="Saved products"
-          >
-            {wishlistItems.map((product) => (
-              <WishlistProductCard
-                key={product.id}
-                product={product}
-                onRemove={removeFromWishlist}
-                onMoveToCart={moveToCart}
-              />
-            ))}
-          </section>
+          {result?.requestKey !== requestKey ? (
+            <p role="status">Loading saved products…</p>
+          ) : result.failed ? (
+            <div className="wishlist-toolbar" role="alert">
+              <p>Unable to load saved products.</p>
+              <button type="button" onClick={() => setRetry(n => n + 1)}>Retry</button>
+            </div>
+          ) : (
+            <section className="wishlist-grid" aria-label="Saved products">
+              {visible.map(id => (
+                <WishlistProductCard key={id} id={id} busy={busy}
+                  product={result.items.find(item => item._id === id)}
+                  onRemove={removeFromWishlist} />
+              ))}
+            </section>
+          )}
+          {pages > 1 && (
+            <nav className="wishlist-toolbar" aria-label="Wishlist pages">
+              <button type="button" disabled={page === 1 || busy} onClick={() => setPage(page - 1)}>Previous</button>
+              <p>Page {page} of {pages}</p>
+              <button type="button" disabled={page === pages || busy} onClick={() => setPage(page + 1)}>Next</button>
+            </nav>
+          )}
         </>
       ) : (
         <section className="wishlist-empty">
@@ -211,10 +209,10 @@ export default function Wishlist({
             it here.
           </span>
 
-          <a href="/">
+          <Link to="/products">
             Explore products
             <ArrowRight size={18} />
-          </a>
+          </Link>
         </section>
       )}
 
@@ -225,8 +223,8 @@ export default function Wishlist({
           </span>
 
           <p>
-            <strong>Saved securely</strong>
-            Your favourite products stay together.
+            <strong>{owner === "guest" ? "Saved in this browser" : "Saved to your account"}</strong>
+            {owner === "guest" ? "Sign in to sync across devices." : "Your favourite products stay together."}
           </p>
         </div>
 
@@ -236,8 +234,8 @@ export default function Wishlist({
           </span>
 
           <p>
-            <strong>Easy checkout</strong>
-            Move any saved product to your cart.
+            <strong>Explore options</strong>
+            Check sizes, colours and availability on the product page.
           </p>
         </div>
 

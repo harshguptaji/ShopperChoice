@@ -1,3 +1,4 @@
+import { useWishlist } from "../features/wishlist/useWishlist";
 import { Fragment, useState } from "react";
 import { Link } from "react-router";
 import { ImageOff } from "lucide-react";
@@ -41,7 +42,7 @@ function ProductImage({ image, name, decorative = false, lazy = false }) {
 
 // The key of this component changes when the selected gallery changes.
 // No stale thumbnail index can point to a different variant's gallery.
-function ProductGallery({ product, liked, onLike }) {
+function ProductGallery({ product, liked, onLike, disabled }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   const images = product.images || [];
@@ -82,10 +83,9 @@ function ProductGallery({ product, liked, onLike }) {
           className={`gallery-heart ${liked ? "liked" : ""}`}
           onClick={onLike}
           aria-pressed={liked}
-          title="Temporary wishlist selection"
-          aria-label={
-            liked ? "Unmark saved product" : "Mark product for this visit"
-          }>
+          disabled={disabled}
+          title={liked ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}>
           {liked ? "♥" : "♡"}
         </button>
         <ProductImage
@@ -274,7 +274,7 @@ export default function ProductDetails({
   onBuy,
 }) {
   const dispatch = useDispatch();
-  const [liked, setLiked] = useState(false);
+  const { liked, toggle, disabled } = useWishlist(product?._id);
   const [openPanel, setOpenPanel] = useState("specifications");
   const [notice, setNotice] = useState("");
 
@@ -367,7 +367,8 @@ export default function ProductDetails({
           key={product.galleryId || variant.galleryId || variant._id}
           product={product}
           liked={liked}
-          onLike={() => setLiked((current) => !current)}
+          onLike={toggle}
+          disabled={disabled}
         />
 
         <aside className="product-summary">

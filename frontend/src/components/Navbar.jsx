@@ -1,9 +1,12 @@
-import React from "react";
+import { useSelector } from "react-redux";
+import { Link } from "react-router";
 import logo from "../assets/logo.png";
 import { Search, User, Heart, ShoppingCart } from "lucide-react";
 import "../styling/Navbar.css";
 
 const Navbar = () => {
+  const wishlistCount = useSelector((state) => state.wishlist.ids.length);
+
   return (
     <nav className="navbar-wrapper">
       <div className="navbar">
@@ -15,8 +18,7 @@ const Navbar = () => {
         {/* Search */}
         <form
           className="search-container"
-          onSubmit={(event) => event.preventDefault()}
-        >
+          onSubmit={(event) => event.preventDefault()}>
           <input
             className="search-input"
             type="search"
@@ -24,11 +26,7 @@ const Navbar = () => {
             aria-label="Search products"
           />
 
-          <button
-            className="search-button"
-            type="submit"
-            aria-label="Search"
-          >
+          <button className="search-button" type="submit" aria-label="Search">
             <Search size={21} />
           </button>
         </form>
@@ -45,13 +43,16 @@ const Navbar = () => {
           </li>
 
           <li>
-            <a href="/wishlist" className="icon-with-text">
+            <Link
+              to="/wishlist"
+              className="icon-with-text"
+              aria-label={`Wishlist, ${wishlistCount} saved ${wishlistCount === 1 ? "product" : "products"}`}>
               <span className="navbar-icon icon-with-count">
                 <Heart size={25} />
-                <span className="icon-count">0</span>
+                <span className="icon-count">{wishlistCount}</span>
               </span>
               <span className="icon-label">Wishlist</span>
-            </a>
+            </Link>
           </li>
 
           <li>

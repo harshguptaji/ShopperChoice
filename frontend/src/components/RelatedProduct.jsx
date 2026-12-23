@@ -1,3 +1,4 @@
+import { useWishlist } from "../features/wishlist/useWishlist";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,7 +14,7 @@ import "../styling/RelatedProduct.css";
 import "../styling/CustomerProductView.css";
 
 function RelatedProductCard({ item }) {
-  const [liked, setLiked] = useState(false);
+  const { liked, toggle, disabled } = useWishlist(item?._id);
   const [failedUrl, setFailedUrl] = useState(null);
 
   const variant = item.selectedVariant;
@@ -46,11 +47,10 @@ function RelatedProductCard({ item }) {
           type="button"
           className={`wishlist-button ${liked ? "is-liked" : ""}`}
           aria-pressed={liked}
-          aria-label={
-            liked ? "Unmark saved product" : "Mark product for this visit"
-          }
-          title="Temporary wishlist selection"
-          onClick={() => setLiked((current) => !current)}>
+          aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
+          disabled={disabled}
+          title={liked ? "Remove from wishlist" : "Add to wishlist"}
+          onClick={() => toggle()}>
           {liked ? "♥" : "♡"}
         </button>
       </div>

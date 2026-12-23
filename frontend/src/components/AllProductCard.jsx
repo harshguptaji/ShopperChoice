@@ -1,3 +1,4 @@
+import { useWishlist } from "../features/wishlist/useWishlist";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ShoppingCart, ImageOff } from "lucide-react";
@@ -11,7 +12,7 @@ const displayValue = (value) => {
 };
 
 export default function AllProductCard({ product, onAdd, onOpen }) {
-  const [liked, setLiked] = useState(false);
+  const { liked, toggle, disabled } = useWishlist(product?._id);
   const [failedImage, setFailedImage] = useState(null);
   const navigate = useNavigate();
 
@@ -81,18 +82,16 @@ export default function AllProductCard({ product, onAdd, onOpen }) {
 
         {badge && <span className="product-badge">{badge}</span>}
 
-        {/* Temporary local preference until the wishlist API is implemented. */}
         <button
           type="button"
           className={`wishlist-button ${liked ? "is-liked" : ""}`}
           onClick={(event) => {
             event.stopPropagation();
-            setLiked((current) => !current);
+            toggle();
           }}
-          title="Temporary wishlist selection"
-          aria-label={
-            liked ? "Unmark saved product" : "Mark product for this visit"
-          }
+          disabled={disabled}
+          title={liked ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={liked}>
           {liked ? "♥" : "♡"}
         </button>

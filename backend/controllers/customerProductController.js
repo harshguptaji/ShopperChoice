@@ -777,7 +777,7 @@ const publicAttributes = (attributes) =>
     value,
   }));
 
-const toProductCard = (row) => {
+export const toProductCard = (row) => {
   const p = row.items;
   const v = p?.matching.selected;
   const productImages = row.productImageData?.[0];

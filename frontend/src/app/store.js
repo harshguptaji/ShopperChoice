@@ -10,10 +10,12 @@ import adminInventoryReducer from "../features/admin/inventory/adminInventorySli
 import customerProductReducer from "../features/products/customerProductSlice";
 import customerReviewReducer from "../features/reviews/customerReviewSlice";
 import adminReviewReducer from "../features/admin/review/adminReviewSlice";
+import wishlistReducer, { startWishlist } from "../features/wishlist/wishlistSlice";
 
 export const store = configureStore({
     reducer: {
         auth: authReducer,
+        wishlist: wishlistReducer,
         adminAuth: adminAuthReducer,
         adminUsers: adminUserReducer,
         adminAttribute: adminAttributeReducer,
@@ -26,3 +28,6 @@ export const store = configureStore({
         adminReviews: adminReviewReducer,
     },
 });
+
+const stopWishlist = startWishlist(store);
+if (import.meta.hot) import.meta.hot.dispose(stopWishlist);

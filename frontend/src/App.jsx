@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Route, Routes, Navigate } from "react-router";
+import { useEffect, useLayoutEffect } from "react";
+import { Route, Routes, Navigate, useLocation } from "react-router";
 import { useDispatch } from "react-redux";
 
 import "./App.css";
@@ -38,6 +38,12 @@ import AdminRoutes from "./admin/AdminRoutes";
 
 function App() {
   const dispatch = useDispatch();
+  const { pathname } = useLocation();
+
+  // Start each route at the top, keeping scroll for query-only changes.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
 
   // Fetch existing customer authentication
 

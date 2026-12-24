@@ -1,3 +1,4 @@
+import { addSelection } from "../features/cart/cartSlice";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector, useStore } from "react-redux";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -122,7 +123,7 @@ export default function SingleProduct({ onAdd, onBuy }) {
               key={product._id}
               product={product}
               onVariantChange={chooseVariant}
-              onAdd={onAdd}
+              onAdd={onAdd ?? ((selection) => dispatch(addSelection(selection)))}
               onBuy={onBuy}
             />
             <ProductReview key={product._id} product={product} />

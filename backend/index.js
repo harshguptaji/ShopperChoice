@@ -22,6 +22,7 @@ import customerProductRoute from "./routes/customerProductRoute.js";
 import adminReviewRoute from "./routes/adminReviewRoute.js";
 import reviewRoute from "./routes/reviewRoute.js";
 import wishlistRoute from "./routes/wishlistRoute.js";
+import cartRoute from "./routes/cartRoute.js";
 
 // ==========================================
 // EXPRESS INITIALIZATION
@@ -74,6 +75,8 @@ app.use("/api/admin/reviews", adminReviewRoute);
 app.use("/api/reviews", reviewRoute);
 
 app.use("/api/wishlist", wishlistRoute);
+
+ app.use("/api/cart", cartRoute);
 
 // ==========================================
 // HEALTH CHECK

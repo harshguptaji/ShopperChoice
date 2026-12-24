@@ -10,6 +10,7 @@ import adminInventoryReducer from "../features/admin/inventory/adminInventorySli
 import customerProductReducer from "../features/products/customerProductSlice";
 import customerReviewReducer from "../features/reviews/customerReviewSlice";
 import adminReviewReducer from "../features/admin/review/adminReviewSlice";
+import shoppingCartReducer from "../features/cart/cartSlice";
 import wishlistReducer, { startWishlist } from "../features/wishlist/wishlistSlice";
 
 export const store = configureStore({
@@ -26,6 +27,7 @@ export const store = configureStore({
         customerProducts: customerProductReducer,
         customerReviews: customerReviewReducer,
         adminReviews: adminReviewReducer,
+        cart: shoppingCartReducer,
     },
 });
 

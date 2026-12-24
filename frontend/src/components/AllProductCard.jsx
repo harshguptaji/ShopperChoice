@@ -1,5 +1,8 @@
 import { useWishlist } from "../features/wishlist/useWishlist";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useDispatch, useSelector, useStore } from "react-redux";
+import { addSelection, cartOwner } from "../features/cart/cartSlice";
 import { Link, useNavigate } from "react-router";
 import { ShoppingCart, ImageOff } from "lucide-react";
 
@@ -10,6 +13,113 @@ const displayValue = (value) => {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   return String(value ?? "");
 };
+
+function QuickAdd({ product, variant, available, onAdd }) {
+  const dispatch = useDispatch();
+  const store = useStore();
+  const owner = useSelector(cartOwner);
+  const busy = useSelector(
+    (state) => state.cart.busy && state.cart.owner === owner,
+  );
+  const [adding, setAdding] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const pending = useRef(false);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(
+      () => setNotice(null),
+      notice.error ? 5000 : 2600,
+    );
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const disabled = !available || !owner || busy || adding;
+  const label = !available
+    ? "Out of stock"
+    : adding
+      ? "Adding to cart…"
+      : !owner || busy
+        ? "Updating cart…"
+        : `Add ${product.productName} to cart`;
+
+  async function handleAdd(event) {
+    event.stopPropagation();
+    if (disabled || pending.current) return;
+    pending.current = true;
+    setAdding(true);
+    setNotice(null);
+    try {
+      // Use one handler only. ProductFilter may already supply a Redux callback.
+      if (typeof onAdd === "function") {
+        const result = await onAdd(product, variant);
+        if (result === false || result?.meta?.requestStatus === "rejected") {
+          throw new Error(
+            store.getState().cart.error ||
+              "Could not add this item. Please try again.",
+          );
+        }
+      } else {
+        await dispatch(addSelection({ variantId: variant._id, quantity: 1 }));
+      }
+      setNotice({ owner, message: product.productName + " added to cart" });
+    } catch (error) {
+      setNotice({
+        owner,
+        error: true,
+        message: error?.message || "Could not add this item.",
+      });
+    } finally {
+      pending.current = false;
+      setAdding(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="quick-add"
+        disabled={disabled}
+        aria-busy={adding}
+        aria-label={label}
+        title={label}
+        onClick={handleAdd}>
+        <ShoppingCart size={22} aria-hidden="true" />
+      </button>
+      {notice &&
+        notice.owner === owner &&
+        createPortal(
+          <div
+            role={notice.error ? "alert" : "status"}
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              position: "fixed",
+              bottom: "calc(22px + env(safe-area-inset-bottom, 0px))",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 9999,
+              width: "max-content",
+              maxWidth: "92vw",
+              boxSizing: "border-box",
+              padding: "14px 18px",
+              borderRadius: 14,
+              fontSize: 14,
+              background: notice.error ? "#842a1d" : "#181915",
+              color: "#fff",
+              boxShadow: "0 10px 30px #0002",
+              overflowWrap: "anywhere",
+            }}>
+            {notice.message}{" "}
+            <Link to="/cart" style={{ color: "#ffd2ad", whiteSpace: "nowrap" }}>
+              View cart
+            </Link>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
 
 export default function AllProductCard({ product, onAdd, onOpen }) {
   const { liked, toggle, disabled } = useWishlist(product?._id);
@@ -157,31 +267,13 @@ export default function AllProductCard({ product, onAdd, onOpen }) {
             {hasDiscount && discount > 0 && <small>{discount}% off</small>}
           </div>
 
-          <button
-            type="button"
-            className="quick-add"
-            disabled={!available}
-            aria-label={
-              typeof onAdd === "function"
-                ? `Add ${name} to cart`
-                : `View options for ${name}`
-            }
-            title={
-              !available
-                ? "Out of stock"
-                : typeof onAdd === "function"
-                  ? "Add to cart"
-                  : "View product options"
-            }
-            onClick={(event) => {
-              event.stopPropagation();
-              if (!available) return;
-              // The future cart handler receives the real product and its selected SKU.
-              if (typeof onAdd === "function") onAdd(product, variant);
-              else openProduct();
-            }}>
-            <ShoppingCart size={22} aria-hidden="true" />
-          </button>
+          <QuickAdd
+            key={variant._id}
+            product={product}
+            variant={variant}
+            available={available}
+            onAdd={onAdd}
+          />
         </div>
       </div>
     </article>

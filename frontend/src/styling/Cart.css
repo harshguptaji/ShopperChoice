@@ -1009,3 +1009,114 @@
     transition: none;
   }
 }
+/* Live cart controls */
+.cart-page .cart-live-actions,
+.cart-page .cart-sync-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cart-page .cart-live-actions button,
+.cart-page .cart-sync-error button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--cart-border);
+  border-radius: 22px;
+  background: var(--cart-surface);
+  color: var(--cart-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cart-page .cart-live-actions button:last-child {
+  color: #9d341a;
+}
+.cart-page .cart-live-actions button:enabled:hover {
+  border-color: var(--cart-primary);
+}
+.cart-page .cart-stock-warning,
+.cart-page .cart-sync-error {
+  padding: 10px 12px;
+  background: #fff0e7;
+  border-radius: 12px;
+  color: #892f16;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cart-page .cart-sync-error {
+  width: min(1300px, calc(100% - 64px));
+  margin: 0 auto 18px;
+}
+
+.cart-page .cart-product .cart-stock-warning {
+  margin: 6px 0 0;
+  padding: 0;
+  background: transparent;
+}
+.cart-page .cart-product-category,
+.cart-page .cart-product-title,
+.cart-page .cart-product-variant span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.cart-page .cart-product-image-button:disabled,
+.cart-page .cart-product-title:disabled {
+  cursor: default;
+}
+.cart-page .cart-product-image-button > svg {
+  color: var(--cart-muted);
+}
+.cart-page
+  :is(
+    .proceed-checkout-button,
+    .remove-cart-product,
+    .cart-live-actions button,
+    .cart-sync-error button
+  ):disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+  transform: none;
+  box-shadow: none;
+}
+.cart-page .cart-security-note {
+  line-height: 1.5;
+  text-align: center;
+}
+.cart-page .cart-product-bottom {
+  flex-wrap: wrap;
+}
+.cart-page .cart-product-content {
+  min-width: 0;
+}
+.cart-page .cart-product-price {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cart-page button:focus-visible {
+  outline: 2px solid #1557d5;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .cart-page .cart-sync-error {
+    width: calc(100% - 32px);
+  }
+  .cart-page .cart-product-variant span {
+    font-size: 11px;
+  }
+  .cart-page .cart-product-category {
+    font-size: 10px;
+  }
+  .cart-page .cart-live-actions button {
+    padding: 8px 10px;
+  }
+}

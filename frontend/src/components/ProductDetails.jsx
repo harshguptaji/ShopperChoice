@@ -1,8 +1,9 @@
 import { useWishlist } from "../features/wishlist/useWishlist";
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ImageOff } from "lucide-react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
+import { addSelection, cartOwner } from "../features/cart/cartSlice";
 
 import { formatProductPrice } from "../features/products/customerProductAPI";
 import { setCustomerProductFilters } from "../features/products/customerProductSlice";
@@ -183,28 +184,59 @@ function PurchaseActions({ product, onAdd, onBuy }) {
     ? Math.max(1, Math.min(requestedQuantity, maxQuantity))
     : 0;
 
-  // A cart or checkout integration can supply a real async callback.
-  // Do not report a successful purchase before a backend confirms it.
+  const dispatch = useDispatch();
+  const store = useStore();
+  const owner = useSelector(cartOwner);
+  const syncing = useSelector(
+    (state) => state.cart.owner === owner && state.cart.busy,
+  );
+  const pending = useRef(false);
   const [busy, setBusy] = useState("");
-  const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState(null);
+  const canAdd = Boolean(owner && variant._id && !syncing);
+  const add =
+    typeof onAdd === "function"
+      ? onAdd
+      : (selection) => dispatch(addSelection(selection));
+
   const invoke = async (mode, handler) => {
-    if (!available || busy || typeof handler !== "function") return;
+    if (!available || pending.current || busy || typeof handler !== "function")
+      return;
+    if (mode === "cart" && !canAdd) return;
+    pending.current = true;
     setBusy(mode);
-    setError("");
+    setFeedback(null);
     try {
-      await handler({
+      const result = await handler({
         productId: product._id,
         variantId: variant._id,
         quantity,
       });
+      if (result === false || result?.meta?.requestStatus === "rejected") {
+        const reason = mode === "cart" ? store.getState().cart.error : "";
+        throw new Error(
+          reason || result?.error?.message || "Unable to complete this action.",
+        );
+      }
+      if (mode === "cart") {
+        setFeedback({
+          owner,
+          message: `${quantity} × ${product.productName} added to cart.`,
+        });
+        setQuantity(1);
+      }
     } catch (failure) {
-      setError(failure?.message || "Unable to complete this action.");
+      setFeedback({
+        owner,
+        error: true,
+        message: failure?.message || "Unable to complete this action.",
+      });
     } finally {
+      pending.current = false;
       setBusy("");
     }
   };
 
-  const canAdd = typeof onAdd === "function";
   const canBuy = typeof onBuy === "function";
 
   return (
@@ -232,7 +264,8 @@ function PurchaseActions({ product, onAdd, onBuy }) {
           type="button"
           className="add-to-bag"
           disabled={!available || !canAdd || Boolean(busy)}
-          onClick={() => invoke("cart", onAdd)}>
+          aria-busy={busy === "cart"}
+          onClick={() => invoke("cart", add)}>
           {!available
             ? "Out of stock"
             : busy === "cart"
@@ -253,14 +286,14 @@ function PurchaseActions({ product, onAdd, onBuy }) {
           Only {availableStock} left in stock.
         </p>
       )}
-      {!canAdd && !canBuy && available && (
-        <p className="customer-view-muted">
-          Cart and checkout integration is not available yet.
-        </p>
-      )}
-      {error && (
-        <p className="customer-view-error" role="alert">
-          {error}
+      {feedback && feedback.owner === owner && (
+        <p
+          className={
+            feedback.error ? "customer-view-error" : "customer-view-muted"
+          }
+          role={feedback.error ? "alert" : "status"}>
+          {feedback.message}{" "}
+          {!feedback.error && <Link to="/cart">View cart</Link>}
         </p>
       )}
     </>

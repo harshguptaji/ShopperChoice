@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { cartOwner, syncCart } from "../features/cart/cartSlice";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Gift,
-  LockKeyhole,
+  ImageOff,
   Minus,
   Plus,
-  ShieldCheck,
+  RefreshCw,
   Tag,
   Trash2,
   Truck,
@@ -21,13 +23,94 @@ const formatPrice = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: cartData.currency || "INR",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(value);
 
-export default function Cart() {
-  const navigate = useNavigate();
+// The cart API uses paise. The existing checkout preview expects rupees.
+function checkoutLine(item) {
+  return {
+    cartItemId: item.variantId,
+    productId: item.productId,
+    slug:
+      encodeURIComponent(item.slug) +
+      "?variantId=" +
+      encodeURIComponent(item.variantId),
+    name: item.name,
+    image: item.image,
+    selectedVariant: {
+      variantId: item.variantId,
+      sku: item.sku,
+      description: item.options,
+    },
+    price: item.price / 100,
+    oldPrice: item.mrp / 100,
+    quantity: item.quantity,
+  };
+}
 
-  const [cartItems, setCartItems] = useState(cartData.items);
+// Cart.json supplies only the demo delivery and promotion rules.
+function estimate(rule, amount) {
+  if (!rule || amount < rule.minimumOrderValue) return 0;
+  const value =
+    rule.type === "percentage" ? (amount * rule.value) / 100 : rule.value;
+  return (
+    Math.round(
+      Math.min(amount, value, rule.maximumDiscount ?? Infinity) * 100,
+    ) / 100
+  );
+}
+
+export default function Cart() {
+  const owner = useSelector(cartOwner);
+  const cart = useSelector((state) => state.cart);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (owner) dispatch(syncCart());
+  }, [dispatch, owner]);
+
+  const current = owner && cart.owner === owner;
+  const refresh = () => dispatch(syncCart());
+  if (!current || !cart.data) {
+    const error = current && cart.error;
+    return (
+      <main className="cart-page">
+        <section className="empty-cart">
+          <h1>{error ? "Unable to load your cart" : "Loading your cart…"}</h1>
+          {error && <p role="alert">{error}</p>}
+          {error && (
+            <button
+              type="button"
+              className="empty-cart-button"
+              onClick={refresh}>
+              Retry
+            </button>
+          )}
+        </section>
+      </main>
+    );
+  }
+  return <CartContents key={owner} cart={cart} refresh={refresh} />;
+}
+
+function CartContents({ cart, refresh }) {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { data, busy, error } = cart;
+  const { items: cartItems, count: itemCount } = data;
+  const subtotal = data.subtotal / 100;
+  const productSavings = data.savings / 100;
+  const blocked = cartItems.some((item) => !item.available);
+  const change = (action) => dispatch(syncCart(action));
+  const errorPanel = error && (
+    <div className="cart-sync-error" role="alert">
+      {error}
+      <button type="button" disabled={busy} onClick={refresh}>
+        Retry
+      </button>
+    </div>
+  );
+
   const [couponInput, setCouponInput] = useState("");
   const [referralInput, setReferralInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
@@ -35,127 +118,34 @@ export default function Cart() {
   const [couponMessage, setCouponMessage] = useState("");
   const [referralMessage, setReferralMessage] = useState("");
 
-  const itemCount = useMemo(
-    () =>
-      cartItems.reduce(
-        (totalQuantity, item) => totalQuantity + item.quantity,
-        0
-      ),
-    [cartItems]
+  const couponDiscount = estimate(appliedCoupon, subtotal);
+  const referralDiscount = Math.min(
+    estimate(appliedReferral, subtotal),
+    Math.round((subtotal - couponDiscount) * 100) / 100,
   );
-
-  const subtotal = useMemo(
-    () =>
-      cartItems.reduce(
-        (total, item) => total + item.price * item.quantity,
-        0
-      ),
-    [cartItems]
-  );
-
-  const originalSubtotal = useMemo(
-    () =>
-      cartItems.reduce(
-        (total, item) => total + item.oldPrice * item.quantity,
-        0
-      ),
-    [cartItems]
-  );
-
-  const productSavings = originalSubtotal - subtotal;
-
-  const couponDiscount = useMemo(() => {
-    if (!appliedCoupon) return 0;
-
-    if (subtotal < appliedCoupon.minimumOrderValue) {
-      return 0;
-    }
-
-    if (appliedCoupon.type === "percentage") {
-      const percentageDiscount =
-        (subtotal * appliedCoupon.value) / 100;
-
-      return Math.min(
-        percentageDiscount,
-        appliedCoupon.maximumDiscount || percentageDiscount
-      );
-    }
-
-    return appliedCoupon.value;
-  }, [appliedCoupon, subtotal]);
-
-  const referralDiscount = useMemo(() => {
-    if (!appliedReferral) return 0;
-
-    if (subtotal < appliedReferral.minimumOrderValue) {
-      return 0;
-    }
-
-    if (appliedReferral.type === "percentage") {
-      return (subtotal * appliedReferral.value) / 100;
-    }
-
-    return appliedReferral.value;
-  }, [appliedReferral, subtotal]);
 
   const deliveryCharge =
-    subtotal >= cartData.delivery.freeDeliveryMinimum ||
-    cartItems.length === 0
+    subtotal >= cartData.delivery.freeDeliveryMinimum || subtotal === 0
       ? 0
       : cartData.delivery.standardDeliveryCharge;
 
   const totalAmount = Math.max(
     0,
-    subtotal -
-      couponDiscount -
-      referralDiscount +
-      deliveryCharge
+    subtotal - couponDiscount - referralDiscount + deliveryCharge,
   );
 
   const freeDeliveryRemaining = Math.max(
     0,
-    cartData.delivery.freeDeliveryMinimum - subtotal
+    cartData.delivery.freeDeliveryMinimum - subtotal,
   );
 
   const freeDeliveryProgress = Math.min(
     100,
-    (subtotal / cartData.delivery.freeDeliveryMinimum) * 100
+    (subtotal / cartData.delivery.freeDeliveryMinimum) * 100,
   );
 
-  const openProduct = (slug) => {
-    navigate(`/products/${slug}`);
-  };
-
-  const changeQuantity = (cartItemId, amount) => {
-    setCartItems((currentItems) =>
-      currentItems.map((item) => {
-        if (item.cartItemId !== cartItemId) {
-          return item;
-        }
-
-        const newQuantity = Math.max(
-          1,
-          Math.min(
-            item.maximumQuantity,
-            item.stock,
-            item.quantity + amount
-          )
-        );
-
-        return {
-          ...item,
-          quantity: newQuantity,
-        };
-      })
-    );
-  };
-
-  const removeItem = (cartItemId) => {
-    setCartItems((currentItems) =>
-      currentItems.filter(
-        (item) => item.cartItemId !== cartItemId
-      )
-    );
+  const openProduct = (item) => {
+    if (item.slug) navigate("/products/" + checkoutLine(item).slug);
   };
 
   const applyCoupon = () => {
@@ -168,9 +158,7 @@ export default function Cart() {
     }
 
     const coupon = cartData.availableCoupons.find(
-      (item) =>
-        item.code.toUpperCase() === normalizedCode &&
-        item.active
+      (item) => item.code.toUpperCase() === normalizedCode && item.active,
     );
 
     if (!coupon) {
@@ -181,9 +169,7 @@ export default function Cart() {
 
     if (subtotal < coupon.minimumOrderValue) {
       setCouponMessage(
-        `Minimum order value is ${formatPrice(
-          coupon.minimumOrderValue
-        )}.`
+        `Minimum order value is ${formatPrice(coupon.minimumOrderValue)}.`,
       );
       setAppliedCoupon(null);
       return;
@@ -209,9 +195,7 @@ export default function Cart() {
     }
 
     const referral = cartData.availableReferralCodes.find(
-      (item) =>
-        item.code.toUpperCase() === normalizedCode &&
-        item.active
+      (item) => item.code.toUpperCase() === normalizedCode && item.active,
     );
 
     if (!referral) {
@@ -222,18 +206,14 @@ export default function Cart() {
 
     if (subtotal < referral.minimumOrderValue) {
       setReferralMessage(
-        `Minimum order value is ${formatPrice(
-          referral.minimumOrderValue
-        )}.`
+        `Minimum order value is ${formatPrice(referral.minimumOrderValue)}.`,
       );
       setAppliedReferral(null);
       return;
     }
 
     setAppliedReferral(referral);
-    setReferralMessage(
-      `${referral.code} applied successfully.`
-    );
+    setReferralMessage(`${referral.code} applied successfully.`);
   };
 
   const removeReferral = () => {
@@ -245,6 +225,7 @@ export default function Cart() {
   if (cartItems.length === 0) {
     return (
       <main className="cart-page">
+        {errorPanel}
         <section className="empty-cart">
           <div className="empty-cart-icon">
             <span>🛍</span>
@@ -254,9 +235,7 @@ export default function Cart() {
 
           <h1>Your cart is empty</h1>
 
-          <p>
-            Discover something you love and add it to your cart.
-          </p>
+          <p>Discover something you love and add it to your cart.</p>
 
           <Link to="/products" className="empty-cart-button">
             Explore products
@@ -280,121 +259,119 @@ export default function Cart() {
         </span>
       </header>
 
-      <div className="cart-page-layout">
+      {errorPanel}
+      <div className="cart-page-layout" aria-busy={busy}>
         <section className="cart-products-section">
-          <div className="delivery-progress-card">
-            <div className="delivery-progress-content">
-              <div className="delivery-icon">
-                {freeDeliveryRemaining === 0 ? (
-                  <Check size={19} />
-                ) : (
-                  <Truck size={19} />
-                )}
-              </div>
-
-              <div>
-                <strong>
-                  {freeDeliveryRemaining === 0
-                    ? "You have unlocked free delivery"
-                    : `Add ${formatPrice(
-                        freeDeliveryRemaining
-                      )} more for free delivery`}
-                </strong>
-
-                <p>
-                  Estimated delivery:{" "}
-                  {cartData.delivery.estimatedDelivery}
-                </p>
-              </div>
-            </div>
-
-            <div className="delivery-progress-track">
-              <span
-                style={{
-                  width: `${freeDeliveryProgress}%`,
-                }}
-              />
-            </div>
+          <div className="cart-live-actions">
+            <button type="button" onClick={refresh} disabled={busy}>
+              <RefreshCw size={15} /> {busy ? "Updating…" : "Refresh prices"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm("Remove all items from your cart?"))
+                  change({ type: "clear" });
+              }}>
+              Clear cart
+            </button>
           </div>
+          {blocked && (
+            <p className="cart-stock-warning" role="status">
+              Unavailable items are excluded from your subtotal. Adjust or
+              remove them to continue.
+            </p>
+          )}
+          {subtotal > 0 && (
+            <div className="delivery-progress-card">
+              <div className="delivery-progress-content">
+                <div className="delivery-icon">
+                  {freeDeliveryRemaining === 0 ? (
+                    <Check size={19} />
+                  ) : (
+                    <Truck size={19} />
+                  )}
+                </div>
+
+                <div>
+                  <strong>
+                    {freeDeliveryRemaining === 0
+                      ? "You have unlocked free delivery"
+                      : `Add ${formatPrice(
+                          freeDeliveryRemaining,
+                        )} more for free delivery`}
+                  </strong>
+
+                  <p>
+                    Estimated delivery: {cartData.delivery.estimatedDelivery}
+                  </p>
+                </div>
+              </div>
+
+              <div className="delivery-progress-track">
+                <span
+                  style={{
+                    width: `${freeDeliveryProgress}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           <div className="cart-products-list">
             {cartItems.map((item) => {
-              const itemTotal = item.price * item.quantity;
-              const itemOriginalTotal =
-                item.oldPrice * item.quantity;
-
+              const { variantId, quantity, stock, available } = item;
+              const name = item.name || "Product unavailable";
+              const set = (value) =>
+                change({ type: "set", variantId, quantity: value });
+              const discount =
+                available && item.mrp > item.price
+                  ? Math.floor((100 * (item.mrp - item.price)) / item.mrp)
+                  : 0;
               return (
-                <article
-                  className="cart-product"
-                  key={item.cartItemId}
-                >
+                <article className="cart-product" key={variantId}>
                   <button
                     type="button"
                     className="cart-product-image-button"
-                    onClick={() => openProduct(item.slug)}
-                    aria-label={`Open ${item.name}`}
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                    />
-
-                    {item.badge && (
-                      <span className="cart-product-badge">
-                        {item.badge}
-                      </span>
+                    disabled={!item.slug}
+                    onClick={() => openProduct(item)}
+                    aria-label={`Open ${name}`}>
+                    {item.image ? (
+                      <img src={item.image} alt={name} loading="lazy" />
+                    ) : (
+                      <ImageOff size={24} aria-hidden="true" />
                     )}
                   </button>
-
                   <div className="cart-product-content">
                     <div className="cart-product-heading">
                       <div>
                         <span className="cart-product-category">
-                          {item.category}
+                          {item.sku}
                         </span>
-
                         <button
                           type="button"
                           className="cart-product-title"
-                          onClick={() =>
-                            openProduct(item.slug)
-                          }
-                        >
-                          {item.name}
+                          disabled={!item.slug}
+                          onClick={() => openProduct(item)}>
+                          {name}
                         </button>
-
-                        <div className="cart-product-variant">
-                          {item.selectedVariant.colour && (
-                            <span>
-                              Colour:{" "}
-                              <strong>
-                                {
-                                  item.selectedVariant
-                                    .colour
-                                }
-                              </strong>
-                            </span>
-                          )}
-
-                          {item.selectedVariant.size && (
-                            <span>
-                              Size:{" "}
-                              <strong>
-                                {item.selectedVariant.size}
-                              </strong>
-                            </span>
-                          )}
-                        </div>
+                        {item.options && (
+                          <div className="cart-product-variant">
+                            <span>{item.options}</span>
+                          </div>
+                        )}
+                        {!available && (
+                          <p className="cart-stock-warning">
+                            {stock ? `Only ${stock} available` : "Unavailable"}
+                          </p>
+                        )}
                       </div>
-
                       <button
                         type="button"
                         className="remove-cart-product"
-                        onClick={() =>
-                          removeItem(item.cartItemId)
-                        }
-                        aria-label={`Remove ${item.name}`}
-                      >
+                        disabled={busy}
+                        onClick={() => change({ type: "remove", variantId })}
+                        aria-label={`Remove ${name}`}>
                         <Trash2 size={17} />
                       </button>
                     </div>
@@ -403,61 +380,37 @@ export default function Cart() {
                       <div>
                         <div
                           className="quantity-control"
-                          aria-label={`Quantity for ${item.name}`}
-                        >
+                          aria-label={`Quantity for ${item.name}`}>
                           <button
                             type="button"
-                            onClick={() =>
-                              changeQuantity(
-                                item.cartItemId,
-                                -1
-                              )
-                            }
-                            disabled={item.quantity <= 1}
-                            aria-label="Decrease quantity"
-                          >
+                            disabled={busy || !stock || quantity <= 1}
+                            onClick={() => set(Math.min(quantity - 1, stock))}
+                            aria-label={`Decrease quantity for ${name}`}>
                             <Minus size={15} />
                           </button>
-
-                          <span>{item.quantity}</span>
-
+                          <span>{quantity}</span>
                           <button
                             type="button"
-                            onClick={() =>
-                              changeQuantity(
-                                item.cartItemId,
-                                1
-                              )
-                            }
-                            disabled={
-                              item.quantity >=
-                                item.maximumQuantity ||
-                              item.quantity >= item.stock
-                            }
-                            aria-label="Increase quantity"
-                          >
+                            disabled={busy || !stock || quantity >= stock}
+                            onClick={() => set(quantity + 1)}
+                            aria-label={`Increase quantity for ${name}`}>
                             <Plus size={15} />
                           </button>
                         </div>
-
-                        <small className="quantity-message">
-                          Maximum {item.maximumQuantity} per
-                          order
-                        </small>
+                        {available && (
+                          <small className="quantity-message">
+                            {stock} available
+                          </small>
+                        )}
                       </div>
-
                       <div className="cart-product-price">
-                        <del>
-                          {formatPrice(itemOriginalTotal)}
-                        </del>
-
+                        {available && item.mrp > item.price && (
+                          <del>{formatPrice((item.mrp * quantity) / 100)}</del>
+                        )}
                         <strong>
-                          {formatPrice(itemTotal)}
+                          {available ? formatPrice(item.total / 100) : "—"}
                         </strong>
-
-                        <span>
-                          {item.discountPercentage}% off
-                        </span>
+                        {discount > 0 && <span>{discount}% off</span>}
                       </div>
                     </div>
                   </div>
@@ -466,10 +419,7 @@ export default function Cart() {
             })}
           </div>
 
-          <Link
-            to="/products"
-            className="continue-shopping-link"
-          >
+          <Link to="/products" className="continue-shopping-link">
             <ArrowLeft size={18} />
             Continue shopping
           </Link>
@@ -478,16 +428,9 @@ export default function Cart() {
         <aside className="cart-summary">
           <div className="cart-summary-header">
             <div>
-              <span className="cart-eyebrow">
-                Order details
-              </span>
+              <span className="cart-eyebrow">Order details</span>
 
               <h2>Summary</h2>
-            </div>
-
-            <div className="secure-label">
-              <ShieldCheck size={15} />
-              Secure
             </div>
           </div>
 
@@ -498,27 +441,21 @@ export default function Cart() {
             </div>
 
             <div className="discount-row">
-              <span>Product savings</span>
-              <strong>
-                − {formatPrice(productSavings)}
-              </strong>
+              <span>Savings already included</span>
+              <strong>{formatPrice(productSavings)}</strong>
             </div>
 
             {appliedCoupon && (
               <div className="discount-row">
                 <span>Coupon discount</span>
-                <strong>
-                  − {formatPrice(couponDiscount)}
-                </strong>
+                <strong>− {formatPrice(couponDiscount)}</strong>
               </div>
             )}
 
             {appliedReferral && (
               <div className="discount-row">
                 <span>Referral benefit</span>
-                <strong>
-                  − {formatPrice(referralDiscount)}
-                </strong>
+                <strong>− {formatPrice(referralDiscount)}</strong>
               </div>
             )}
 
@@ -526,15 +463,12 @@ export default function Cart() {
               <span>Delivery</span>
 
               <strong
-                className={
-                  deliveryCharge === 0
-                    ? "free-delivery-text"
-                    : ""
-                }
-              >
-                {deliveryCharge === 0
-                  ? "FREE"
-                  : formatPrice(deliveryCharge)}
+                className={deliveryCharge === 0 ? "free-delivery-text" : ""}>
+                {subtotal === 0
+                  ? "—"
+                  : deliveryCharge === 0
+                    ? "FREE"
+                    : formatPrice(deliveryCharge)}
               </strong>
             </div>
           </div>
@@ -558,10 +492,7 @@ export default function Cart() {
                   <span>{appliedCoupon.code}</span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={removeCoupon}
-                >
+                <button type="button" onClick={removeCoupon}>
                   Remove
                 </button>
               </div>
@@ -578,10 +509,7 @@ export default function Cart() {
                   aria-label="Coupon code"
                 />
 
-                <button
-                  type="button"
-                  onClick={applyCoupon}
-                >
+                <button type="button" onClick={applyCoupon}>
                   Apply
                 </button>
               </div>
@@ -589,12 +517,11 @@ export default function Cart() {
 
             {couponMessage && (
               <p
-                className={`code-message ${
-                  appliedCoupon ? "is-success" : ""
-                }`}
-                role="status"
-              >
-                {couponMessage}
+                className={`code-message ${appliedCoupon ? "is-success" : ""}`}
+                role="status">
+                {appliedCoupon && !couponDiscount
+                  ? "Coupon minimum no longer met."
+                  : couponMessage}
               </p>
             )}
           </div>
@@ -618,10 +545,7 @@ export default function Cart() {
                   <span>{appliedReferral.code}</span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={removeReferral}
-                >
+                <button type="button" onClick={removeReferral}>
                   Remove
                 </button>
               </div>
@@ -638,10 +562,7 @@ export default function Cart() {
                   aria-label="Referral code"
                 />
 
-                <button
-                  type="button"
-                  onClick={applyReferral}
-                >
+                <button type="button" onClick={applyReferral}>
                   Apply
                 </button>
               </div>
@@ -652,53 +573,44 @@ export default function Cart() {
                 className={`code-message ${
                   appliedReferral ? "is-success" : ""
                 }`}
-                role="status"
-              >
-                {referralMessage}
+                role="status">
+                {appliedReferral && !referralDiscount
+                  ? "No referral discount applies to this subtotal."
+                  : referralMessage}
               </p>
             )}
           </div>
 
           <div className="cart-final-total">
             <div>
-              <strong>Total</strong>
-              <span>Inclusive of all taxes</span>
+              <strong>Estimated total</strong>
+              <span>Includes estimated delivery</span>
             </div>
-
-            <strong>{formatPrice(totalAmount)}</strong>
+            <strong aria-live="polite">{formatPrice(totalAmount)}</strong>
           </div>
-
           <button
             type="button"
             className="proceed-checkout-button"
+            disabled={busy || blocked || Boolean(error) || !subtotal}
             onClick={() =>
-                navigate("/checkout", {
+              navigate("/checkout", {
                 state: {
-                    items: cartItems,
-
-                    appliedCoupon: appliedCoupon
-                    ? appliedCoupon.code
-                    : null,
-
-                    appliedReferral: appliedReferral
+                  items: cartItems.map(checkoutLine),
+                  appliedCoupon: couponDiscount ? appliedCoupon.code : null,
+                  appliedReferral: referralDiscount
                     ? appliedReferral.code
                     : null,
-
-                    couponDiscount,
-                    referralDiscount,
+                  couponDiscount,
+                  referralDiscount,
                 },
-                })
-            }
-            >
-                Proceed to checkout
-                <ArrowRight size={19} />
-            </button>
-
+              })
+            }>
+            Proceed to checkout <ArrowRight size={19} />
+          </button>
           <div className="cart-security-note">
-            <LockKeyhole size={15} />
-
             <span>
-              Secure checkout and protected payments
+              Delivery and promotion amounts are estimates. Stock is not
+              reserved.
             </span>
           </div>
         </aside>

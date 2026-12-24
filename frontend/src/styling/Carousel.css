@@ -166,11 +166,7 @@
   }
 
   .carousel-overlay {
-    background: linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.8),
-      rgba(0, 0, 0, 0.1)
-    );
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.1));
   }
 
   .carousel-content {

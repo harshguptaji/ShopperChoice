@@ -12,6 +12,8 @@ import customerReviewReducer from "../features/reviews/customerReviewSlice";
 import adminReviewReducer from "../features/admin/review/adminReviewSlice";
 import shoppingCartReducer from "../features/cart/cartSlice";
 import wishlistReducer, { startWishlist } from "../features/wishlist/wishlistSlice";
+import adminBannerReducer from "../features/admin/banners/adminBannerSlice";
+import bannerReducer from "../features/banners/bannerSlice";
 
 export const store = configureStore({
     reducer: {
@@ -24,10 +26,12 @@ export const store = configureStore({
         adminBrand: adminBrandReducer,
         adminProduct: adminProductReducer,
         adminInventory: adminInventoryReducer,
+        adminBanner: adminBannerReducer,
         customerProducts: customerProductReducer,
         customerReviews: customerReviewReducer,
         adminReviews: adminReviewReducer,
         cart: shoppingCartReducer,
+        banners: bannerReducer,
     },
 });
 

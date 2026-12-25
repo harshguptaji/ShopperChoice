@@ -24,18 +24,7 @@ const ALLOWED_ROLES = Object.freeze([
   "Admin",
   "SubAdmin",
   "UserManager",
-  "SupportManager",
-]);
-
-const STAFF_ROLES = Object.freeze([
-  "Admin",
-  "SubAdmin",
-  "Financial",
-  "OrderManager",
-  "ProductManager",
-  "UserManager",
-  "DistributorManager",
-  "SupportManager",
+  "SupportManager"
 ]);
 
 const OTP_EXPIRY_MINUTES = 5;
@@ -243,7 +232,7 @@ const getTargetUser = async (req) => {
 
   // FIND USER
 
-  const user = await User.findById(userId).select(`
+  const user = await User.findOne({ _id: userId, userRole: ["User"] }).select(`
     userName
     userEmail
     userMobile
@@ -264,30 +253,6 @@ const getTargetUser = async (req) => {
     throw new ApiError(
       403,
       "Use your own account settings"
-    );
-  }
-
-  // PROTECT ADMIN ACCOUNTS
-
-  if (user.userRole.includes("Admin")) {
-    throw new ApiError(
-      403,
-      "Admin accounts cannot be modified through this API"
-    );
-  }
-
-  // PROTECT OTHER STAFF ACCOUNTS
-
-  const isAdmin = req.user.userRole.includes("Admin");
-
-  const isTargetStaff = user.userRole.some((role) =>
-    STAFF_ROLES.includes(role)
-  );
-
-  if (!isAdmin && isTargetStaff) {
-    throw new ApiError(
-      403,
-      "Only Admin can modify staff accounts"
     );
   }
 
@@ -604,13 +569,6 @@ const saveVerifiedContact = async ({
         );
       }
 
-      const protectedRoles = actor.userRole.includes(
-        "Admin"
-      )
-        ? ["Admin"]
-        : STAFF_ROLES;
-
-
       // RECHECK CONTACT AVAILABILITY
 
       const existingUser = await User.exists({
@@ -681,9 +639,7 @@ const saveVerifiedContact = async ({
 
           tokenVersion: request.tokenVersion,
 
-          userRole: {
-            $nin: protectedRoles,
-          },
+          userRole: ["User"],
         },
 
         {

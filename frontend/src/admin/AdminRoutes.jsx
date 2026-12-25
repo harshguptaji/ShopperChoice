@@ -10,6 +10,7 @@ import AdminLayout, {
   bannerRoles,
   catalogRoles,
   userRoles,
+  employeeRoles,
   reviewRoles,
 } from "./components/AdminLayout";
 
@@ -19,6 +20,14 @@ import AdminLayout, {
 
 import AllUsers from "./pages/Users/AllUsers.jsx";
 import UserDetails from "./pages/Users/UserDetails.jsx";
+
+// ==========================================
+// EMPLOYEE MANAGEMENT
+// ==========================================
+
+import AllEmployees from "./pages/Employees/AllEmployees.jsx";
+import CreateEmployee from "./pages/Employees/CreateEmployee.jsx";
+import EmployeeDetails from "./pages/Employees/EmployeeDetails.jsx";
 
 // ==========================================
 // ATTRIBUTE MANAGEMENT
@@ -137,6 +146,37 @@ export default function AdminRoutes() {
                   element={
                     <RoleGuard allowed={userRoles}>
                       <UserDetails />
+                    </RoleGuard>
+                  }
+                />
+              </Route>
+
+              {/* EMPLOYEE MANAGEMENT */}
+
+              <Route path="employees">
+                <Route
+                  index
+                  element={
+                    <RoleGuard allowed={employeeRoles}>
+                      <AllEmployees />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path="create"
+                  element={
+                    <RoleGuard allowed={["Admin"]}>
+                      <CreateEmployee />
+                    </RoleGuard>
+                  }
+                />
+
+                <Route
+                  path=":id"
+                  element={
+                    <RoleGuard allowed={employeeRoles}>
+                      <EmployeeDetails />
                     </RoleGuard>
                   }
                 />

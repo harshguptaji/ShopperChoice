@@ -14,6 +14,7 @@ import shoppingCartReducer from "../features/cart/cartSlice";
 import wishlistReducer, { startWishlist } from "../features/wishlist/wishlistSlice";
 import adminBannerReducer from "../features/admin/banners/adminBannerSlice";
 import bannerReducer from "../features/banners/bannerSlice";
+import employeeReducer from "../features/admin/employees/employeeSlice";
 
 export const store = configureStore({
     reducer: {
@@ -32,6 +33,7 @@ export const store = configureStore({
         adminReviews: adminReviewReducer,
         cart: shoppingCartReducer,
         banners: bannerReducer,
+        adminEmployees: employeeReducer,
     },
 });
 

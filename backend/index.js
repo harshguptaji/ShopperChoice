@@ -24,6 +24,7 @@ import reviewRoute from "./routes/reviewRoute.js";
 import wishlistRoute from "./routes/wishlistRoute.js";
 import cartRoute from "./routes/cartRoute.js";
 import bannerRoute from "./routes/bannerRoute.js";
+import employeeRoutes from "./routes/employeeRoute.js";
 
 // ==========================================
 // EXPRESS INITIALIZATION
@@ -72,6 +73,8 @@ app.use("/api/admin/inventory", adminInventoryRoute);
 app.use("/api/products", customerProductRoute);
 
 app.use("/api/admin/reviews", adminReviewRoute);
+
+app.use("/api/admin/employees", employeeRoutes);
 
 app.use("/api/reviews", reviewRoute);
 

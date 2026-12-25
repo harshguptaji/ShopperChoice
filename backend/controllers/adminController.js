@@ -256,7 +256,8 @@ export const getAllUsers = async (req, res) => {
 
     // FILTER OBJECT
 
-    const filter = {};
+    // Exact array equality excludes distributors and legacy staff with User.
+    const filter = { userRole: ["User"] };
 
     // SEARCH
 
@@ -289,19 +290,12 @@ export const getAllUsers = async (req, res) => {
       filter.userStatus = status;
     }
 
-    // ROLE FILTER
-
-    if (role !== undefined) {
-      const allowedRoles = ["User", "Distributor", ...ADMIN_PANEL_ROLES];
-
-      if (!allowedRoles.includes(role)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid user role",
-        });
-      }
-
-      filter.userRole = role;
+    // Older clients may still send role=User.
+    if (role !== undefined && role !== "User" && role !== "") {
+      return res.status(400).json({
+        success: false,
+        message: "Users only supports the User role",
+      });
     }
 
     // EMAIL VERIFICATION FILTER
@@ -397,7 +391,9 @@ export const getUserById = async (req, res) => {
     }
 
     // FIND USER
-    const user = await User.findById(userId).select(USER_PUBLIC_FIELDS).lean();
+    const user = await User.findOne({ _id: userId, userRole: ["User"] })
+      .select(USER_PUBLIC_FIELDS)
+      .lean();
 
     if (!user) {
       return res.status(404).json({
@@ -420,363 +416,14 @@ export const getUserById = async (req, res) => {
   }
 };
 
-// ROLE CONFIGURATION
-const OPERATIONAL_ROLES = Object.freeze([
-  "Financial",
-  "OrderManager",
-  "ProductManager",
-  "UserManager",
-  "DistributorManager",
-  "SupportManager",
-]);
-
-const ROLE_MANAGEMENT_ROLES = Object.freeze(["Admin", "SubAdmin"]);
-
-const ADMIN_ASSIGNABLE_ROLES = Object.freeze([
-  ...OPERATIONAL_ROLES,
-  "SubAdmin",
-  "Admin",
-]);
-
-const SUBADMIN_ASSIGNABLE_ROLES = Object.freeze([...OPERATIONAL_ROLES]);
-
-const ROLE_USER_FIELDS = `
-  userName
-  userEmail
-  userMobile
-  userRole
-  userStatus
-  updatedAt
-`;
-
-
-// ADD, REMOVE AND UPDATE USER ROLES
-export const editUserRoleByAdmin = async (req, res) => {
-  try {
-    res.set("Cache-Control", "no-store");
-
-    const { userId } = req.params;
-    const { userRole, adminPassword } = req.body || {};
-
-    // CHECK AUTHENTICATION
-
-    if (!req.user) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication required",
-      });
-    }
-
-    // CHECK AUTHORIZATION
-
-    if (
-      !req.user.userRole?.some((role) => ROLE_MANAGEMENT_ROLES.includes(role))
-    ) {
-      return res.status(403).json({
-        success: false,
-        message: "You are not authorized to manage user roles",
-      });
-    }
-
-    // VALIDATE TARGET USER ID
-
-    if (!mongoose.isObjectIdOrHexString(userId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid user ID",
-      });
-    }
-
-    const targetUserId = new mongoose.Types.ObjectId(userId);
-
-    // PREVENT SELF ROLE MODIFICATION
-
-    if (targetUserId.equals(req.user._id)) {
-      return res.status(403).json({
-        success: false,
-        message: "You cannot modify your own roles",
-      });
-    }
-
-    // VALIDATE ROLE ARRAY
-
-    if (
-      !Array.isArray(userRole) ||
-      !userRole.every((role) => typeof role === "string")
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "User roles must be an array of strings",
-      });
-    }
-
-    // VALIDATE MAXIMUM ROLE COUNT
-
-    if (userRole.length > ADMIN_ASSIGNABLE_ROLES.length) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid number of roles",
-      });
-    }
-
-    // PREVENT DUPLICATE ROLES
-
-    if (new Set(userRole).size !== userRole.length) {
-      return res.status(400).json({
-        success: false,
-        message: "Duplicate roles are not allowed",
-      });
-    }
-
-    // VALIDATE PASSWORD CONFIRMATION
-
-    if (
-      typeof adminPassword !== "string" ||
-      !adminPassword ||
-      Buffer.byteLength(adminPassword, "utf8") > 72
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Valid password confirmation is required",
-      });
-    }
-
-    // VALIDATE AUTHENTICATED TOKEN VERSION
-
-    if (
-      !Number.isSafeInteger(req.user.tokenVersion) ||
-      req.user.tokenVersion < 0
-    ) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid session. Please login again",
-      });
-    }
-
-    // FIND AUTHENTICATED ADMIN OR SUBADMIN
-
-    const actor = await User.findOne({
-      _id: req.user._id,
-      userStatus: "Active",
-      userRole: {
-        $in: ROLE_MANAGEMENT_ROLES,
-      },
-      tokenVersion: req.user.tokenVersion,
-    }).select(`
-      userRole
-      userStatus
-      +userPassword
-      +tokenVersion
-    `);
-
-    // VERIFY STAFF PASSWORD
-
-    if (!actor || !(await actor.comparePassword(adminPassword))) {
-      return res.status(403).json({
-        success: false,
-        message: "Invalid staff credentials",
-      });
-    }
-
-    // CHECK WHETHER ACTOR IS ADMIN
-
-    const isAdmin = actor.userRole.includes("Admin");
-
-    // DEFINE ASSIGNABLE ROLES
-
-    const assignableRoles = isAdmin
-      ? ADMIN_ASSIGNABLE_ROLES
-      : SUBADMIN_ASSIGNABLE_ROLES;
-
-    // VALIDATE REQUESTED ROLES
-
-    const invalidRoles = userRole.filter(
-      (role) => !assignableRoles.includes(role),
-    );
-
-    if (invalidRoles.length > 0) {
-      return res.status(403).json({
-        success: false,
-        message: "One or more roles cannot be assigned",
-        invalidRoles,
-      });
-    }
-
-    // FIND TARGET USER
-
-    const user = await User.findById(targetUserId).select(
-      `${ROLE_USER_FIELDS} +tokenVersion`,
-    );
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    // PROTECT EXISTING ADMIN ACCOUNTS
-
-    if (user.userRole.includes("Admin")) {
-      return res.status(403).json({
-        success: false,
-        message: "Admin accounts cannot be modified",
-      });
-    }
-
-    // PROTECT EXISTING SUBADMIN ACCOUNTS
-
-    if (!isAdmin && user.userRole.includes("SubAdmin")) {
-      return res.status(403).json({
-        success: false,
-        message: "Only Admin can modify SubAdmin roles",
-      });
-    }
-
-    // VALIDATE TARGET TOKEN VERSION
-
-    if (
-      !Number.isSafeInteger(user.tokenVersion) ||
-      user.tokenVersion < 0 ||
-      user.tokenVersion >= Number.MAX_SAFE_INTEGER
-    ) {
-      return res.status(409).json({
-        success: false,
-        message: "User account requires migration",
-      });
-    }
-
-    // PRESERVE MANDATORY USER ROLE
-
-    const updatedRoles = ["User"];
-
-    // PRESERVE EXISTING DISTRIBUTOR ROLE
-
-    if (user.userRole.includes("Distributor")) {
-      updatedRoles.push("Distributor");
-    }
-
-    // ADD REQUESTED ROLES
-
-    updatedRoles.push(...userRole);
-
-    // IDENTIFY ADDED ROLES
-
-    const addedRoles = updatedRoles.filter(
-      (role) => !user.userRole.includes(role),
-    );
-
-    // IDENTIFY REMOVED ROLES
-
-    const removedRoles = user.userRole.filter(
-      (role) => !updatedRoles.includes(role),
-    );
-
-    // CHECK WHETHER ANY ROLE CHANGED
-
-    if (addedRoles.length === 0 && removedRoles.length === 0) {
-      return res.status(200).json({
-        success: true,
-        message: "No role changes required",
-
-        changes: {
-          addedRoles: [],
-          removedRoles: [],
-        },
-
-        data: {
-          _id: user._id,
-          userName: user.userName,
-          userEmail: user.userEmail,
-          userMobile: user.userMobile,
-          userRole: user.userRole,
-          userStatus: user.userStatus,
-          updatedAt: user.updatedAt,
-        },
-      });
-    }
-
-    // RECHECK ACTOR AUTHORIZATION
-
-    const authorizedActor = await User.exists({
-      _id: actor._id,
-      userStatus: "Active",
-      userRole: isAdmin ? "Admin" : "SubAdmin",
-      tokenVersion: actor.tokenVersion,
-    });
-
-    if (!authorizedActor) {
-      return res.status(403).json({
-        success: false,
-        message: "Your authorization has changed. Please login again",
-      });
-    }
-
-    // ATOMICALLY UPDATE TARGET USER ROLES
-
-    const updatedUser = await User.findOneAndUpdate(
-      {
-        _id: user._id,
-        userRole: user.userRole,
-        tokenVersion: user.tokenVersion,
-      },
-
-      {
-        $set: {
-          userRole: updatedRoles,
-        },
-
-        $inc: {
-          tokenVersion: 1,
-        },
-      },
-
-      {
-        returnDocument: "after",
-        runValidators: true,
-      },
-    ).select(ROLE_USER_FIELDS);
-
-    // HANDLE CONCURRENT TARGET MODIFICATIONS
-
-    if (!updatedUser) {
-      return res.status(409).json({
-        success: false,
-        message: "User details changed. Please try again",
-      });
-    }
-
-    // SUCCESS RESPONSE
-
-    return res.status(200).json({
-      success: true,
-      message: "User roles updated successfully",
-
-      changes: {
-        addedRoles,
-        removedRoles,
-      },
-
-      data: updatedUser,
-    });
-  } catch (error) {
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid user roles",
-      });
-    }
-
-    console.error("Edit user role error:", error.name, error.code);
-
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
-  }
+// Keep the existing router import working until the old route is removed.
+export const editUserRoleByAdmin = (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  return res.status(410).json({
+    success: false,
+    message: "Role changes are no longer available in Users",
+  });
 };
-
-
 
 export const editUserById = async (req, res) => {
   try {
@@ -917,37 +564,13 @@ export const editUserById = async (req, res) => {
 
     // FIND TARGET USER
 
-    const user = await User.findById(targetUserId)
+    const user = await User.findOne({ _id: targetUserId, userRole: ["User"] })
       .select(`${USER_PUBLIC_FIELDS} +tokenVersion`);
 
     if (!user) {
       return res.status(404).json({
         success: false,
         message: "User not found",
-      });
-    }
-
-    // PROTECT ADMIN ACCOUNTS
-
-    if (user.userRole.includes("Admin")) {
-      return res.status(403).json({
-        success: false,
-        message: "Admin accounts cannot be modified",
-      });
-    }
-
-    // CHECK WHETHER TARGET IS A STAFF ACCOUNT
-
-    const isStaffAccount = user.userRole.some(
-      (role) => ADMIN_PANEL_ROLES.includes(role)
-    );
-
-    // ONLY ADMIN CAN EDIT OTHER STAFF
-
-    if (isStaffAccount && !isAdmin) {
-      return res.status(403).json({
-        success: false,
-        message: "Only Admin can modify staff accounts",
       });
     }
 
@@ -1068,7 +691,7 @@ export const editUserById = async (req, res) => {
     const updatedUser = await User.findOneAndUpdate(
       {
         _id: user._id,
-        userRole: user.userRole,
+        userRole: ["User"],
         userStatus: user.userStatus,
         userName: user.userName,
         tokenVersion: user.tokenVersion,

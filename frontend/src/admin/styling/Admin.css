@@ -1,5 +1,5 @@
 /* =========================================
-   01 â€” ADMIN THEME
+   01 — ADMIN THEME
 ========================================= */
 
 .ad-root {
@@ -47,7 +47,7 @@
 }
 
 /* =========================================
-   02 â€” BUTTONS
+   02 — BUTTONS
 ========================================= */
 
 .ad-root button,
@@ -85,7 +85,7 @@
   border-color: #b8bec6;
 }
 
-/* PRIMARY BUTTON â€” WHITE TEXT */
+/* PRIMARY BUTTON — WHITE TEXT */
 
 .ad-root .ad-primary {
   background: var(--orange);
@@ -133,7 +133,7 @@
 }
 
 /* =========================================
-   03 â€” FORM CONTROLS
+   03 — FORM CONTROLS
 ========================================= */
 
 .ad-root input,
@@ -226,7 +226,7 @@
 }
 
 /* =========================================
-   04 â€” ADMIN LOGIN
+   04 — ADMIN LOGIN
 ========================================= */
 
 .ad-login-page {
@@ -309,7 +309,7 @@
 }
 
 /* =========================================
-   05 â€” ADMIN HEADER
+   05 — ADMIN HEADER
 ========================================= */
 
 .ad-header {
@@ -331,7 +331,7 @@
 }
 
 /* =========================================
-   06 â€” DASHBOARD LAYOUT
+   06 — DASHBOARD LAYOUT
 ========================================= */
 
 .ad-layout {
@@ -387,7 +387,7 @@
 }
 
 /* =========================================
-   07 â€” HEADINGS AND CARDS
+   07 — HEADINGS AND CARDS
 ========================================= */
 
 .ad-heading {
@@ -460,7 +460,7 @@
 }
 
 /* =========================================
-   08 â€” STATUS BADGES
+   08 — STATUS BADGES
 ========================================= */
 
 .ad-badge {
@@ -499,7 +499,7 @@
 }
 
 /* =========================================
-   09 â€” SHARED TABLES
+   09 — SHARED TABLES
 ========================================= */
 
 .ad-table-card {
@@ -544,7 +544,7 @@
 }
 
 /* =========================================
-   10 â€” MODALS AND DIALOGS
+   10 — MODALS AND DIALOGS
 ========================================= */
 
 .ad-overlay {
@@ -573,7 +573,7 @@
 }
 
 /* =========================================
-   11 â€” MANAGEMENT AND EDITING
+   11 — MANAGEMENT AND EDITING
 ========================================= */
 
 .ad-tabs {
@@ -615,7 +615,7 @@
 }
 
 /* =========================================
-   12 â€” ALL USERS PAGE
+   12 — ALL USERS PAGE
 ========================================= */
 
 .ad-all-users {
@@ -636,7 +636,7 @@
 }
 
 /* =========================================
-   13 â€” USER SEARCH AND FILTERS
+   13 — USER SEARCH AND FILTERS
 ========================================= */
 
 .ad-users-toolbar {
@@ -670,7 +670,7 @@
 }
 
 /* =========================================
-   14 â€” USERS SUMMARY
+   14 — USERS SUMMARY
 ========================================= */
 
 .ad-users-summary {
@@ -695,7 +695,7 @@
 }
 
 /* =========================================
-   15 â€” USERS TABLE
+   15 — USERS TABLE
 ========================================= */
 
 .ad-users-table {
@@ -725,7 +725,7 @@
   font-weight: 600;
 }
 
-/* MANAGE BUTTON â€” ORANGE WITH WHITE TEXT */
+/* MANAGE BUTTON — ORANGE WITH WHITE TEXT */
 
 .ad-root .ad-users-table .ad-button {
   background: var(--orange);
@@ -744,7 +744,7 @@
 }
 
 /* =========================================
-   16 â€” USER PROFILE AND AVATAR
+   16 — USER PROFILE AND AVATAR
 ========================================= */
 
 .ad-user-profile {
@@ -790,7 +790,7 @@
 }
 
 /* =========================================
-   17 â€” EMAIL AND MOBILE DETAILS
+   17 — EMAIL AND MOBILE DETAILS
 ========================================= */
 
 .ad-user-contact {
@@ -854,7 +854,7 @@
 }
 
 /* =========================================
-   18 â€” USER ROLE BADGES
+   18 — USER ROLE BADGES
 ========================================= */
 
 .ad-user-roles {
@@ -899,7 +899,7 @@
 }
 
 /* =========================================
-   19 â€” REFERRAL CODE AND JOINING DATE
+   19 — REFERRAL CODE AND JOINING DATE
 ========================================= */
 
 .ad-user-referral {
@@ -924,7 +924,7 @@
 }
 
 /* =========================================
-   20 â€” LOADING STATE
+   20 — LOADING STATE
 ========================================= */
 
 .ad-users-loading {
@@ -959,7 +959,7 @@
 }
 
 /* =========================================
-   21 â€” EMPTY AND ERROR STATES
+   21 — EMPTY AND ERROR STATES
 ========================================= */
 
 .ad-users-empty {
@@ -986,7 +986,7 @@
 }
 
 /* =========================================
-   22 â€” USER PAGINATION
+   22 — USER PAGINATION
 ========================================= */
 
 .ad-users-pagination {
@@ -1010,7 +1010,7 @@
 }
 
 /* =========================================
-   23 â€” TABLET RESPONSIVE
+   23 — TABLET RESPONSIVE
 ========================================= */
 
 @media (max-width: 1100px) {
@@ -1028,7 +1028,7 @@
 }
 
 /* =========================================
-   24 â€” MOBILE RESPONSIVE
+   24 — MOBILE RESPONSIVE
 ========================================= */
 
 @media (max-width: 800px) {
@@ -1231,7 +1231,7 @@
 }
 
 /* =========================================
-   25 â€” SMALL TABLETS AND MOBILE
+   25 — SMALL TABLETS AND MOBILE
 ========================================= */
 
 @media (max-width: 650px) {
@@ -1257,7 +1257,7 @@
 }
 
 /* =========================================
-   26 â€” SMALL MOBILE
+   26 — SMALL MOBILE
 ========================================= */
 
 @media (max-width: 480px) {
@@ -1339,7 +1339,7 @@
 }
 
 /* =========================================
-   27 â€” REDUCED MOTION ACCESSIBILITY
+   27 — REDUCED MOTION ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1952,7 +1952,7 @@
 }
 
 /* =========================================
-   28 â€” BUTTON AND USER DETAILS REFINEMENTS
+   28 — BUTTON AND USER DETAILS REFINEMENTS
 ========================================= */
 .ad-root :is(button, .ad-button) {
   transition:
@@ -2477,5 +2477,271 @@ body:has(.ad-all-users .ad-uf-dialog[open]) {
 @media (max-height: 320px) {
   .ad-root .ad-uf-dialog > form {
     max-height: none;
+  }
+}
+
+/* Customer and employee management */
+.ad-root
+  :is(.ad-all-users, .ec-page, .ad-ud-page)
+  :is(button, a, input, select):focus-visible {
+  outline: 3px solid #1557d5;
+  outline-offset: 2px;
+}
+
+.ad-root
+  .ad-all-users
+  .ad-heading
+  > div:has(a[href="/admin/employees/create"]) {
+  align-items: center;
+}
+
+.ad-root .ad-all-users a[href="/admin/employees/create"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
+
+.ad-root .ad-all-users a[href="/admin/employees/create"]:hover {
+  background: #1047b3;
+}
+
+.ad-root .ad-all-users :is(button, a) svg {
+  flex: none;
+}
+
+.ad-root .ad-all-users .ad-users-table .ad-user-role,
+.ad-root .ad-ud-page .ad-ud-role {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.ad-root .ad-all-users .ad-users-table td:last-child > div {
+  align-items: center;
+  min-width: 0;
+}
+
+.ad-root .ad-users-table td:last-child :is(button, a) {
+  min-height: 40px;
+}
+
+.ad-root .ad-users-table td:last-child button {
+  min-width: 40px;
+}
+
+.ad-root .ad-users-table td:last-child button:enabled:hover {
+  box-shadow: 0 0 0 3px #fee4e2;
+}
+
+/* Allow one horizontal scroll container. The page adjusts the header
+   position vertically as the document scrolls. */
+@media (min-width: 801px) {
+  .ad-root .ad-all-users .ad-users-table {
+    overflow: visible;
+  }
+  .ad-root .ad-all-users .ad-users-table .ad-table-card {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    isolation: isolate;
+  }
+  .ad-root .ad-all-users .ad-users-table thead {
+    position: relative;
+    z-index: 3;
+    background: #f8f9fb;
+  }
+  .ad-root .ad-all-users .ad-users-table .ad-user-contact > span {
+    max-width: 255px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .ad-root .ad-all-users .ad-users-table .ad-user-profile-info strong {
+    max-width: 200px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ad-root .ad-all-users .ad-users-table td:last-child > div {
+    min-width: 120px;
+  }
+}
+
+/* Keep actions reachable when the filter fields need to scroll. */
+.ad-root .ad-uf-dialog :is(.ad-uf-header, .ad-uf-footer) {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.ad-root .ad-uf-dialog .ad-uf-fields {
+  min-width: 0;
+  scroll-padding-block: 16px;
+}
+
+.ad-root .ad-uf-fields label:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.ad-root .ad-uf-dialog .ad-uf-fields select {
+  margin: 0;
+  text-overflow: ellipsis;
+}
+
+/* Override the shared label margins inside the employee forms only. */
+.ad-root .ec-page :is(.ec-field, .ec-field label, .ec-roles label),
+.ad-root .ec-page .ec-field input,
+.ad-root .ad-ud-page .ad-ud-card > form label {
+  margin: 0;
+}
+
+.ad-root .ec-page .ec-field {
+  display: grid;
+  min-width: 0;
+}
+
+.ad-root .ec-page .ec-password input {
+  padding-right: 48px;
+}
+
+.ad-root .ec-page .ec-roles label,
+.ad-root .ad-ud-card fieldset label:has(input[type="checkbox"]) {
+  min-width: 0;
+  min-height: 46px;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ad-ud-card fieldset label:has(input[type="checkbox"]:checked) {
+  background: #eef5ff;
+  color: #164398;
+  box-shadow: inset 0 0 0 1px #6596eb;
+}
+
+.ad-root .ad-ud-page :is(.ad-ud-header, .ad-ud-actions, .ad-ud-badges) {
+  flex-wrap: wrap;
+}
+
+.ad-root
+  .ad-ud-page
+  :is(.ad-ud-profile-info, .ad-ud-value, .ad-ud-card, .ad-ud-field) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ad-ud-profile-info :is(h2, p) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ad-root .ad-ud-page .ad-ud-card > form :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ad-root .ad-ud-card > button:has(.lucide-trash-2):enabled:hover {
+  background: #fff1f0;
+}
+
+@media (max-width: 800px) {
+  .ad-root .ad-all-users .ad-users-table .ad-table-card {
+    background: transparent;
+    border: 0;
+    overflow: visible;
+    padding: 0;
+  }
+  .ad-root .ad-all-users .ad-users-table tbody {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ad-root .ad-all-users .ad-users-table tbody tr:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  .ad-root .ad-all-users .ad-users-table tr {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+  }
+  .ad-root .ad-all-users .ad-users-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  .ad-root .ad-all-users .ad-users-table td::before {
+    text-align: left;
+    white-space: normal;
+  }
+  .ad-root .ad-all-users .ad-users-table td > * {
+    justify-self: end;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ad-root .ad-all-users .ad-users-table td:last-child {
+    border-top: 1px solid #e8ecf1;
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+  .ad-root .ad-users-table td:last-child > div {
+    justify-content: flex-end;
+  }
+  .ad-root .ad-users-table td:last-child :is(a, button) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .ad-root .ad-all-users .ad-users-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ad-root .ad-all-users .ad-heading > div:has(.ad-users-refresh) {
+    width: 100%;
+  }
+  .ad-root .ad-all-users .ad-heading > div > :is(.ad-button, .ad-users-refresh),
+  .ad-root .ad-ud-page .ad-ud-actions > button {
+    flex: 1 1 auto;
+  }
+  .ad-root .ad-all-users .ad-heading > div > .ad-users-refresh {
+    width: auto;
+  }
+  .ad-root .ad-ud-page .ad-ud-card-heading > button {
+    flex-basis: 100%;
+  }
+  .ad-root .ad-ud-page .ad-ud-card-heading > h2 {
+    max-width: calc(100% - 34px);
+  }
+  .ad-root .ad-ud-page .ad-ud-profile-info {
+    max-width: 100%;
+  }
+  .ad-root .ad-ud-page .ad-ud-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ad-root .ad-ud-page .ad-ud-card > button:has(.lucide-trash-2) {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .ad-root .ad-all-users .ad-users-pagination > span {
+    order: -1;
+    width: 100%;
+    text-align: center;
+  }
+  .ad-root .ad-all-users .ad-users-pagination button {
+    flex: 1;
+  }
+  .ad-root .ad-all-users .ad-uf-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ad-root .ad-all-users .ad-uf-footer .ad-uf-apply {
+    grid-column: 1 / -1;
   }
 }

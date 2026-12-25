@@ -6,6 +6,7 @@ import { NavLink, Outlet, useNavigate } from "react-router";
 import {
   LayoutDashboard,
   Users,
+  BriefcaseBusiness,
   Package,
   FolderTree,
   SlidersHorizontal,
@@ -26,6 +27,7 @@ import { useAdmin } from "./AdminAuth";
 
 export const catalogRoles = ["Admin", "SubAdmin", "ProductManager"];
 export const userRoles = ["Admin", "SubAdmin", "UserManager", "SupportManager"];
+export const employeeRoles = ["Admin", "SubAdmin"];
 
 // Must match REVIEW_ADMIN_ROLES on the backend.
 export const reviewRoles = ["Admin", "SubAdmin"];
@@ -38,6 +40,7 @@ export const bannerRoles = ["Admin", "SubAdmin"];
 const nav = [
   ["dashboard", "Overview", LayoutDashboard],
   ["users", "All Users", Users, userRoles],
+  ["employees", "Employees", BriefcaseBusiness, employeeRoles],
   ["products", "Products", Package, catalogRoles],
   ["categories", "Categories", FolderTree, catalogRoles],
   ["attributes", "Attributes", SlidersHorizontal, catalogRoles],

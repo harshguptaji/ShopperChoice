@@ -11,24 +11,8 @@ import { getAllUsers } from "../../../features/admin/users/adminUserSlice";
 
 const USER_STATUSES = ["Active", "Inactive", "Suspended"];
 
-// USER ROLES
-
-const USER_ROLES = [
-  "User",
-  "Distributor",
-  "Admin",
-  "SubAdmin",
-  "Financial",
-  "OrderManager",
-  "ProductManager",
-  "UserManager",
-  "DistributorManager",
-  "SupportManager",
-];
-
 const FILTER_DEFAULTS = {
   status: "",
-  role: "",
   emailVerified: "",
   mobileVerified: "",
   sort: "latest",
@@ -186,7 +170,6 @@ export default function AllUsers() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [role, setRole] = useState("");
   const [emailVerified, setEmailVerified] = useState("");
   const [mobileVerified, setMobileVerified] = useState("");
   const [sort, setSort] = useState("latest");
@@ -213,7 +196,6 @@ export default function AllUsers() {
         limit,
         search: debouncedSearch,
         status,
-        role,
         emailVerified,
         mobileVerified,
         sort,
@@ -225,7 +207,6 @@ export default function AllUsers() {
     limit,
     debouncedSearch,
     status,
-    role,
     emailVerified,
     mobileVerified,
     sort,
@@ -234,7 +215,7 @@ export default function AllUsers() {
   // Keep popup edits separate from the applied API query.
   const dialogRef = useRef(null);
   const [draft, setDraft] = useState(FILTER_DEFAULTS);
-  const applied = { status, role, emailVerified, mobileVerified, sort, limit };
+  const applied = { status, emailVerified, mobileVerified, sort, limit };
   const filterCount = Object.keys(FILTER_DEFAULTS).filter(
     (field) => applied[field] !== FILTER_DEFAULTS[field],
   ).length;
@@ -259,7 +240,6 @@ export default function AllUsers() {
   function applyFilters(event) {
     event.preventDefault();
     setStatus(draft.status);
-    setRole(draft.role);
     setEmailVerified(draft.emailVerified);
     setMobileVerified(draft.mobileVerified);
     setSort(draft.sort);
@@ -275,7 +255,6 @@ export default function AllUsers() {
     setSearch("");
     setDebouncedSearch("");
     setStatus("");
-    setRole("");
     setEmailVerified("");
     setMobileVerified("");
     setSort("latest");
@@ -292,7 +271,6 @@ export default function AllUsers() {
         limit,
         search: debouncedSearch,
         status,
-        role,
         emailVerified,
         mobileVerified,
         sort,
@@ -317,7 +295,7 @@ export default function AllUsers() {
 
       <Heading
         title="User Management"
-        description="Search, filter and manage registered users.">
+        description="Search, filter and manage customer accounts.">
         <button
           type="button"
           className="ad-button ad-users-refresh"
@@ -384,19 +362,6 @@ export default function AllUsers() {
                 <option value="">All statuses</option>
 
                 {USER_STATUSES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              <span>User role</span>
-              <select name="role" value={draft.role} onChange={changeDraft}>
-                <option value="">All roles</option>
-
-                {USER_ROLES.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -529,7 +494,6 @@ export default function AllUsers() {
               "User Name",
               "Email Address",
               "Mobile Number",
-              "Roles",
               "Status",
               "Referral Code",
               "Joined On",
@@ -565,28 +529,6 @@ export default function AllUsers() {
                 value={user.userMobile}
                 verified={user.userMobileVerified}
               />,
-
-              // USER ROLES
-
-              <div className="ad-user-roles">
-                {Array.isArray(user.userRole) && user.userRole.length > 0 ? (
-                  user.userRole.map((item) => (
-                    <span
-                      key={item}
-                      className={
-                        item === "Admin" || item === "SubAdmin"
-                          ? "ad-user-role ad-user-role-admin"
-                          : item === "Distributor"
-                            ? "ad-user-role ad-user-role-distributor"
-                            : "ad-user-role"
-                      }>
-                      {item}
-                    </span>
-                  ))
-                ) : (
-                  <span>—</span>
-                )}
-              </div>,
 
               // ACCOUNT STATUS
 

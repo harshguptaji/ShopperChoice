@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   AlertCircle,
   UserRound,
-  ShieldCheck,
   Coins,
 } from "lucide-react";
 import {
@@ -18,7 +17,6 @@ import {
   clearSelectedUser,
   clearUpdateUserState,
   applyContactUpdate,
-  applyRoleUpdate,
 } from "../../../features/admin/users/adminUserSlice";
 
 import {
@@ -26,19 +24,8 @@ import {
   editEmailByAdminAPI,
   sendMobileChangeOTPAPI,
   editMobileByAdminAPI,
-  editUserRoleByAdminAPI,
 } from "../../../features/admin/users/adminUserAPI";
 
-const STAFF = [
-  "Admin",
-  "SubAdmin",
-  "Financial",
-  "OrderManager",
-  "ProductManager",
-  "UserManager",
-  "DistributorManager",
-  "SupportManager",
-];
 const EDITORS = ["Admin", "SubAdmin", "UserManager"];
 const STATUSES = ["Active", "Inactive", "Suspended"];
 const rolesOf = (user) => (Array.isArray(user?.userRole) ? user.userRole : []);
@@ -59,21 +46,8 @@ function canEdit(admin, user, allowed = EDITORS) {
     user?._id &&
     String(adminId) !== String(user._id) &&
     roles.some((r) => allowed.includes(r)) &&
-    !target.includes("Admin") &&
-    (roles.includes("Admin") || !target.some((r) => STAFF.includes(r))),
-  );
-}
-function canManageRoles(admin, user) {
-  const actor = rolesOf(admin);
-  const target = rolesOf(user);
-  const adminId = admin?.id || admin?._id;
-  return Boolean(
-    adminId &&
-    user?._id &&
-    String(adminId) !== String(user._id) &&
-    (actor.includes("Admin") || actor.includes("SubAdmin")) &&
-    !target.includes("Admin") &&
-    (actor.includes("Admin") || !target.includes("SubAdmin")),
+    target.length === 1 &&
+    target[0] === "User",
   );
 }
 function Field({ label, children }) {
@@ -210,95 +184,6 @@ export default function UserDetails() {
     updateUserMessage,
   } = useSelector((s) => s.adminUsers);
   const [editingId, setEditingId] = useState(null);
-  const [roleOpen, setRoleOpen] = useState(false);
-  const [selectedRoles, setSelectedRoles] = useState([]);
-  const [rolePassword, setRolePassword] = useState("");
-  const [roleError, setRoleError] = useState("");
-  const roleDialog = useRef(null);
-  const assignableRoles = rolesOf(admin).includes("Admin")
-    ? STAFF
-    : STAFF.filter((r) => r !== "Admin" && r !== "SubAdmin");
-  const existingStaff = rolesOf(user).filter((r) =>
-    assignableRoles.includes(r),
-  );
-  const addedRoles = selectedRoles.filter((r) => !existingStaff.includes(r));
-  const removedRoles = existingStaff.filter((r) => !selectedRoles.includes(r));
-  const rolesChanged = addedRoles.length > 0 || removedRoles.length > 0;
-  useEffect(() => {
-    if (!roleOpen) return;
-    const el = roleDialog.current;
-    if (el && !el.open) el.showModal();
-    return () => {
-      if (el?.open) el.close();
-    };
-  }, [roleOpen]);
-  function resetRoles() {
-    setRoleOpen(false);
-    setSelectedRoles([]);
-    setRolePassword("");
-    setRoleError("");
-  }
-  function openRoles() {
-    if (
-      lock.current ||
-      isUpdatingUser ||
-      editingId ||
-      channel ||
-      !canManageRoles(admin, user)
-    )
-      return;
-    dispatch(clearUpdateUserState());
-    setSelectedRoles(existingStaff);
-    setRolePassword("");
-    setRoleError("");
-    setRoleOpen(true);
-  }
-  async function saveRoles(e) {
-    e.preventDefault();
-    if (
-      lock.current ||
-      !roleOpen ||
-      !rolesChanged ||
-      !canManageRoles(admin, user)
-    )
-      return;
-    if (!rolePassword || new TextEncoder().encode(rolePassword).length > 72) {
-      setRoleError("Enter your valid admin password.");
-      return;
-    }
-    if (!selectedRoles.every((r) => assignableRoles.includes(r))) {
-      setRoleError("One or more roles cannot be assigned.");
-      return;
-    }
-    lock.current = true;
-    setBusy(true);
-    setRoleError("");
-    const requestGeneration = generation.current;
-    try {
-      const response = await editUserRoleByAdminAPI(user._id, {
-        userRole: selectedRoles,
-        adminPassword: rolePassword,
-      });
-      if (
-        !response.success ||
-        response.data?._id !== user._id ||
-        !Array.isArray(response.data.userRole)
-      )
-        throw new Error(response.message || "Unable to update roles");
-      if (requestGeneration !== generation.current) return;
-      dispatch(
-        applyRoleUpdate({ data: response.data, message: response.message }),
-      );
-      resetRoles();
-    } catch (error) {
-      if (requestGeneration === generation.current)
-        setRoleError(error.message || "Unable to update roles");
-    } finally {
-      lock.current = false;
-      setBusy(false);
-      setRolePassword("");
-    }
-  }
   const [channel, setChannel] = useState(null);
   const [contact, setContact] = useState("");
   const [otp, setOtp] = useState("");
@@ -338,7 +223,7 @@ export default function UserDetails() {
     setContactError("");
   }
   function openContact(value) {
-    if (lock.current || isUpdatingUser || roleOpen || editingId) return;
+    if (lock.current || isUpdatingUser || editingId) return;
     resetContact();
     setEditingId(null);
     dispatch(clearUpdateUserState());
@@ -424,7 +309,6 @@ export default function UserDetails() {
     if (!id) return;
     setEditingId(null);
     resetContact();
-    resetRoles();
     dispatch(clearUpdateUserState());
     const request = dispatch(getUserById(id));
     return () => {
@@ -434,14 +318,7 @@ export default function UserDetails() {
     };
   }, [dispatch, id]);
   function refresh() {
-    if (
-      id &&
-      !isUpdatingUser &&
-      !isUserDetailsLoading &&
-      !channel &&
-      !roleOpen &&
-      !busy
-    ) {
+    if (id && !isUpdatingUser && !isUserDetailsLoading && !channel && !busy) {
       setEditingId(null);
       dispatch(clearUpdateUserState());
       dispatch(getUserById(id));
@@ -478,7 +355,14 @@ export default function UserDetails() {
         <p>Loading user details...</p>
       </div>
     );
-  const roles = rolesOf(user);
+  if (rolesOf(user).length !== 1 || rolesOf(user)[0] !== "User") {
+    return (
+      <div className="ad-ud-state">
+        {back}
+        <p role="alert">Customer account not found.</p>
+      </div>
+    );
+  }
   const editable = canEdit(admin, user);
   const contactEditable = canEdit(admin, user, [...EDITORS, "SupportManager"]);
   return (
@@ -492,7 +376,7 @@ export default function UserDetails() {
         <button
           className="ad-ud-primary"
           onClick={refresh}
-          disabled={isUpdatingUser || !!channel || roleOpen || busy}>
+          disabled={isUpdatingUser || !!channel || busy}>
           <RefreshCw size={16} /> Refresh
         </button>
       </div>
@@ -522,11 +406,6 @@ export default function UserDetails() {
           <p>{user.userEmail}</p>
           <div className="ad-ud-badges">
             <Status value={user.userStatus} />
-            {roles.map((r) => (
-              <span className="ad-ud-role" key={r}>
-                {r}
-              </span>
-            ))}
           </div>
         </div>
         <div className="ad-ud-profile-date">
@@ -540,7 +419,7 @@ export default function UserDetails() {
           {editable && (
             <button
               className="ad-ud-primary"
-              disabled={isUpdatingUser || !!channel || roleOpen || busy}
+              disabled={isUpdatingUser || !!channel || busy}
               onClick={() => {
                 dispatch(clearUpdateUserState());
                 setEditingId(user._id);
@@ -561,9 +440,7 @@ export default function UserDetails() {
               <button
                 type="button"
                 className="ad-ud-primary"
-                disabled={
-                  isUpdatingUser || !!editingId || !!channel || roleOpen || busy
-                }
+                disabled={isUpdatingUser || !!editingId || !!channel || busy}
                 onClick={() => openContact("Email")}>
                 <Pencil size={14} /> Change Email
               </button>
@@ -576,9 +453,7 @@ export default function UserDetails() {
               <button
                 type="button"
                 className="ad-ud-primary"
-                disabled={
-                  isUpdatingUser || !!editingId || !!channel || roleOpen || busy
-                }
+                disabled={isUpdatingUser || !!editingId || !!channel || busy}
                 onClick={() => openContact("Mobile")}>
                 <Pencil size={14} /> Change Mobile
               </button>
@@ -731,175 +606,6 @@ export default function UserDetails() {
           user={user}
           onClose={() => setEditingId(null)}
         />
-      )}
-      <section className="ad-ud-card">
-        <div className="ad-ud-card-heading">
-          <ShieldCheck size={20} />
-          <h2>Roles &amp; Permissions</h2>
-          {canManageRoles(admin, user) && (
-            <button
-              type="button"
-              className="ad-ud-primary"
-              disabled={
-                isUpdatingUser || !!editingId || !!channel || roleOpen || busy
-              }
-              onClick={openRoles}>
-              <Pencil size={15} /> Edit Roles
-            </button>
-          )}
-        </div>
-        <div className="ad-ud-grid">
-          <Field label="Assigned Roles">
-            <div className="ad-ud-badges">
-              {roles.map((r) => (
-                <span className="ad-ud-role" key={r}>
-                  {r}
-                </span>
-              ))}
-            </div>
-          </Field>
-          <Field label="Distributor Account">
-            {roles.includes("Distributor") ? "Yes" : "No"}
-          </Field>
-        </div>
-      </section>
-      {roleOpen && canManageRoles(admin, user) && (
-        <dialog
-          ref={roleDialog}
-          aria-labelledby="role-edit-title"
-          onCancel={(e) => {
-            e.preventDefault();
-            if (!lock.current) resetRoles();
-          }}
-          style={{
-            width: "min(520px, 92vw)",
-            maxHeight: "90vh",
-            overflow: "auto",
-            padding: 24,
-            border: "1px solid #e5e5e5",
-            borderRadius: 12,
-            color: "#333",
-            background: "white",
-            margin: "auto",
-            boxShadow: "0 12px 48px #0004",
-          }}>
-          <div className="ad-ud-card-heading">
-            <ShieldCheck size={20} />
-            <h2 id="role-edit-title">Edit Roles &amp; Permissions</h2>
-            <button
-              type="button"
-              className="ad-ud-secondary"
-              aria-label="Close"
-              disabled={busy}
-              onClick={resetRoles}>
-              <X size={18} />
-            </button>
-          </div>
-          <form onSubmit={saveRoles} style={{ display: "grid", gap: 14 }}>
-            <Field label="Account">{user.userName}</Field>
-            <fieldset
-              style={{
-                border: "1px solid #e5e5e5",
-                borderRadius: 8,
-                padding: 12,
-                display: "grid",
-                gap: 8,
-              }}>
-              <legend>Protected roles</legend>
-              <label>
-                <input type="checkbox" checked disabled /> User (mandatory)
-              </label>
-              {roles.includes("Distributor") && (
-                <label>
-                  <input type="checkbox" checked disabled /> Distributor
-                  (preserved)
-                </label>
-              )}
-            </fieldset>
-            <fieldset
-              disabled={busy}
-              style={{
-                border: "1px solid #e5e5e5",
-                borderRadius: 8,
-                padding: 12,
-                display: "grid",
-                gap: 10,
-              }}>
-              <legend>Assignable staff roles</legend>
-              {assignableRoles.map((role) => (
-                <label
-                  key={role}
-                  style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <input
-                    type="checkbox"
-                    style={{ accentColor: "#ff6500" }}
-                    checked={selectedRoles.includes(role)}
-                    onChange={(e) => {
-                      const checked = e.target.checked;
-                      setSelectedRoles((old) =>
-                        checked
-                          ? [...new Set([...old, role])]
-                          : old.filter((r) => r !== role),
-                      );
-                      setRoleError("");
-                    }}
-                  />{" "}
-                  {role}
-                </label>
-              ))}
-            </fieldset>
-            <div aria-live="polite" style={{ display: "grid", gap: 6 }}>
-              <p>Added: {addedRoles.join(", ") || "None"}</p>
-              <p>Removed: {removedRoles.join(", ") || "None"}</p>
-            </div>
-            <label style={{ display: "grid", gap: 6 }}>
-              Your Admin Password
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={rolePassword}
-                onChange={(e) => setRolePassword(e.target.value)}
-                disabled={busy}
-                required
-                style={{
-                  padding: 12,
-                  border: "1px solid #e5e5e5",
-                  borderRadius: 6,
-                }}
-              />
-            </label>
-            <p>
-              Changing roles will invalidate the user's existing sessions.
-              Removing all staff roles removes dashboard access.
-            </p>
-            {addedRoles.includes("Admin") && (
-              <p role="alert">
-                Admin accounts cannot be modified through this role management
-                endpoint after promotion.
-              </p>
-            )}
-            {roleError && (
-              <p role="alert" style={{ color: "#dc2626" }}>
-                {roleError}
-              </p>
-            )}
-            <div className="ad-ud-actions">
-              <button
-                type="button"
-                className="ad-ud-secondary"
-                disabled={busy}
-                onClick={resetRoles}>
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="ad-ud-primary"
-                disabled={busy || !rolesChanged || !rolePassword}>
-                {busy ? "Updating..." : "Update Roles"}
-              </button>
-            </div>
-          </form>
-        </dialog>
       )}
       <section className="ad-ud-card">
         <div className="ad-ud-card-heading">
